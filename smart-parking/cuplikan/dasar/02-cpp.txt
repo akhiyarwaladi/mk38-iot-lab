@@ -1,0 +1,3 @@
+int cm = bacaJarak();
+bool valid = cm > 0;
+bool occupied = valid && cm <= OCCUPIED_CM;

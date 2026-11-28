@@ -1,0 +1,2 @@
+.\tools\setup_composer.ps1
+php tools/.runtime/composer.phar install

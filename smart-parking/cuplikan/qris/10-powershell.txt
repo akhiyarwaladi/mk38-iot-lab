@@ -1,0 +1,13 @@
+$bootUji = 'terminal-' + [Guid]::NewGuid().ToString('N')
+$body = @{
+  device_id = 'parkir-kelompok-01'
+  boot_id = $bootUji
+} | ConvertTo-Json
+$opsi = @{
+  Method = 'Post'
+  ContentType = 'application/json'
+  Headers = @{ Accept = 'application/json' }
+}
+$sesi = Invoke-RestMethod "$api/api/sessions" @opsi -Body $body
+$idUji = $sesi.id
+$sesi

@@ -1,0 +1,2 @@
+$urlTutup = "$apiLocal/api/sessions/$idUji/close"
+Invoke-RestMethod $urlTutup @opsiPost -Body '{}'

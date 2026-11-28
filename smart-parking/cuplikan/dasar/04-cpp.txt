@@ -1,0 +1,2 @@
+String url = "https://example.com/parkir";
+bool ok = showQr(display, url);

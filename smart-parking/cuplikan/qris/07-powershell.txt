@@ -1,0 +1,4 @@
+php artisan key:generate
+php artisan config:clear
+php artisan migrate
+php artisan migrate:status

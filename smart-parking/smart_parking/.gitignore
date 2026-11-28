@@ -1,0 +1,10 @@
+.pio/
+.vscode/*.log
+.vscode/c_cpp_properties.json
+.vscode/launch.json
+__pycache__/
+server/*.sqlite*
+server/*.log
+server/.api-token
+include/secrets.h
+build/

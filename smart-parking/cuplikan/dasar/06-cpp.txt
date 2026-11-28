@@ -1,0 +1,4 @@
+String body;
+int code = requestApi("/health", "", body);
+JsonDocument json;
+bool ok = code == 200 && !deserializeJson(json, body) && json["status"] == "ok";

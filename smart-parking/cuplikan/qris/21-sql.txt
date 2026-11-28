@@ -1,0 +1,4 @@
+SELECT id, device_id, boot_id, status, expected_amount,
+       amount, currency, order_id, payment_status, paid_at, closed_at
+FROM parking_sessions
+ORDER BY id DESC LIMIT 10;

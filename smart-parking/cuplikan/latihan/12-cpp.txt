@@ -1,0 +1,6 @@
+bool valid = json["id"].is<int>() &&
+    String(json["id"].as<int>()) == sessionId &&
+    json["device_id"] == DEVICE_ID && json["boot_id"] == bootId &&
+    json["status"] == "paid" && json["amount"].is<int>() &&
+    json["amount"].as<int>() == PRICE && json["currency"] == "IDR";
+return valid;

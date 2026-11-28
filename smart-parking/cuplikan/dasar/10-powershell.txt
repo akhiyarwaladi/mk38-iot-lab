@@ -1,0 +1,2 @@
+$urlBayar = "$apiLocal/api/sessions/$idUji/pay"
+Invoke-RestMethod $urlBayar @opsiPost -Body '{"amount":1000}'

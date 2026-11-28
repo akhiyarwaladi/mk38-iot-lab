@@ -1,0 +1,2 @@
+$request = Http::acceptJson()->asJson()->withBasicAuth($key, '')
+    ->connectTimeout(3)->timeout(8)->withoutRedirecting();

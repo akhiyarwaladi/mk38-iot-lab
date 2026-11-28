@@ -1,0 +1,5 @@
+public function show(ParkingSession $session)
+{
+    return response()->json($session->deviceResponse())
+        ->header('Cache-Control', 'no-store');
+}

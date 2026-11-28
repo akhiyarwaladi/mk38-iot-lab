@@ -1,0 +1,7 @@
+if ($status === 'settlement') {
+    $changes += [
+        'status' => 'paid',
+        'amount' => $locked->expected_amount,
+        'paid_at' => now(),
+    ];
+}

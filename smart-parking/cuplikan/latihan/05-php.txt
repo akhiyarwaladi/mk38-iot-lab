@@ -1,0 +1,4 @@
+$session = ParkingSession::query()->firstOrCreate($identity, [
+    'order_id' => 'PARK-'.Str::uuid(),
+    'expected_amount' => config('parking.price'),
+]);

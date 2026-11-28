@@ -1,0 +1,8 @@
+{
+  "payment_type": "qris",
+  "transaction_details": {
+    "order_id": "referensi-unik-dari-database",
+    "gross_amount": 1000
+  },
+  "qris": { "acquirer": "gopay" }
+}

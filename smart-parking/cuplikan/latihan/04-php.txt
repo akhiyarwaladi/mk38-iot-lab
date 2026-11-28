@@ -1,0 +1,1 @@
+$identity = array_intersect_key($input, array_flip(['device_id', 'boot_id']));

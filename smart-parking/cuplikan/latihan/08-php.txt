@@ -1,0 +1,5 @@
+'payment_type' => 'qris',
+'transaction_details' => [
+    'order_id' => $session->order_id,
+    'gross_amount' => $session->expected_amount,
+],

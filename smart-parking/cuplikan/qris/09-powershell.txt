@@ -1,0 +1,2 @@
+$api = 'http://localhost:8000'
+Invoke-RestMethod "$api/api/health"

@@ -1,0 +1,6 @@
+CREATE DATABASE IF NOT EXISTS smart_parking_qris
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'parking_app'@'localhost'
+  IDENTIFIED BY 'GANTI_DENGAN_PASSWORD_LOKAL_ANDA';
+GRANT ALL PRIVILEGES ON smart_parking_qris.*
+  TO 'parking_app'@'localhost';

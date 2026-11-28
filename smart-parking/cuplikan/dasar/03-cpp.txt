@@ -1,0 +1,4 @@
+if (button.pressed(millis(), digitalRead(BUTTON_PIN) == LOW)) {
+  open = !open;
+  tulisServo(open ? OPEN_ANGLE : CLOSED_ANGLE);
+}

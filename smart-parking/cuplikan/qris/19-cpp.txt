@@ -1,0 +1,2 @@
+#define PARKING_API_BASE "http://host.wokwi.internal:8000"
+#define PARKING_QR_BASE "http://localhost:8000/p/"

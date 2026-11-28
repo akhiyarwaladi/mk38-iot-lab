@@ -1,0 +1,6 @@
+try {
+  Invoke-RestMethod "$api/api/sessions/$idUji/close" @opsi -Body '{}'
+} catch {
+  [int]$_.Exception.Response.StatusCode
+  $_.ErrorDetails.Message
+}

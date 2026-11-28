@@ -1,0 +1,8 @@
+$input = $request->validate([
+    'device_id' => ['required', 'string', Rule::in([config('parking.device_id')])],
+    'boot_id' => ['required', 'string', 'max:64', 'regex:/^[A-Za-z0-9_-]+$/D'],
+    'amount' => 'prohibited',
+    'expected_amount' => 'prohibited',
+    'status' => 'prohibited',
+    'currency' => 'prohibited',
+]);

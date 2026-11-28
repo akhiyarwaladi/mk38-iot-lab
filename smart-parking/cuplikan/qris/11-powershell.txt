@@ -1,0 +1,2 @@
+Invoke-RestMethod "$api/api/sessions/$idUji"
+Invoke-RestMethod "$api/api/sessions" @opsi -Body $body

@@ -1,0 +1,3 @@
+$created = $session->wasRecentlyCreated;
+$session->refresh();
+return response()->json($session->deviceResponse(), $created ? 201 : 200);

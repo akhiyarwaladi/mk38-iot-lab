@@ -1,0 +1,6 @@
+$bootUji = [guid]::NewGuid().ToString('N')
+$body = @{device_id='uji-laptop'; boot_id=$bootUji} | ConvertTo-Json
+$opsiPost = @{Method='Post'; ContentType='application/json'}
+$sesi = Invoke-RestMethod "$apiLocal/api/sessions" @opsiPost -Body $body
+$sesi
+$idUji = $sesi.id

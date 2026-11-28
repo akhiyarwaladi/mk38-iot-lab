@@ -1,0 +1,6 @@
+String reply;
+int code = api("/api/sessions/" + sessionId, "", reply);
+JsonDocument json;
+if (code != 200 || deserializeJson(json, reply)) {
+  return false;
+}
