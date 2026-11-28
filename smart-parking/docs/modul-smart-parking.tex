@@ -61,7 +61,7 @@
 
 Kita mulai dari satu petak parkir di Wokwi. Coba sensor, tombol, servo, dan OLED satu per satu, lalu pakai semuanya dalam satu siklus parkir. Setelah palang bekerja, sambungkan ESP32 ke Laravel dan coba buka palang dengan pembayaran di Midtrans Sandbox.
 
-Kalau memakai \texttt{praktikum-\allowbreak{}smart-\allowbreak{}parking.\allowbreak{}zip}, ekstrak dulu. Buka folder \texttt{praktik} untuk menemukan tiga proyek yang dipakai bergantian. Rangkaian ESP32 diadaptasi dari Bab 7 buku \emph{Hands-on ESP32 with Arduino IDE} karya Asim Zulfiqar.
+Ekstrak ZIP praktikum atau gunakan salinan repo yang sudah diunduh. Struktur yang dipakai modul dimulai dari folder \texttt{smart-\allowbreak{}parking}. Di dalamnya ada \texttt{docs} untuk PDF dan \texttt{praktik} untuk ketiga proyek. Rangkaian ESP32 diadaptasi dari Bab 7 buku \emph{Hands-on ESP32 with Arduino IDE} karya Asim Zulfiqar.
 
 \begin{center}
 \small\begin{tabular}{@{}
@@ -77,9 +77,9 @@ Bagian & Yang harus berhasil sebelum lanjut \\
 \end{tabular}
 \end{center}
 
-Mulai dengan VS Code, PlatformIO IDE, Wokwi Simulator, dan Python. Saat masuk ke Laravel, siapkan PHP, Composer, XAMPP dengan phpMyAdmin, serta akun Midtrans Sandbox. Tarif latihan Rp1.000. Bayar melalui simulator Midtrans.
+Bagian A memakai VS Code, PlatformIO IDE, Wokwi Simulator, dan Python. Bagian B menambahkan PHP, Composer, serta XAMPP dengan phpMyAdmin. Akun Midtrans Sandbox baru diperlukan di bagian C. Tarif latihan Rp1.000 dibayar di simulator resmi Midtrans.
 
-Gunakan \textbf{Kode online \textgreater{} Copy raw file} di GitHub untuk menyalin cuplikan. Unduhan ZIP sudah memuat berkas utuh, termasuk lima versi firmware yang bisa dipilih bergantian.
+Klik \textbf{Kode online} untuk membuka cuplikan di GitHub, lalu pilih \textbf{Copy raw file} jika ingin menyalinnya. Kotak berlabel PowerShell dijalankan di terminal, SQL di tab SQL phpMyAdmin, dan contoh \texttt{.\allowbreak{}env} diedit di VS Code. Cuplikan C++, PHP, dan JSON dipakai untuk membaca kode. Berkas program lengkap sudah tersedia di folder \texttt{praktik}.
 
 \FloatBarrier
 
@@ -112,7 +112,7 @@ PlatformIO membaca program dari \texttt{src/\allowbreak{}main.\allowbreak{}cpp}.
 \hypertarget{2-persiapan-dan-tempat-menjalankan-perintah}{%
 \subsection{2. Persiapan dan tempat menjalankan perintah}\label{2-persiapan-dan-tempat-menjalankan-perintah}}
 
-Siapkan VS Code, ekstensi \textbf{PlatformIO IDE}, \textbf{Wokwi Simulator}, Python 3.10 atau lebih baru, serta internet untuk pemasangan pustaka dan layanan simulator. Platform ESP32 dikunci pada \texttt{espressif32@6.\allowbreak{}12.\allowbreak{}0} dengan Arduino ESP32 2.0.17. Pertahankan versi ini; API PWM pada Arduino ESP32 3.x berbeda.
+Pasang ekstensi \textbf{PlatformIO IDE} dan \textbf{Wokwi Simulator} di VS Code. Pastikan Python 3.10 atau versi yang lebih baru tersedia. Proyek sudah menetapkan platform \texttt{espressif32@6.\allowbreak{}12.\allowbreak{}0} dengan Arduino ESP32 2.0.17. Gunakan versi itu agar contoh tetap memakai API PWM yang sama.
 
 \begin{center}
 \small\begin{tabular}{@{}
@@ -122,9 +122,8 @@ Siapkan VS Code, ekstensi \textbf{PlatformIO IDE}, \textbf{Wokwi Simulator}, Pyt
 Tindakan & Aplikasi dan tempat \\
 \midrule
 Menyunting C++, Python, atau konfigurasi & Editor VS Code pada berkas yang disebutkan \\
-Memilih versi dengan Python & VS Code \textgreater{} Terminal \textgreater{} New Terminal, dari akar \texttt{esp32-\allowbreak{}demo} \\
-Menjalankan server demo & Terminal A VS Code, dari akar \texttt{esp32-\allowbreak{}demo}; biarkan proses hidup \\
-Memilih tahap dan menjalankan uji lain & Terminal B VS Code, dari akar yang sama \\
+Menjalankan server demo & Terminal A di \texttt{praktik/\allowbreak{}esp32-\allowbreak{}demo}. Biarkan proses berjalan. \\
+Memilih tahap atau menjalankan uji API demo & Terminal B di \texttt{praktik/\allowbreak{}esp32-\allowbreak{}demo} \\
 Menjalankan \texttt{pio\allowbreak\ run} & \textbf{PlatformIO: New Terminal}, dari akar \texttt{esp32-\allowbreak{}demo} \\
 Memulai simulasi & F1 \textgreater{} \textbf{Wokwi: Start Simulator}, sesudah Build berhasil \\
 Mengubah jarak & Klik HC-SR04 di panel Wokwi, ubah kontrol \textbf{Distance} \\
@@ -133,11 +132,11 @@ Menandai lunas & Browser laptop, halaman server demo port 8765 \\
 \end{tabular}
 \end{center}
 
-Pada Windows, profil terminal boleh PowerShell. Pada Linux/macOS, shell bawaan dapat dipakai; perintah Python di bawah tidak memakai sintaks PowerShell. Periksa \texttt{python\allowbreak\ -\allowbreak{}-\allowbreak{}version}; jika namanya berbeda, gunakan \texttt{python3} atau \texttt{py\allowbreak\ -\allowbreak{}3} secara konsisten. Tidak ada paket pip yang diperlukan untuk server atau pemilih tahap.
+Di VS Code, buka dua terminal melalui \textbf{Terminal \textgreater{} New Terminal}. Sebut terminal pertama \textbf{A} dan terminal kedua \textbf{B}. Di Windows, pilih profil PowerShell dan jalankan \texttt{Get-\allowbreak{}Location} untuk memastikan keduanya berada di \texttt{praktik/\allowbreak{}esp32-\allowbreak{}demo}. Cek Python dengan \texttt{python\allowbreak\ -\allowbreak{}-\allowbreak{}version}. Jika komputer memakai \texttt{python3} atau \texttt{py\allowbreak\ -\allowbreak{}3}, pakai nama itu sebagai pengganti \texttt{python} di setiap perintah Python. Praktik Laravel menggunakan PowerShell dan XAMPP di Windows.
 
 Untuk build dari VS Code, tekan F1 dan pilih \textbf{PlatformIO: Build}. Kalau terbiasa memakai terminal PlatformIO, jalankan \texttt{pio\allowbreak\ run}. Setiap kali mengganti program, hentikan Wokwi, simpan, build, lalu mulai simulator lagi.
 
-Wokwi VS Code memerlukan aktivasi lisensi ekstensi. Jalankan F1 \textgreater{} \textbf{Wokwi: Request a new License}, ikuti halaman resmi yang dibuka, lalu kembali ke VS Code. Sesi login Wokwi web dan aktivasi ekstensi merupakan langkah berbeda. Jika VS Code menampilkan Restricted Mode, tinjau kode dan gunakan Workspace Trust untuk folder proyek yang akan dijalankan. Jangan mengubah kepercayaan seluruh folder Documents hanya untuk proyek ini.
+Untuk mengaktifkan Wokwi di VS Code, tekan F1, pilih \textbf{Wokwi: Request a new License}, lalu ikuti petunjuk resmi yang terbuka di browser. Jika VS Code masuk \textbf{Restricted Mode}, periksa kode proyek dan gunakan \textbf{Workspace Trust} untuk folder praktik yang sedang dibuka.
 
 Tahap 1 sampai 3 berjalan di simulator tanpa permintaan jaringan dari ESP32. Untuk tahap 4 dan 5, gunakan Wokwi di VS Code agar firmware dapat menghubungi API lokal melalui gateway ekstensi. Akses ini teruji pada ekstensi versi 4.1.0 dengan lisensi Community.
 
@@ -186,7 +185,7 @@ python pilih_tahap.py 1
 
 \end{samepage}
 
-Skrip menyalin \texttt{versi/\allowbreak{}01\_\allowbreak{}jarak.\allowbreak{}cpp} ke \texttt{src/\allowbreak{}main.\allowbreak{}cpp}. Buka berkas aktif dan baca \texttt{bacaJarak()} dahulu: TRIG diberi pulsa 10 mikrodetik, \texttt{pulseIn} membaca lebar ECHO, lalu durasi dibagi 58,2 untuk pendekatan sentimeter. Timeout 30.000 mikrodetik menghasilkan \texttt{-\allowbreak{}1}, sehingga kegagalan tidak dianggap jarak nol.
+Setelah skrip menyalin \texttt{versi/\allowbreak{}01\_\allowbreak{}jarak.\allowbreak{}cpp} ke \texttt{src/\allowbreak{}main.\allowbreak{}cpp}, buka \texttt{src/\allowbreak{}main.\allowbreak{}cpp} dan cari \texttt{bacaJarak()}. Fungsi ini mengirim pulsa 10 mikrodetik lewat TRIG dan mengukur lama pulsa balik lewat ECHO. Kode mengubah durasi itu menjadi jarak dengan membaginya dengan 58,2. Jika ECHO tidak terbaca dalam 30.000 mikrodetik, fungsi mengembalikan \texttt{-\allowbreak{}1}.
 
 Coba baca tiga baris awal dalam \texttt{loop()}. Baris pertama menghasilkan jarak. Baris kedua menyaring hasil timeout. Baris ketiga baru menentukan apakah slot terisi.
 
@@ -252,11 +251,11 @@ Pada uji pemulihan, masukan 100 cm terbaca sekitar 101 cm dan kembali berstatus 
 
 \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/smart_parking/versi/02_tombol_servo.cpp}{Buka program tahap 2}.
 
-Hentikan Wokwi. Dari akar proyek, jalankan \texttt{python\allowbreak\ pilih\_\allowbreak{}tahap.\allowbreak{}py\allowbreak\ 2}, kemudian Build dan Start Simulator. Baca \texttt{02\_\allowbreak{}tombol\_\allowbreak{}servo.\allowbreak{}cpp}: \texttt{ledcSetup(0,\allowbreak\ 50,\allowbreak\ 16)} membuat PWM 50 Hz, GPIO 14 dihubungkan ke kanal 0, lalu posisi awal ditetapkan ke 180°.
+Hentikan Wokwi. Di Terminal B pada \texttt{praktik/\allowbreak{}esp32-\allowbreak{}demo}, jalankan \texttt{python\allowbreak\ pilih\_\allowbreak{}tahap.\allowbreak{}py\allowbreak\ 2}. Pilih \textbf{PlatformIO: Build}, lalu \textbf{Wokwi: Start Simulator}. Buka \texttt{src/\allowbreak{}main.\allowbreak{}cpp}. \texttt{ledcSetup(0,\allowbreak\ 50,\allowbreak\ 16)} menyiapkan PWM 50 Hz pada kanal 0. GPIO 14 terhubung ke kanal itu. Posisi awal servo 180°.
 
-Fungsi \texttt{tulisServo()} memetakan 0--180° menjadi pulsa 500--2500 mikrodetik. PWM 50 Hz mempunyai periode 20.000 mikrodetik; rumus duty memakai rentang 16 bit sampai 65.535. Ini mengendalikan sinyal, bukan membaca posisi mekanis servo.
+Fungsi \texttt{tulisServo()} mengubah sudut 0 sampai 180° menjadi lebar pulsa 500 sampai 2500 mikrodetik. Pada frekuensi 50 Hz, satu periode berlangsung 20.000 mikrodetik. Kode mengubah lebar pulsa itu menjadi nilai duty 16 bit dalam rentang 0 sampai 65.535.
 
-Sebelum memahami \texttt{loop()}, buka kelas \texttt{Button} pada \texttt{include/\allowbreak{}parking\_\allowbreak{}logic.\allowbreak{}h}. Nilai \texttt{raw} mengikuti pin, \texttt{changed} mencatat saat perubahan, dan \texttt{stable} baru berubah setelah 40 ms. Fungsi hanya mengembalikan true ketika keadaan stabil berubah menjadi ditekan. Karena itu, menahan tombol tidak menghasilkan penekanan kedua.
+Buka kelas \texttt{Button} di \texttt{include/\allowbreak{}parking\_\allowbreak{}logic.\allowbreak{}h}. \texttt{raw} menyimpan nilai pin terakhir dan \texttt{changed} mencatat kapan nilainya berubah. Kode menunggu 40 ms sebelum menganggap nilai baru stabil. Jeda ini disebut \emph{debounce}. \texttt{pressed()} mengembalikan \texttt{true} sekali saat tombol berubah dari lepas menjadi ditekan.
 
 Di \texttt{loop()}, gunakan kejadian tombol yang sudah stabil untuk membalik \texttt{open}, lalu kirim sudut baru ke servo. \texttt{open} dimulai dari \texttt{false} pada program lengkap.
 
@@ -272,7 +271,7 @@ if (button.pressed(millis(), digitalRead(BUTTON_PIN) == LOW)) {
 
 \end{samepage}
 
-Tekan tombol sekitar setengah detik, lalu lepas: Serial mencetak \texttt{SERVO\allowbreak\ angle=\allowbreak{}0}. Tekan dan lepas lagi: \texttt{angle=\allowbreak{}180}. Tekanan yang lebih singkat daripada debounce 40 ms memang diabaikan. Untuk menahan tombol di Wokwi, tahan Ctrl sambil mengeklik tombol, lalu lepaskan Ctrl; pada macOS gunakan Cmd. Tombol tetap ditekan sampai diklik kembali. Tunggu lebih dari satu detik: servo harus berubah sekali selama ditahan. Klik untuk melepas, lalu tekan lagi untuk perubahan berikutnya. Tahap ini belum memakai sensor untuk menentukan gerakan palang.
+Tahan tombol biru \textbf{MASUK/TUTUP} sekitar setengah detik, lalu lepas. Serial Monitor menampilkan \texttt{SERVO\allowbreak\ angle=\allowbreak{}0}. Ulangi untuk melihat \texttt{angle=\allowbreak{}180}. Untuk menahan tombol tanpa terus menekan mouse, tahan Ctrl saat mengeklik (Cmd di Mac), tunggu satu detik, lalu klik biasa untuk melepasnya. Periksa bahwa servo hanya bergerak sekali selama tombol ditahan. Dua gambar di bawah memakai sakelar uji GPIO 5 untuk memberi masukan yang sama.
 
 \begin{figure}[!htbp]
 \centering
@@ -293,7 +292,7 @@ Tekan tombol sekitar setengah detik, lalu lepas: Serial mencetak \texttt{SERVO\a
 
 \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/smart_parking/versi/03_oled_qr.cpp}{Buka program tahap 3}.
 
-Hentikan simulator. Pada Terminal B dari akar proyek, jalankan \texttt{python\allowbreak\ pilih\_\allowbreak{}tahap.\allowbreak{}py\allowbreak\ 3}, lalu Build dan mulai kembali. Pada \texttt{03\_\allowbreak{}oled\_\allowbreak{}qr.\allowbreak{}cpp}, \texttt{Wire.\allowbreak{}begin(21,\allowbreak\ 22)} menyiapkan I2C dan \texttt{display.\allowbreak{}begin(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak\ 0x3C)} mengaktifkan OLED. Jika gagal, periksa pin, alamat, serta sambungan daya sebelum mempelajari QR.
+Hentikan simulator, lalu jalankan \texttt{python\allowbreak\ pilih\_\allowbreak{}tahap.\allowbreak{}py\allowbreak\ 3} di Terminal B pada \texttt{praktik/\allowbreak{}esp32-\allowbreak{}demo}. Build dan mulai Wokwi lagi. Di \texttt{src/\allowbreak{}main.\allowbreak{}cpp}, \texttt{Wire.\allowbreak{}begin(21,\allowbreak\ 22)} mengatur pin SDA 21 dan SCL 22. \texttt{display.\allowbreak{}begin()} membuka koneksi ke OLED pada alamat I2C \texttt{0x3C}. Jika muncul pesan gagal, cocokkan kedua pin, alamat I2C, dan sambungan daya dengan diagram.
 
 URL contoh adalah \texttt{https:\allowbreak{}/\allowbreak{}/\allowbreak{}example.\allowbreak{}com/\allowbreak{}parkir}. Buka \texttt{showQr()} pada \texttt{include/\allowbreak{}hardware.\allowbreak{}h}: library membuat QR versi 3 berukuran 29×29 modul. Fungsi menyediakan bidang putih 37×37 piksel, lalu menggambar modul hitam mulai offset 4 piksel. Margin empat modul di sekeliling QR dibiarkan kosong. Skala 1 dipakai agar QR beserta marginnya muat pada tinggi layar 64 piksel.
 
@@ -325,7 +324,7 @@ OpenCV membaca \texttt{https:\allowbreak{}/\allowbreak{}/\allowbreak{}example.\a
 
 \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/smart_parking/versi/04_http.cpp}{Buka program tahap 4}.
 
-Tahap ini memeriksa koneksi ESP32 ke server demo lokal. Gunakan gateway yang disertakan ekstensi Wokwi for VS Code. Jalur ini sudah menghasilkan health 200 valid=YA pada lingkungan uji Community. Pastikan lisensi ekstensi sudah aktif dan server pada Terminal A berjalan.
+Kita akan mengecek koneksi dua kali. Pertama buka API demo dari browser di laptop. Setelah browser menerima respons, jalankan permintaan yang sama dari ESP32 di Wokwi.
 
 Jalankan server dari Terminal A di folder \texttt{esp32-\allowbreak{}demo}. \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/smart_parking/server/server_demo.py}{Buka kode server demo}.
 
@@ -338,7 +337,7 @@ python server/server_demo.py
 
 \end{samepage}
 
-Biarkan terminal ini berjalan. Buka \texttt{http:\allowbreak{}/\allowbreak{}/\allowbreak{}localhost:\allowbreak{}8765/\allowbreak{}health} di browser laptop. Respons normal memuat \texttt{status:\allowbreak{}\allowbreak\ ok} dan \texttt{mode:\allowbreak{}\allowbreak\ demo\_\allowbreak{}local}. Jika port sudah dipakai aplikasi lain, hentikan proses demo lama milik latihan; jangan menghentikan layanan yang belum dikenali. Port dapat diubah dengan \texttt{-\allowbreak{}-\allowbreak{}port}, tetapi \texttt{API\_\allowbreak{}BASE} dan \texttt{QR\_\allowbreak{}BASE} harus disamakan.
+Biarkan server Python menyala di Terminal A. Buka \texttt{http:\allowbreak{}/\allowbreak{}/\allowbreak{}localhost:\allowbreak{}8765/\allowbreak{}health} di browser laptop. Respons JSON harus memuat \texttt{status:\allowbreak{}\allowbreak\ ok} dan \texttt{mode:\allowbreak{}\allowbreak\ demo\_\allowbreak{}local}. Jika Terminal A melaporkan port 8765 sudah dipakai, cek apakah server demo sebelumnya masih berjalan. Gunakan server demo yang sudah aktif jika responsnya sesuai.
 
 Pada Terminal B dari akar proyek, jalankan \texttt{python\allowbreak\ pilih\_\allowbreak{}tahap.\allowbreak{}py\allowbreak\ 4}, Build, lalu jalankan Wokwi. Firmware mengakses \texttt{http:\allowbreak{}/\allowbreak{}/\allowbreak{}host.\allowbreak{}wokwi.\allowbreak{}internal:\allowbreak{}8765/\allowbreak{}health}; browser laptop tetap memakai \texttt{localhost}. Koneksi ini membutuhkan integrasi jaringan Wokwi di VS Code yang dapat mengakses host. Wokwi web dengan Public Gateway tidak dapat menggantikan akses localhost laptop ini.
 
@@ -358,7 +357,7 @@ bool ok = code == 200 && !deserializeJson(json, body) && json["status"] == "ok";
 
 \end{samepage}
 
-Hasil normal adalah \texttt{HEALTH\allowbreak\ http=\allowbreak{}200\allowbreak\ valid=\allowbreak{}YA}. Jika status negatif, periksa dahulu \texttt{http:\allowbreak{}/\allowbreak{}/\allowbreak{}localhost:\allowbreak{}8765/\allowbreak{}health} pada browser laptop, lalu cocokkan host dan port firmware. Pertahankan \texttt{host.\allowbreak{}wokwi.\allowbreak{}internal} di firmware dan \texttt{localhost} di browser. Jika ada konfigurasi include/secrets.h dari percobaan lain, periksa alamatnya sebelum Build. Jika mendapat 404, periksa path. Jangan melanjutkan ke pembayaran sebelum health lulus.
+Lanjutkan ke tahap 5 setelah Serial Monitor menampilkan \texttt{HEALTH\allowbreak\ http=\allowbreak{}200\allowbreak\ valid=\allowbreak{}YA}. Jika kode HTTP negatif, pastikan \texttt{http:\allowbreak{}/\allowbreak{}/\allowbreak{}localhost:\allowbreak{}8765/\allowbreak{}health} berfungsi dari laptop dan ESP32 memakai \texttt{http:\allowbreak{}/\allowbreak{}/\allowbreak{}host.\allowbreak{}wokwi.\allowbreak{}internal:\allowbreak{}8765}. Jika HTTP 404, pastikan firmware meminta \texttt{/\allowbreak{}health}. Cek juga \texttt{include/\allowbreak{}secrets.\allowbreak{}h} jika pernah membuatnya untuk percobaan lain.
 
 \begin{figure}[!htbp]
 \centering
@@ -467,14 +466,14 @@ Pada tangkapan layar uji, sakelar sementara menahan GPIO 5 pada LOW. Untuk prakt
 \label{fig:11-demo-sesi-ditutup}
 \end{figure}
 
-QR lokal mengandung localhost. Jika dipindai dengan ponsel, localhost menunjuk ponsel itu sendiri, sehingga halaman laptop tidak terbuka. Untuk latihan ini gunakan URL di browser laptop; akses lintas perangkat memerlukan penyiapan alamat jaringan dan pengamanan tersendiri.
+QR di OLED berisi tautan sesi pada \texttt{localhost:\allowbreak{}8765}. Jika dipindai dengan kamera HP, \texttt{localhost} menunjuk ke HP itu sendiri. Untuk demo ini, buka tautan yang dicetak Serial Monitor di browser laptop.
 
 \hypertarget{10-periksa-penyimpanan-dan-kasus-gagal}{%
 \subsection{10. Periksa penyimpanan dan kasus gagal}\label{10-periksa-penyimpanan-dan-kasus-gagal}}
 
 Server menggunakan \textbf{SQLite}, tanpa MySQL, Laravel, atau phpMyAdmin. Berkas \texttt{server/\allowbreak{}demo.\allowbreak{}sqlite} menyimpan tabel sessions dan events. Satu penandaan lunas menghasilkan satu event pay; pengulangan tidak menambah pembayaran kedua. Satu penutupan menghasilkan event close. Pada browser, buka \texttt{/\allowbreak{}} untuk memilih 20 sesi terbaru.
 
-Catat ID sesi yang selesai. Hentikan server dengan Ctrl+C pada Terminal A, jalankan perintah server yang sama, lalu buka kembali \texttt{/\allowbreak{}api/\allowbreak{}sessions/\allowbreak{}ID} dengan ID tersebut. Data tetap terbaca karena tersimpan pada SQLite. Jangan menghapus database untuk membuktikan persistensi.
+Catat nomor sesi yang ditutup pada langkah 9. Hentikan server Python dengan Ctrl+C di Terminal A, lalu jalankan lagi \texttt{python\allowbreak\ server/\allowbreak{}server\_\allowbreak{}demo.\allowbreak{}py} pada folder yang sama. Di browser laptop, buka \texttt{http:\allowbreak{}/\allowbreak{}/\allowbreak{}localhost:\allowbreak{}8765/\allowbreak{}api/\allowbreak{}sessions/\allowbreak{}ID}. Ganti \texttt{ID} dengan nomor yang dicatat, misalnya \texttt{1}. Jika respons masih menunjukkan \texttt{closed}, data tetap tersimpan di SQLite setelah server dimulai ulang.
 
 \begin{center}
 \small\begin{tabular}{@{}
@@ -529,7 +528,7 @@ Tempat data sesi & SQLite pada folder server Python & Tabel \texttt{parking\_\al
 
 Rangkaian dan cara menggerakkan palang tetap sama. Proyek QRIS sudah memakai alamat Laravel di \texttt{include/\allowbreak{}config.\allowbreak{}h}. QR pada OLED mengantar ke halaman sesi. Di halaman itulah QRIS untuk pembayaran ditampilkan.
 
-Buka \textbf{praktik/laravel-qris} lewat \textbf{File \textgreater{} Open Folder}. Pilih \textbf{Terminal \textgreater{} New Terminal}, lalu gunakan profil PowerShell. Jalankan \texttt{Get-\allowbreak{}Location} untuk memastikan terminal berada di folder Laravel. Proyek \textbf{praktik/esp32-qris} dibuka pada langkah 19.
+Buka \textbf{praktik/laravel-qris} lewat \textbf{File \textgreater{} Open Folder}. Buat terminal PowerShell untuk Laravel di jendela ini. Label terminal di bawah berlaku mulai langkah 11. Gunakan \textbf{File \textgreater{} New Window} saat membuka firmware QRIS di langkah 19 agar terminal Laravel tetap berjalan.
 
 \begin{center}
 \small\begin{tabular}{@{}
@@ -570,7 +569,7 @@ php -m
 
 Cek apakah \texttt{php\allowbreak\ -\allowbreak{}v} menampilkan nomor versi. Dari hasil \texttt{php\allowbreak\ -\allowbreak{}m}, cari \texttt{curl}, \texttt{mbstring}, \texttt{openssl}, \texttt{pdo\_\allowbreak{}mysql}, dan \texttt{fileinfo}. Ubah jalur pada baris pertama jika XAMPP dipasang di folder lain.
 
-Pasang Composer melalui \href{https://getcomposer.org/download/}{situs resmi Composer}. Jika \texttt{composer\allowbreak\ -\allowbreak{}-\allowbreak{}version} sudah berhasil, jalankan pada Terminal C:
+Dari Terminal C, cek \texttt{composer\allowbreak\ -\allowbreak{}-\allowbreak{}version}. Jika Composer belum terpasang, pakai installer resmi atau skrip pada kotak kedua di bawah. Jika versi Composer sudah tampil, jalankan kotak pertama untuk memasang dependensi Laravel. \href{https://getcomposer.org/download/}{Unduh Composer}.
 
 \begin{samepage}
 \begin{lstlisting}
@@ -602,9 +601,9 @@ Jika kebijakan komputer menolak skrip, gunakan installer global dari situs Compo
 \hypertarget{13-buat-database-melalui-phpmyadmin}{%
 \subsection{13. Buat database melalui phpMyAdmin}\label{13-buat-database-melalui-phpmyadmin}}
 
-MySQL adalah server database. phpMyAdmin adalah aplikasi browser untuk mengelolanya. XAMPP yang digunakan pada komputer ini menyertakan \textbf{MariaDB}, meskipun tombol pada Control Panel bernama MySQL. Keduanya memakai koneksi \texttt{mysql} pada Laravel, tetapi merupakan produk yang berbeda. Pengujian integrasi backend ini memakai MySQL Community 8.4 terpisah pada port 3307. Langkah praktikum berikut juga dapat diikuti pada server XAMPP, biasanya port 3306; catat server yang dipakai agar \texttt{.\allowbreak{}env} tidak mengarah ke database lain.
+Di praktikum ini, gunakan database bawaan XAMPP. Pada instalasi yang diuji, tombol \textbf{MySQL} menyalakan MariaDB. Laravel tetap memakai \texttt{DB\_\allowbreak{}CONNECTION=\allowbreak{}mysql}. phpMyAdmin adalah halaman web untuk membuat database dan mengatur penggunanya. Port database biasanya 3306. Catat port yang tampil di XAMPP untuk diisikan ke \texttt{.\allowbreak{}env}.
 
-Untuk jalur XAMPP:
+Buat database dan pengguna melalui menu phpMyAdmin dengan enam langkah berikut. Jika memilih SQL, lewati langkah menu 3 sampai 6 dan pakai kotak SQL setelah daftar.
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -625,7 +624,7 @@ Untuk jalur XAMPP:
 
 Label menu dapat berubah menurut bahasa dan versi phpMyAdmin. Target pemeriksaannya tetap sama: database \texttt{smart\_\allowbreak{}parking\_\allowbreak{}qris} tersedia dan pengguna \texttt{parking\_\allowbreak{}app} dapat mengakses database tersebut.
 
-Apabila lebih nyaman memakai SQL, perintah berikut dijalankan pada tab \textbf{SQL di phpMyAdmin}, bukan PowerShell. Ganti password contoh sebelum menjalankannya. Pilih salah satu cara pembuatan pengguna agar tidak membuatnya dua kali:
+Untuk jalur SQL, jalankan perintah berikut satu kali dari tab \textbf{SQL} di phpMyAdmin. Ganti \texttt{GANTI\_\allowbreak{}DENGAN\_\allowbreak{}PASSWORD\_\allowbreak{}LOKAL\_\allowbreak{}ANDA} dengan password untuk pengguna \texttt{parking\_\allowbreak{}app}. Simpan password itu untuk langkah 14.
 
 \begin{samepage}
 \begin{lstlisting}
@@ -675,7 +674,7 @@ DB_PASSWORD="password-lokal-yang-Anda-pilih"
 
 \end{samepage}
 
-Gunakan port yang tampil di XAMPP. Isikan password milik pengguna \texttt{parking\_\allowbreak{}app} pada \texttt{DB\_\allowbreak{}PASSWORD}. Server Key Midtrans memiliki variabel tersendiri di langkah 16. \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/.env.example}{Buka konfigurasi contoh}.
+Ganti nilai \texttt{DB\_\allowbreak{}PASSWORD} pada contoh dengan password yang dibuat untuk \texttt{parking\_\allowbreak{}app} di langkah 13. Gunakan port database yang tercatat di XAMPP. Simpan \texttt{.\allowbreak{}env} sebelum menjalankan perintah migrasi. \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/.env.example}{Buka konfigurasi contoh}.
 
 Jalankan pada Terminal C:
 
@@ -759,7 +758,7 @@ Invoke-RestMethod "$api/api/health"
 
 Respons memuat \texttt{status:\allowbreak{}\allowbreak\ ok}, \texttt{mode:\allowbreak{}\allowbreak\ midtrans\_\allowbreak{}sandbox}, dan versi database. Ini memeriksa koneksi Laravel ke database; belum memanggil Midtrans.
 
-Siapkan identitas uji dan kirim JSON berikut:
+Di Terminal C yang sama, buat sesi uji dengan perintah berikut. \texttt{\$bootUji} membedakan percobaan baru dari yang sebelumnya. Blok ini juga menyimpan ID dari respons Laravel ke \texttt{\$idUji}.
 
 \begin{samepage}
 \begin{lstlisting}
@@ -782,7 +781,7 @@ $sesi
 
 \end{samepage}
 
-Simpan \texttt{\$idUji}. Hasil awal harus \texttt{status:\allowbreak{}\allowbreak\ pending}, \texttt{amount:\allowbreak{}\allowbreak\ 0}, \texttt{expected\_\allowbreak{}amount:\allowbreak{}\allowbreak\ 1000}, dan \texttt{currency:\allowbreak{}\allowbreak\ IDR}. \texttt{payment\_\allowbreak{}status:\allowbreak{}\allowbreak\ not\_\allowbreak{}created} berarti tagihan Midtrans belum dibuat. ESP32 memakai permintaan yang sama; pembuatan sesi tidak menunggu koneksi ke Midtrans sehingga responsnya tetap cepat.
+Catat nilai \texttt{id} dari respons dan biarkan Terminal C terbuka. Sesi baru punya \texttt{status:\allowbreak{}\allowbreak\ pending}, \texttt{amount:\allowbreak{}\allowbreak\ 0}, \texttt{expected\_\allowbreak{}amount:\allowbreak{}\allowbreak\ 1000}, dan \texttt{currency:\allowbreak{}\allowbreak\ IDR}. \texttt{payment\_\allowbreak{}status:\allowbreak{}\allowbreak\ not\_\allowbreak{}created} berarti sesi sudah tercatat di database dan tagihan QRIS belum dibuat.
 
 Baca kembali sesi, lalu kirim payload yang sama sekali lagi:
 
@@ -798,7 +797,7 @@ Invoke-RestMethod "$api/api/sessions" @opsi -Body $body
 
 ID sesi kedua harus sama. Perilaku ini disebut \textbf{idempotensi}: mengulang satu permintaan tidak membuat tagihan parkir baru. Pada tabel \texttt{parking\_\allowbreak{}sessions}, harus ada satu baris untuk pasangan perangkat dan boot tersebut.
 
-Buka \texttt{http:\allowbreak{}/\allowbreak{}/\allowbreak{}localhost:\allowbreak{}8000} pada browser, lalu pilih sesi dengan ID yang sama. Halaman menampilkan tagihan dan pesan QRIS belum tersedia. Belum ada tombol yang dapat menandai sesi lunas secara langsung.
+Di browser laptop, buka \texttt{http:\allowbreak{}/\allowbreak{}/\allowbreak{}localhost:\allowbreak{}8000} dan pilih \textbf{Sesi \#\ldots{}} dengan nomor yang sama seperti \texttt{\$idUji}. Sebelum langkah 17, halaman itu menampilkan pesan \textbf{QRIS belum tersedia}.
 
 Buka \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/app/Http/Controllers/ParkingController.php}{ParkingController.php} dan cari fungsi \texttt{create()}. Baca fungsi itu dalam urutan berikut.
 
@@ -817,7 +816,7 @@ Buka \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b
 
 Method \texttt{show()} hanya membaca MySQL. Karena itu, ESP32 yang polling setiap 2 detik tidak mengirim permintaan status ke Midtrans setiap 2 detik.
 
-Buktikan penolakan close sebelum lunas pada Terminal C:
+Di Terminal C, pakai variabel dari blok sebelumnya untuk mencoba menutup sesi yang masih menunggu pembayaran.
 
 \begin{samepage}
 \begin{lstlisting}
@@ -891,7 +890,7 @@ Client Key & Tidak diperlukan karena contoh memakai Core API dari backend, tanpa
 \end{tabular}
 \end{center}
 
-Buat atau simpan Server Key ketika dashboard menampilkannya. Simpan nilai lengkap hanya pada \texttt{.\allowbreak{}env} lokal. Untuk alur \texttt{parking:\allowbreak{}sync}, isi Server Key. Tambahkan Signature Secret jika menguji webhook. Isi Merchant ID bila tersedia agar backend ikut mencocokkan identitas merchant. \href{https://docs.midtrans.com/docs/access-keys}{Dokumentasi Access Keys Midtrans}.
+Simpan Server Key di \texttt{.\allowbreak{}env} lokal saat dashboard menampilkannya. Untuk mengikuti langkah 17 sampai 20, isi \texttt{MIDTRANS\_\allowbreak{}SERVER\_\allowbreak{}KEY}. Jika juga mengisi Merchant ID, Laravel akan mencocokkannya saat memeriksa transaksi. Signature Secret Key dipakai pada latihan webhook di Lampiran C. \href{https://docs.midtrans.com/docs/access-keys}{Dokumentasi Access Keys Midtrans}.
 
 Pada Terminal C:
 
@@ -926,7 +925,7 @@ Hasilnya juga menampilkan versi dan port database. Coba buat tagihan di langkah 
 \hypertarget{17-buat-satu-tagihan-qris-dan-pelajari-permintaannya}{%
 \subsection{17. Buat satu tagihan QRIS dan pelajari permintaannya}\label{17-buat-satu-tagihan-qris-dan-pelajari-permintaannya}}
 
-Buka lagi halaman sesi uji yang dibuat pada langkah 15. Klik \textbf{Buat tagihan QRIS}. Laravel mengirim permintaan HTTPS ke Midtrans dengan Basic Auth memakai Server Key. Password Basic Auth dibiarkan kosong; key hanya berada di server.
+Di browser laptop, buka lagi \textbf{Sesi \#\ldots{}} dengan nomor yang dicatat di langkah 15. Klik \textbf{Buat tagihan QRIS} satu kali. Laravel mengirim permintaan HTTPS ke Midtrans Sandbox memakai Server Key dari \texttt{.\allowbreak{}env}.
 
 Buka \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/app/Services/MidtransClient.php}{MidtransClient.php}. Pada \texttt{charge()}, kenali tiga nilai yang dikirim ke API penyedia.
 
@@ -950,7 +949,7 @@ Contoh ini memperlihatkan bentuk JSON. \texttt{charge()} mengambil \texttt{order
 
 Setelah permintaan berhasil, backend menyimpan \texttt{transaction\_\allowbreak{}id}, \texttt{payment\_\allowbreak{}status:\allowbreak{}\allowbreak\ pending}, dan URL gambar QRIS dari \texttt{actions} respons Midtrans. Halaman memuat gambar tersebut. \texttt{amount} tetap 0, karena membuat QRIS belum membayar tagihan.
 
-URL gambar dibaca dari respons penyedia, tanpa menebak pola alamatnya. Kode membatasi URL pada HTTPS dan host API Midtrans yang dikenal. Jangan memasukkan \texttt{qr\_\allowbreak{}string} panjang ke OLED: fungsi QR versi 3 pada firmware latihan tidak cukup untuk payload QRIS. OLED menampilkan QR tautan halaman Laravel; \textbf{QR tautan dan QRIS pembayaran adalah dua QR berbeda}.
+Ada dua QR di latihan ini. \textbf{QR di OLED} berisi tautan sesi Laravel dan baru dipakai saat ESP32 menjalankan program lengkap. \textbf{QRIS di halaman Laravel} berasal dari Midtrans Sandbox. Pada langkah 18, gunakan kolom \textbf{URL gambar QRIS} dari halaman Laravel.
 
 Jika server kehilangan koneksi saat membuat tagihan, hasilnya bisa belum pasti. \texttt{PaymentService:\allowbreak{}:\allowbreak{}ensureCharge()} menyimpan percobaan serta mempertahankan \texttt{order\_\allowbreak{}id}. Percobaan berikutnya memeriksa order yang sama dahulu. Jika order sudah ada tetapi URL QR tidak tersedia, aplikasi meminta pemeriksaan pada dashboard; aplikasi tidak membuat order lain untuk menutupi timeout.
 
@@ -966,28 +965,28 @@ Di dashboard Sandbox, cocokkan nomor order dengan database. Tagihan Rp1.000 haru
 \hypertarget{18-selesaikan-pembayaran-pada-simulator-resmi}{%
 \subsection{18. Selesaikan pembayaran pada simulator resmi}\label{18-selesaikan-pembayaran-pada-simulator-resmi}}
 
-Mulai dari sesi uji yang QRIS-nya baru dibuat pada langkah 17. Biarkan server Laravel berjalan di Terminal A. Setelah simulator menampilkan \textbf{PAID}, periksa status sesi yang sama dari Terminal C.
+Pakai sesi uji dari Terminal C yang sudah dibuatkan tagihan di langkah 17. Biarkan Terminal A menjalankan Laravel. Selesaikan pembayaran uji di simulator, lalu minta Laravel membaca hasilnya dari Midtrans.
 
-Pada browser:
+Di browser, ikuti urutan ini.
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  Buka \href{https://simulator.sandbox.midtrans.com/v2/qris/index}{simulator QRIS resmi}. Jika akun lama memakai simulator berbeda, gunakan tautan untuk akun lama pada bagian \textbf{QRIS} di \href{https://docs.midtrans.com/docs/testing-payment-on-sandbox}{panduan pengujian Sandbox}.
+  Di browser laptop, buka halaman sesi Laravel. Cocokkan nomor sesi dan tarif Rp1.000. Gulir ke kolom \textbf{URL gambar QRIS} di bawah gambar, lalu salin seluruh isinya.
 \item
-  Kembali ke halaman sesi Laravel. Salin \textbf{URL gambar QRIS}, bukan URL \texttt{localhost:\allowbreak{}8000/\allowbreak{}p/\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}} dan bukan isi QR tautan OLED.
+  Buka \href{https://simulator.sandbox.midtrans.com/v2/qris/index}{simulator QRIS Midtrans Sandbox}. Tempel URL tadi ke \textbf{QR Code Image Url}, lalu klik \textbf{Scan QR}.
 \item
-  Pastikan nomor sesi dan nominal Rp1.000 di halaman Laravel. Tempel URL gambar itu ke kolom \textbf{QR Code Image Url} di simulator, lalu klik \textbf{Scan QR}.
+  Pada halaman berikutnya, pilih \textbf{GoPay} di \textbf{Issuer} dan klik \textbf{Pay}. Tunggu sampai status \textbf{PAID} tampil.
 \item
-  Simulator menampilkan \textbf{Reference ID} dari penyedia. Pilih \textbf{GoPay} sebagai issuer, klik \textbf{Pay}, lalu tunggu status \textbf{PAID}. Laravel mencocokkan nominal dan \texttt{order\_\allowbreak{}id} aplikasi melalui API Midtrans.
-\item
-  Kembali ke Terminal C dan jalankan pemeriksaan status di bawah.
+  Kembali ke Terminal C di laptop dan jalankan \texttt{parking:\allowbreak{}sync} untuk memeriksa tagihan yang sama.
 \end{enumerate}
 
-Hasil yang dicari adalah Midtrans \texttt{settlement}, sesi Laravel \texttt{paid}, dan \texttt{amount} berupa bilangan bulat 1000. Halaman browser yang menampilkan pesan sukses sendiri tidak cukup untuk membuka palang.
+\textbf{Jika memakai HP.} Halaman Laravel praktikum dibuka di laptop yang menjalankan server. Salin URL gambar QRIS dari halaman itu ke browser HP, lalu tempel di kolom \textbf{QR Code Image Url} pada situs simulator. Tombol \textbf{Scan QR} membaca gambar dari URL tanpa membuka kamera. Bayar di simulator. Midtrans memperingatkan agar QRIS Sandbox tidak dibayar lewat aplikasi bank atau dompet digital karena dana bisa masuk ke lingkungan transaksi sungguhan. \href{https://docs.midtrans.com/docs/testing-payment-on-sandbox}{Panduan pembayaran Sandbox}.
 
-Pada \textbf{Terminal C}, jalankan perintah berikut. \texttt{\$idUji} berisi ID sesi dari langkah 15. Jika terminal sempat ditutup, gunakan nomor sesi pada halaman Laravel sebagai argumen.
+Untuk memindai QRIS dengan aplikasi bank atau dompet digital dan membayar dari saldo sungguhan, tagihan harus dibuat di Midtrans \textbf{Production} dengan QRIS yang aktif. Seluruh tagihan pada modul ini dibuat di Sandbox. \href{https://docs.midtrans.com/docs/coreapi-e-money-integration}{Integrasi QRIS untuk pembayaran sungguhan}.
+
+Gunakan perintah berikut di Terminal C. \texttt{\$idUji} adalah variabel dari langkah 15. Jika membuka terminal baru, siapkan kembali PHP seperti langkah 12 dan masukkan nomor sesi yang dicatat sebagai argumen, misalnya \texttt{php\allowbreak\ artisan\allowbreak\ parking:\allowbreak{}sync\allowbreak\ 1} untuk sesi 1.
 
 \begin{samepage}
 \begin{lstlisting}
@@ -998,7 +997,7 @@ php artisan parking:sync $idUji
 
 \end{samepage}
 
-Perintah ini tetap mematuhi jeda 10 detik. Tombol \textbf{Periksa ke Midtrans} pada halaman menjalankan pemeriksaan yang sama. Halaman otomatis membaca database setiap 5 detik; pembacaan tersebut tidak memanggil Midtrans.
+Terminal menampilkan \texttt{paid}, \texttt{Midtrans:\allowbreak{}\allowbreak\ settlement}, dan \texttt{amount:\allowbreak{}\allowbreak\ 1000} setelah verifikasi berhasil. Jika baru saja memeriksa tagihan, tunggu 10 detik sebelum mencoba lagi. Tombol \textbf{Periksa ke Midtrans} pada halaman tagihan juga menjalankan pemeriksaan ini. Halaman membaca ulang status dari database setiap 5 detik.
 
 Kalau ada beberapa sesi yang perlu dipantau, jalankan \texttt{parking:\allowbreak{}watch} di Terminal B. Program ini membuat tagihan yang belum ada dan mengecek status setiap 10 detik. Untuk satu sesi, cukup jalankan \texttt{parking:\allowbreak{}sync}. Tekan Ctrl+C untuk menghentikan \texttt{parking:\allowbreak{}watch}.
 
@@ -1042,7 +1041,7 @@ Simpan nomor order dan hasil GET API untuk sesi uji. Lanjutkan ke Wokwi setelah 
 
 \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/smart_parking_qris/versi/04_http.cpp}{Buka program tahap 4 untuk Laravel}.
 
-Biarkan Laravel dan database tetap berjalan. Buka \textbf{praktik/esp32-qris} sebagai proyek VS Code, lalu buka PowerShell di folder itu. Mulai dari uji koneksi tahap 4 untuk melihat apakah ESP32 sudah bisa mencapai Laravel.
+Biarkan Laravel di Terminal A dan database XAMPP tetap berjalan. Di VS Code pilih \textbf{File \textgreater{} New Window}, lalu buka \textbf{praktik/esp32-qris} di jendela baru. Buat PowerShell di folder firmware itu dan gunakan sebagai Terminal D.
 
 \begin{samepage}
 \begin{lstlisting}
@@ -1117,7 +1116,7 @@ Fungsi & Persiapan yang dipakai & Keluaran yang diperiksa \\
 
 \texttt{parking\_\allowbreak{}logic.\allowbreak{}h} mengatur kapan palang bergerak. Palang keluar baru boleh membuka ketika \texttt{checkPayment()} menerima status lunas untuk sesi ESP32 yang sedang aktif.
 
-Setelah build selesai, mulai Wokwi. Coba urutan masuk, tunggu, dan keluar seperti pada demo. Gunakan ID dari Serial Monitor dan bayar tagihannya di simulator Midtrans seperti pada langkah 18.
+Setelah build selesai, mulai Wokwi. Catat nomor baru dari baris \texttt{SESI\allowbreak\ id=\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}} saat kendaraan masuk. Seluruh tindakan pada langkah 20 memakai sesi dari ESP32 ini. Nomor sesi uji dari Terminal C pada langkah 15 hanya digunakan untuk latihan pembayaran sebelumnya.
 
 \begin{center}
 \small\begin{tabular}{@{}
@@ -1143,12 +1142,12 @@ Setelah palang menutup, gunakan ID sesi tadi untuk membuka tagihan dan menyelesa
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.36}}
   >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.41}}@{}}
 \toprule
-Langkah & Tindakan & Hasil yang harus terlihat \\
+Urutan & Tindakan & Hasil yang terlihat \\
 \midrule
-5 & Buka \texttt{http:\allowbreak{}/\allowbreak{}/\allowbreak{}localhost:\allowbreak{}8000}, pilih ID dari ESP32, lalu klik \textbf{Buat tagihan QRIS} jika belum ada tagihan. & QRIS tagihan sesi ESP32 tampil dengan nominal Rp1.000 \\
-6 & Bayar di simulator resmi seperti langkah 18. Jalankan \texttt{php\allowbreak\ artisan\allowbreak\ parking:\allowbreak{}sync\allowbreak\ ID} di terminal backend dengan mengganti \texttt{ID} sesuai Serial Monitor, atau tunggu \texttt{parking:\allowbreak{}watch}. & Midtrans mengembalikan \texttt{settlement} dan Laravel menyimpan \texttt{paid} \\
-7 & Tunggu ESP32 membaca API. Jangan menekan tombol untuk membuka palang keluar. & Serial mencetak \texttt{cocok=\allowbreak{}YA}, keadaan \texttt{KELUAR}, servo membuka otomatis \\
-8 & Ubah sensor menjadi 100 cm dan biarkan stabil sedikitnya 2 detik. & Palang menutup; ESP32 mengirim close; database menjadi \texttt{closed} \\
+5 & Buka tautan \texttt{http:\allowbreak{}/\allowbreak{}/\allowbreak{}localhost:\allowbreak{}8000/\allowbreak{}p/\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}} yang dicetak Serial Monitor di browser laptop. Klik \textbf{Buat tagihan QRIS} jika tombol masih tampil. & Halaman menampilkan QRIS untuk sesi ESP32 dan tarif Rp1.000 \\
+6 & Bayar di simulator seperti langkah 18. Di Terminal C, jalankan \texttt{php\allowbreak\ artisan\allowbreak\ parking:\allowbreak{}sync\allowbreak\ ID} dengan nomor dari Serial Monitor sebagai pengganti \texttt{ID}. Jika Terminal B sudah menjalankan \texttt{parking:\allowbreak{}watch}, tunggu giliran pemeriksaannya. & Midtrans mengembalikan \texttt{settlement} dan Laravel menyimpan \texttt{paid} \\
+7 & Tunggu ESP32 membaca status API. & Serial Monitor menampilkan \texttt{cocok=\allowbreak{}YA} dan \texttt{KELUAR}. Servo membuka otomatis ke 0° \\
+8 & Ubah \textbf{Distance} menjadi 100 cm dan biarkan stabil minimal dua detik. & Servo kembali ke 180°. Serial Monitor menampilkan \texttt{SESI\allowbreak\ ditutup} dan database mencatat \texttt{closed} \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1157,7 +1156,7 @@ Tahan tombol sebentar agar melewati debounce 40 ms. Kalau kesulitan menahan klik
 
 Klik HC-SR04 dan ubah \textbf{Distance}. Jarak sampai 15 cm berarti petak terisi. Untuk mengakhiri sesi, biarkan jarak minimal 20 cm selama dua detik.
 
-Setelah palang menutup, buka phpMyAdmin lalu jalankan perintah ini di tab \textbf{SQL} untuk melihat hasilnya.
+Setelah Serial Monitor menampilkan \texttt{SESI\allowbreak\ ditutup}, buka \texttt{http:\allowbreak{}/\allowbreak{}/\allowbreak{}localhost/\allowbreak{}phpmyadmin} di laptop. Pilih database \texttt{smart\_\allowbreak{}parking\_\allowbreak{}qris} lalu buka tab \textbf{SQL}. Jalankan perintah berikut dan cari baris dengan ID dari ESP32.
 
 \begin{samepage}
 \begin{lstlisting}
@@ -1227,12 +1226,12 @@ Gunakan satu tabel untuk mencatat hasil demo dan Sandbox. Untuk masing-masing pe
 
 Pada baris demo, tunjukkan bahwa sesi masih terbaca dari SQLite setelah server Python dimulai ulang. Pada baris Sandbox, catat order Midtrans, status \texttt{settlement}, nominal Rp1.000, metode pemeriksaan seperti \texttt{parking:\allowbreak{}sync}, dan hasil query MySQL atau MariaDB. Cocokkan ID sesi ESP32 di Serial Monitor, API, dan database. Jika menguji webhook, catat hasilnya sendiri. Hindari menampilkan nilai dari \texttt{.\allowbreak{}env} atau header Authorization pada laporan.
 
-Pilih satu kondisi gagal dari \protect\hyperlink{lampiran-c-pengujian-tambahan-dan-webhook}{Lampiran C}. Catat mengapa palang tetap tertutup dan tindakan yang memulihkan sistem.
+Pilih satu kondisi gagal dari \protect\hyperlink{lampiran-c-pengujian-tambahan-dan-webhook}{Lampiran C}. Catat tindakan yang dicoba, status atau gerakan palang yang terlihat, dan cara mengulang uji setelah kondisi pulih.
 
 \hypertarget{lampiran-a-uji-api-demo-dari-powershell}{%
 \section{Lampiran A. Uji API demo dari PowerShell}\label{lampiran-a-uji-api-demo-dari-powershell}}
 
-Latihan ini memperlihatkan isi permintaan dan perubahan data pada server. Gunakan \textbf{PowerShell di Terminal B VS Code}, dari akar \texttt{esp32-\allowbreak{}demo}. Terminal A tetap menjalankan \texttt{python\allowbreak\ server/\allowbreak{}server\_\allowbreak{}demo.\allowbreak{}py}. Perintah berikut khusus PowerShell; jangan menempelkannya pada Serial Monitor, editor C++, atau phpMyAdmin. Server ini memakai SQLite dan tidak memerlukan phpMyAdmin.
+Jalankan seluruh kotak PowerShell berikut secara berurutan di Terminal B pada \texttt{praktik/\allowbreak{}esp32-\allowbreak{}demo}. Biarkan Terminal A di folder yang sama menjalankan \texttt{python\allowbreak\ server/\allowbreak{}server\_\allowbreak{}demo.\allowbreak{}py}. Kotak pertama menyiapkan alamat server. Kotak kedua menyimpan ID yang dipakai kotak berikutnya.
 
 Pertama, simpan alamat server pada variabel dan periksa health:
 
@@ -1314,7 +1313,7 @@ Jika dilakukan setelah menyelesaikan bagian C, kembali ke proyek \texttt{esp32-\
 \hypertarget{lampiran-b-telusuri-dan-tulis-ulang-fungsi}{%
 \section{Lampiran B. Telusuri dan tulis ulang fungsi}\label{lampiran-b-telusuri-dan-tulis-ulang-fungsi}}
 
-Ikuti lampiran \textbf{Latihan menulis fungsi} atau buka \texttt{LATIHAN\_\allowbreak{}KODE.\allowbreak{}md}. Ketik ulang fungsi dalam salinan proyek agar kode utama masih dapat dipakai untuk membandingkan hasil. Gunakan tautan di bawah untuk memeriksa setiap bagian.
+Pakai B1 sampai B6 untuk membaca dan mencoba bagian-bagian kode secara bertahap. Rujuk berkas lengkap di tabel saat perlu melihat letak setiap cuplikan.
 
 Paket sudah memuat seluruh implementasi. Jika ingin membangun ulang sambil belajar, siapkan dependensinya dengan urutan ini agar tiap fungsi memiliki bahan yang diperlukan:
 
@@ -1342,14 +1341,14 @@ Urutan & Berkas & Yang dipahami sebelum lanjut \\
 
 Untuk pendalaman firmware tahap 1 sampai 3, lihat langkah 4--6 pada bagian A. Pin pada integrasi ini tetap: TRIG 13, ECHO 12, tombol 5, servo 14, RGB 4/2/15, dan I2C OLED 21/22. Backend baru mengganti sumber pembayaran; pengendali sensor dan palang tetap dipelajari sebelum digabungkan dengan API.
 
-Mulai latihan ini setelah menyelesaikan pengaturan PHP dan database pada langkah 12--14. Jika mengetik ulang, gunakan salinan proyek. Hentikan Laravel utama sebelum menyalakan salinan pada port 8000. Gunakan database latihan terpisah jika ingin mengubah kode dan membuat data uji.
+Mulai setelah PHP dan database siap pada langkah 12 sampai 14. Untuk mencoba perubahan, salin \texttt{praktik/\allowbreak{}laravel-\allowbreak{}qris} ke folder lain dan gunakan database latihan tersendiri. Hentikan server Laravel yang sedang memakai port 8000 sebelum menjalankan salinan. Baca B1 dan B2 berurutan karena keduanya mengubah fungsi \texttt{create()} yang sama.
 
 \hypertarget{b1-terima-dua-identitas-sebelum-menyimpan-sesi}{%
 \subsection{B1. Terima dua identitas sebelum menyimpan sesi}\label{b1-terima-dua-identitas-sebelum-menyimpan-sesi}}
 
 \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/app/Http/Controllers/ParkingController.php}{Buka berkas lengkap}.
 
-Buka \texttt{app/\allowbreak{}Http/\allowbreak{}Controllers/\allowbreak{}ParkingController.\allowbreak{}php}. Controller menerima permintaan HTTP. Laravel memasukkan objek \texttt{Request} ke method \texttt{create()}. Siapkan import berikut di atas class:
+Di salinan Laravel, buka \texttt{app/\allowbreak{}Http/\allowbreak{}Controllers/\allowbreak{}ParkingController.\allowbreak{}php}. Cari \texttt{create(Request\allowbreak\ \$request)}. Periksa deklarasi \texttt{use} berikut di atas kelas \texttt{ParkingController}. Tambahkan hanya deklarasi yang belum ada.
 
 \begin{samepage}
 \begin{lstlisting}
@@ -1385,7 +1384,7 @@ $input = $request->validate([
 
 \texttt{required} menolak identitas yang kosong. Pola boot hanya menerima huruf, angka, garis bawah, dan tanda hubung. \texttt{prohibited} menolak nominal atau status yang dikirim klien. Tarif diambil dari backend agar permintaan ESP32 tidak dapat memilih harga sendiri.
 
-Saat mencoba kode di salinan proyek, pakai baris ini untuk melihat hasil validasi sebelum data disimpan.
+Di salinan latihan, ganti isi \texttt{create()} sementara dengan blok validasi di atas dan baris berikut. Posisi \texttt{return} tepat setelah deklarasi \texttt{\$input}.
 
 \begin{samepage}
 \begin{lstlisting}
@@ -1396,7 +1395,7 @@ return response()->json($input);
 
 \end{samepage}
 
-Kirim payload langkah 15. Respons sementara hanya memuat identitas yang diterima, \textbf{belum membuat sesi}. Tambahkan \texttt{"status":\allowbreak{}"paid"} pada payload untuk membuktikan HTTP 422. Setelah paham validasi, hapus \texttt{return} sementara sebelum mulai latihan B2 agar baris berikutnya dapat dijalankan.
+Kirim permintaan POST seperti langkah 15. Respons sementara memuat \texttt{device\_\allowbreak{}id} dan \texttt{boot\_\allowbreak{}id} saja. Untuk melihat HTTP 422, sisipkan \texttt{status\allowbreak\ =\allowbreak{}\allowbreak\ "paid"} pada objek PowerShell sebelum \texttt{ConvertTo-\allowbreak{}Json}, lalu kirim permintaan lagi. Hapus properti itu dari data uji dan hapus \texttt{return} sementara di PHP sebelum lanjut ke B2.
 
 \hypertarget{b2-tambahkan-penyimpanan-yang-tidak-menggandakan-sesi}{%
 \subsection{B2. Tambahkan penyimpanan yang tidak menggandakan sesi}\label{b2-tambahkan-penyimpanan-yang-tidak-menggandakan-sesi}}
@@ -1443,7 +1442,7 @@ return response()->json($session->deviceResponse(), $created ? 201 : 200);
 
 \end{samepage}
 
-\texttt{refresh()} mengambil nilai awal yang ditetapkan database, termasuk status \texttt{pending} dan nominal 0. HTTP 201 berarti baru dibuat; HTTP 200 berarti sesi yang sama ditemukan. \texttt{deviceResponse()} menentukan field yang boleh keluar sebagai JSON.
+\texttt{refresh()} membaca kembali isi baris dari database. Sesi baru punya status \texttt{pending} dan nominal 0. Respons HTTP 201 berarti sesi baru dibuat. HTTP 200 berarti Laravel menemukan sesi yang sudah ada. \texttt{deviceResponse()} memilih kolom yang dikirim sebagai JSON.
 
 Cocokkan method yang sekarang terbentuk dengan \texttt{create()} lengkap pada paket. Pastikan route \texttt{POST\allowbreak\ /\allowbreak{}api/\allowbreak{}sessions} menunjuk controller tersebut, dan \texttt{bootstrap/\allowbreak{}app.\allowbreak{}php} memuat \texttt{routes/\allowbreak{}api.\allowbreak{}php}. Keduanya sudah disiapkan pada paket. Kirim payload yang sama dua kali: ID harus sama dan database hanya menambah satu baris.
 
@@ -1493,7 +1492,7 @@ Data inti untuk satu tagihan:
 
 \end{samepage}
 
-Order berasal dari langkah 2, sementara nominal berasal dari konfigurasi tarif. Keduanya tidak diketik kembali pada halaman pembayaran. Method \texttt{charge()} memasukkan data itu bersama \texttt{item\_\allowbreak{}details} dan acquirer ke helper \texttt{request()}.
+\texttt{order\_\allowbreak{}id} berasal dari sesi yang dibuat pada B2. \texttt{expected\_\allowbreak{}amount} berasal dari konfigurasi tarif. \texttt{charge()} memasukkan keduanya bersama \texttt{item\_\allowbreak{}details} dan \texttt{acquirer} saat membentuk permintaan ke Midtrans.
 
 Pada helper, baca pengaturan koneksi ini sebelum melihat baris POST:
 
@@ -1600,7 +1599,7 @@ Jalankan urutan masuk, tunggu, bayar Sandbox, dan keluar pada langkah 20. Catat 
 
 Untuk mengulang uji API demo, jalankan \texttt{python\allowbreak\ -\allowbreak{}m\allowbreak\ unittest\allowbreak\ discover\allowbreak\ -\allowbreak{}s\allowbreak\ tests\allowbreak\ -\allowbreak{}p\allowbreak\ test\_\allowbreak{}server.\allowbreak{}py\allowbreak\ -\allowbreak{}v} dari Terminal B pada folder \texttt{esp32-\allowbreak{}demo}. Tes itu membuat database sementara. Uji kelas \texttt{Parking} dan \texttt{Button} tersedia di \texttt{praktik/\allowbreak{}esp32-\allowbreak{}demo/\allowbreak{}tests/\allowbreak{}README.\allowbreak{}md}.
 
-Gunakan langkah berikut untuk backend Laravel.
+Tabel berikut berisi contoh yang bisa diuji pada sesi Laravel baru. Kasus signature, respons Midtrans yang tidak cocok, dan notifikasi berulang ada di tes otomatis. Untuk mengamati palang, uji sesi \texttt{pending} langsung di Wokwi.
 
 Lakukan pengujian berikut pada sesi praktikum Laravel baru. Jangan mengedit baris aplikasi menjadi \texttt{paid} sebagai pengganti pembayaran provider.
 
@@ -1626,7 +1625,7 @@ Tagihan kedaluwarsa & Backend memberi \texttt{expired}; firmware tidak mengangga
 
 Firmware ini merupakan prototipe satu area parkir. Firmware belum memulihkan sesi aktif setelah ESP32 dinyalakan ulang, belum menyediakan proses membuat ulang tagihan kedaluwarsa pada sesi yang sama, dan belum menangani refund setelah palang terbuka. Untuk mengulang latihan kedaluwarsa, akhiri simulasi latihan itu dan mulai sesi baru pada area kosong. Jangan memakai prosedur restart tersebut sebagai alur operasional parkir sungguhan.
 
-Tes otomatis berada pada \texttt{tests/\allowbreak{}Feature/\allowbreak{}ParkingPaymentTest.\allowbreak{}php}. Tes memakai MySQL khusus \texttt{smart\_\allowbreak{}parking\_\allowbreak{}qris\_\allowbreak{}test} dengan pengguna \texttt{parking\_\allowbreak{}test}; pengaman menolak menjalankan reset migrasi pada database aplikasi. Buat database serta pengguna tes melalui phpMyAdmin seperti pada langkah 13, lalu salin \texttt{.\allowbreak{}env.\allowbreak{}example} menjadi \texttt{.\allowbreak{}env.\allowbreak{}testing}. Isi password lokal pengguna tes, ubah \texttt{APP\_\allowbreak{}ENV=\allowbreak{}testing}, \texttt{DB\_\allowbreak{}DATABASE=\allowbreak{}smart\_\allowbreak{}parking\_\allowbreak{}qris\_\allowbreak{}test}, dan \texttt{DB\_\allowbreak{}USERNAME=\allowbreak{}parking\_\allowbreak{}test}. Sesuaikan port.
+Tes otomatis ada di \texttt{praktik/\allowbreak{}laravel-\allowbreak{}qris/\allowbreak{}tests/\allowbreak{}Feature/\allowbreak{}ParkingPaymentTest.\allowbreak{}php}. Buat database \texttt{smart\_\allowbreak{}parking\_\allowbreak{}qris\_\allowbreak{}test} dan pengguna \texttt{parking\_\allowbreak{}test} melalui phpMyAdmin seperti pada langkah 13. Beri pengguna akses ke database tes itu. Di \texttt{praktik/\allowbreak{}laravel-\allowbreak{}qris}, salin \texttt{.\allowbreak{}env.\allowbreak{}example} menjadi \texttt{.\allowbreak{}env.\allowbreak{}testing}. Isi \texttt{APP\_\allowbreak{}ENV=\allowbreak{}testing}, \texttt{DB\_\allowbreak{}DATABASE=\allowbreak{}smart\_\allowbreak{}parking\_\allowbreak{}qris\_\allowbreak{}test}, \texttt{DB\_\allowbreak{}USERNAME=\allowbreak{}parking\_\allowbreak{}test}, \texttt{DB\_\allowbreak{}PASSWORD} milik pengguna tes, dan port database yang digunakan.
 
 Jalankan pada Terminal C:
 
@@ -1656,7 +1655,7 @@ POST /api/midtrans/notification
 
 \end{samepage}
 
-Untuk memakainya, sediakan alamat HTTPS publik yang meneruskan \textbf{rute webhook tersebut saja} ke Laravel. Jangan memublikasikan seluruh server praktikum atau phpMyAdmin melalui tunnel. API perangkat dan halaman lokal contoh ini belum memakai login untuk pengguna internet. Penyiapan hosting atau proxy publik merupakan tahap deployment terpisah; pengujian lokal memakai \texttt{parking:\allowbreak{}sync} atau \texttt{parking:\allowbreak{}watch}.
+Webhook adalah latihan tambahan. Langkah 18 dan 20 sudah memakai \texttt{parking:\allowbreak{}sync} untuk mengambil status dari Midtrans. Untuk mencoba webhook, siapkan endpoint HTTPS yang dapat dijangkau Midtrans dan teruskan hanya rute notifikasi tersebut. Jaga phpMyAdmin dan halaman sesi praktikum tetap lokal.
 
 Pada konfigurasi Sandbox Midtrans, masukkan alamat HTTPS publik webhook ke pengaturan Payment Notification URL. Endpoint webhook tidak memakai Bearer token ESP32 atau login browser. Laravel memeriksa pengirim melalui signature dan konfirmasi status server.
 

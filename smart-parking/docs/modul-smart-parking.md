@@ -2,7 +2,7 @@
 
 Kita mulai dari satu petak parkir di Wokwi. Coba sensor, tombol, servo, dan OLED satu per satu, lalu pakai semuanya dalam satu siklus parkir. Setelah palang bekerja, sambungkan ESP32 ke Laravel dan coba buka palang dengan pembayaran di Midtrans Sandbox.
 
-Kalau memakai `praktikum-smart-parking.zip`, ekstrak dulu. Buka folder `praktik` untuk menemukan tiga proyek yang dipakai bergantian. Rangkaian ESP32 diadaptasi dari Bab 7 buku *Hands-on ESP32 with Arduino IDE* karya Asim Zulfiqar.
+Ekstrak ZIP praktikum atau gunakan salinan repo yang sudah diunduh. Struktur yang dipakai modul dimulai dari folder `smart-parking`. Di dalamnya ada `docs` untuk PDF dan `praktik` untuk ketiga proyek. Rangkaian ESP32 diadaptasi dari Bab 7 buku *Hands-on ESP32 with Arduino IDE* karya Asim Zulfiqar.
 
 | Bagian | Yang harus berhasil sebelum lanjut |
 |---|---|
@@ -10,9 +10,9 @@ Kalau memakai `praktikum-smart-parking.zip`, ekstrak dulu. Buka folder `praktik`
 | [B. API Laravel](#b-pindahkan-api-ke-laravel) | Laravel menyimpan dan membaca sesi `pending` dari MySQL atau MariaDB. |
 | [C. Palang dengan QRIS Sandbox](#c-hubungkan-pembayaran-ke-palang) | ESP32 membuka palang setelah Laravel memverifikasi pembayaran, lalu sesi tersimpan sebagai `closed`. |
 
-Mulai dengan VS Code, PlatformIO IDE, Wokwi Simulator, dan Python. Saat masuk ke Laravel, siapkan PHP, Composer, XAMPP dengan phpMyAdmin, serta akun Midtrans Sandbox. Tarif latihan Rp1.000. Bayar melalui simulator Midtrans.
+Bagian A memakai VS Code, PlatformIO IDE, Wokwi Simulator, dan Python. Bagian B menambahkan PHP, Composer, serta XAMPP dengan phpMyAdmin. Akun Midtrans Sandbox baru diperlukan di bagian C. Tarif latihan Rp1.000 dibayar di simulator resmi Midtrans.
 
-Gunakan **Kode online > Copy raw file** di GitHub untuk menyalin cuplikan. Unduhan ZIP sudah memuat berkas utuh, termasuk lima versi firmware yang bisa dipilih bergantian.
+Klik **Kode online** untuk membuka cuplikan di GitHub, lalu pilih **Copy raw file** jika ingin menyalinnya. Kotak berlabel PowerShell dijalankan di terminal, SQL di tab SQL phpMyAdmin, dan contoh `.env` diedit di VS Code. Cuplikan C++, PHP, dan JSON dipakai untuk membaca kode. Berkas program lengkap sudah tersedia di folder `praktik`.
 
 ## A. Prototipe parkir di Wokwi
 
@@ -32,24 +32,23 @@ PlatformIO membaca program dari `src/main.cpp`. Paket berisi program lengkap tah
 
 ### 2. Persiapan dan tempat menjalankan perintah
 
-Siapkan VS Code, ekstensi **PlatformIO IDE**, **Wokwi Simulator**, Python 3.10 atau lebih baru, serta internet untuk pemasangan pustaka dan layanan simulator. Platform ESP32 dikunci pada `espressif32@6.12.0` dengan Arduino ESP32 2.0.17. Pertahankan versi ini; API PWM pada Arduino ESP32 3.x berbeda.
+Pasang ekstensi **PlatformIO IDE** dan **Wokwi Simulator** di VS Code. Pastikan Python 3.10 atau versi yang lebih baru tersedia. Proyek sudah menetapkan platform `espressif32@6.12.0` dengan Arduino ESP32 2.0.17. Gunakan versi itu agar contoh tetap memakai API PWM yang sama.
 
 | Tindakan | Aplikasi dan tempat |
 |---|---|
 | Menyunting C++, Python, atau konfigurasi | Editor VS Code pada berkas yang disebutkan |
-| Memilih versi dengan Python | VS Code > Terminal > New Terminal, dari akar `esp32-demo` |
-| Menjalankan server demo | Terminal A VS Code, dari akar `esp32-demo`; biarkan proses hidup |
-| Memilih tahap dan menjalankan uji lain | Terminal B VS Code, dari akar yang sama |
+| Menjalankan server demo | Terminal A di `praktik/esp32-demo`. Biarkan proses berjalan. |
+| Memilih tahap atau menjalankan uji API demo | Terminal B di `praktik/esp32-demo` |
 | Menjalankan `pio run` | **PlatformIO: New Terminal**, dari akar `esp32-demo` |
 | Memulai simulasi | F1 > **Wokwi: Start Simulator**, sesudah Build berhasil |
 | Mengubah jarak | Klik HC-SR04 di panel Wokwi, ubah kontrol **Distance** |
 | Menandai lunas | Browser laptop, halaman server demo port 8765 |
 
-Pada Windows, profil terminal boleh PowerShell. Pada Linux/macOS, shell bawaan dapat dipakai; perintah Python di bawah tidak memakai sintaks PowerShell. Periksa `python --version`; jika namanya berbeda, gunakan `python3` atau `py -3` secara konsisten. Tidak ada paket pip yang diperlukan untuk server atau pemilih tahap.
+Di VS Code, buka dua terminal melalui **Terminal > New Terminal**. Sebut terminal pertama **A** dan terminal kedua **B**. Di Windows, pilih profil PowerShell dan jalankan `Get-Location` untuk memastikan keduanya berada di `praktik/esp32-demo`. Cek Python dengan `python --version`. Jika komputer memakai `python3` atau `py -3`, pakai nama itu sebagai pengganti `python` di setiap perintah Python. Praktik Laravel menggunakan PowerShell dan XAMPP di Windows.
 
 Untuk build dari VS Code, tekan F1 dan pilih **PlatformIO: Build**. Kalau terbiasa memakai terminal PlatformIO, jalankan `pio run`. Setiap kali mengganti program, hentikan Wokwi, simpan, build, lalu mulai simulator lagi.
 
-Wokwi VS Code memerlukan aktivasi lisensi ekstensi. Jalankan F1 > **Wokwi: Request a new License**, ikuti halaman resmi yang dibuka, lalu kembali ke VS Code. Sesi login Wokwi web dan aktivasi ekstensi merupakan langkah berbeda. Jika VS Code menampilkan Restricted Mode, tinjau kode dan gunakan Workspace Trust untuk folder proyek yang akan dijalankan. Jangan mengubah kepercayaan seluruh folder Documents hanya untuk proyek ini.
+Untuk mengaktifkan Wokwi di VS Code, tekan F1, pilih **Wokwi: Request a new License**, lalu ikuti petunjuk resmi yang terbuka di browser. Jika VS Code masuk **Restricted Mode**, periksa kode proyek dan gunakan **Workspace Trust** untuk folder praktik yang sedang dibuka.
 
 Tahap 1 sampai 3 berjalan di simulator tanpa permintaan jaringan dari ESP32. Untuk tahap 4 dan 5, gunakan Wokwi di VS Code agar firmware dapat menghubungi API lokal melalui gateway ekstensi. Akses ini teruji pada ekstensi versi 4.1.0 dengan lisensi Community.
 
@@ -85,7 +84,7 @@ python pilih_tahap.py 1
 
 [Kode online](https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/dasar/01-text.txt)
 
-Skrip menyalin `versi/01_jarak.cpp` ke `src/main.cpp`. Buka berkas aktif dan baca `bacaJarak()` dahulu: TRIG diberi pulsa 10 mikrodetik, `pulseIn` membaca lebar ECHO, lalu durasi dibagi 58,2 untuk pendekatan sentimeter. Timeout 30.000 mikrodetik menghasilkan `-1`, sehingga kegagalan tidak dianggap jarak nol.
+Setelah skrip menyalin `versi/01_jarak.cpp` ke `src/main.cpp`, buka `src/main.cpp` dan cari `bacaJarak()`. Fungsi ini mengirim pulsa 10 mikrodetik lewat TRIG dan mengukur lama pulsa balik lewat ECHO. Kode mengubah durasi itu menjadi jarak dengan membaginya dengan 58,2. Jika ECHO tidak terbaca dalam 30.000 mikrodetik, fungsi mengembalikan `-1`.
 
 Coba baca tiga baris awal dalam `loop()`. Baris pertama menghasilkan jarak. Baris kedua menyaring hasil timeout. Baris ketiga baru menentukan apakah slot terisi.
 
@@ -124,11 +123,11 @@ Pada uji pemulihan, masukan 100 cm terbaca sekitar 101 cm dan kembali berstatus 
 
 [Buka program tahap 2](https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/smart_parking/versi/02_tombol_servo.cpp).
 
-Hentikan Wokwi. Dari akar proyek, jalankan `python pilih_tahap.py 2`, kemudian Build dan Start Simulator. Baca `02_tombol_servo.cpp`: `ledcSetup(0, 50, 16)` membuat PWM 50 Hz, GPIO 14 dihubungkan ke kanal 0, lalu posisi awal ditetapkan ke 180°.
+Hentikan Wokwi. Di Terminal B pada `praktik/esp32-demo`, jalankan `python pilih_tahap.py 2`. Pilih **PlatformIO: Build**, lalu **Wokwi: Start Simulator**. Buka `src/main.cpp`. `ledcSetup(0, 50, 16)` menyiapkan PWM 50 Hz pada kanal 0. GPIO 14 terhubung ke kanal itu. Posisi awal servo 180°.
 
-Fungsi `tulisServo()` memetakan 0–180° menjadi pulsa 500–2500 mikrodetik. PWM 50 Hz mempunyai periode 20.000 mikrodetik; rumus duty memakai rentang 16 bit sampai 65.535. Ini mengendalikan sinyal, bukan membaca posisi mekanis servo.
+Fungsi `tulisServo()` mengubah sudut 0 sampai 180° menjadi lebar pulsa 500 sampai 2500 mikrodetik. Pada frekuensi 50 Hz, satu periode berlangsung 20.000 mikrodetik. Kode mengubah lebar pulsa itu menjadi nilai duty 16 bit dalam rentang 0 sampai 65.535.
 
-Sebelum memahami `loop()`, buka kelas `Button` pada `include/parking_logic.h`. Nilai `raw` mengikuti pin, `changed` mencatat saat perubahan, dan `stable` baru berubah setelah 40 ms. Fungsi hanya mengembalikan true ketika keadaan stabil berubah menjadi ditekan. Karena itu, menahan tombol tidak menghasilkan penekanan kedua.
+Buka kelas `Button` di `include/parking_logic.h`. `raw` menyimpan nilai pin terakhir dan `changed` mencatat kapan nilainya berubah. Kode menunggu 40 ms sebelum menganggap nilai baru stabil. Jeda ini disebut *debounce*. `pressed()` mengembalikan `true` sekali saat tombol berubah dari lepas menjadi ditekan.
 
 Di `loop()`, gunakan kejadian tombol yang sudah stabil untuk membalik `open`, lalu kirim sudut baru ke servo. `open` dimulai dari `false` pada program lengkap.
 
@@ -141,7 +140,7 @@ if (button.pressed(millis(), digitalRead(BUTTON_PIN) == LOW)) {
 
 [Kode online](https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/dasar/03-cpp.txt)
 
-Tekan tombol sekitar setengah detik, lalu lepas: Serial mencetak `SERVO angle=0`. Tekan dan lepas lagi: `angle=180`. Tekanan yang lebih singkat daripada debounce 40 ms memang diabaikan. Untuk menahan tombol di Wokwi, tahan Ctrl sambil mengeklik tombol, lalu lepaskan Ctrl; pada macOS gunakan Cmd. Tombol tetap ditekan sampai diklik kembali. Tunggu lebih dari satu detik: servo harus berubah sekali selama ditahan. Klik untuk melepas, lalu tekan lagi untuk perubahan berikutnya. Tahap ini belum memakai sensor untuk menentukan gerakan palang.
+Tahan tombol biru **MASUK/TUTUP** sekitar setengah detik, lalu lepas. Serial Monitor menampilkan `SERVO angle=0`. Ulangi untuk melihat `angle=180`. Untuk menahan tombol tanpa terus menekan mouse, tahan Ctrl saat mengeklik (Cmd di Mac), tunggu satu detik, lalu klik biasa untuk melepasnya. Periksa bahwa servo hanya bergerak sekali selama tombol ditahan. Dua gambar di bawah memakai sakelar uji GPIO 5 untuk memberi masukan yang sama.
 
 ![Sakelar uji menahan GPIO 5 pada LOW. Servo bergerak ke 0° satu kali.](screenshots/04-servo-terbuka.png)
 
@@ -151,7 +150,7 @@ Tekan tombol sekitar setengah detik, lalu lepas: Serial mencetak `SERVO angle=0`
 
 [Buka program tahap 3](https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/smart_parking/versi/03_oled_qr.cpp).
 
-Hentikan simulator. Pada Terminal B dari akar proyek, jalankan `python pilih_tahap.py 3`, lalu Build dan mulai kembali. Pada `03_oled_qr.cpp`, `Wire.begin(21, 22)` menyiapkan I2C dan `display.begin(..., 0x3C)` mengaktifkan OLED. Jika gagal, periksa pin, alamat, serta sambungan daya sebelum mempelajari QR.
+Hentikan simulator, lalu jalankan `python pilih_tahap.py 3` di Terminal B pada `praktik/esp32-demo`. Build dan mulai Wokwi lagi. Di `src/main.cpp`, `Wire.begin(21, 22)` mengatur pin SDA 21 dan SCL 22. `display.begin()` membuka koneksi ke OLED pada alamat I2C `0x3C`. Jika muncul pesan gagal, cocokkan kedua pin, alamat I2C, dan sambungan daya dengan diagram.
 
 URL contoh adalah `https://example.com/parkir`. Buka `showQr()` pada `include/hardware.h`: library membuat QR versi 3 berukuran 29×29 modul. Fungsi menyediakan bidang putih 37×37 piksel, lalu menggambar modul hitam mulai offset 4 piksel. Margin empat modul di sekeliling QR dibiarkan kosong. Skala 1 dipakai agar QR beserta marginnya muat pada tinggi layar 64 piksel.
 
@@ -174,7 +173,7 @@ OpenCV membaca `https://example.com/parkir` dari tangkapan layar OLED yang diper
 
 [Buka program tahap 4](https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/smart_parking/versi/04_http.cpp).
 
-Tahap ini memeriksa koneksi ESP32 ke server demo lokal. Gunakan gateway yang disertakan ekstensi Wokwi for VS Code. Jalur ini sudah menghasilkan health 200 valid=YA pada lingkungan uji Community. Pastikan lisensi ekstensi sudah aktif dan server pada Terminal A berjalan.
+Kita akan mengecek koneksi dua kali. Pertama buka API demo dari browser di laptop. Setelah browser menerima respons, jalankan permintaan yang sama dari ESP32 di Wokwi.
 
 Jalankan server dari Terminal A di folder `esp32-demo`. [Buka kode server demo](https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/smart_parking/server/server_demo.py).
 
@@ -184,7 +183,7 @@ python server/server_demo.py
 
 [Kode online](https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/dasar/05-text.txt)
 
-Biarkan terminal ini berjalan. Buka `http://localhost:8765/health` di browser laptop. Respons normal memuat `status: ok` dan `mode: demo_local`. Jika port sudah dipakai aplikasi lain, hentikan proses demo lama milik latihan; jangan menghentikan layanan yang belum dikenali. Port dapat diubah dengan `--port`, tetapi `API_BASE` dan `QR_BASE` harus disamakan.
+Biarkan server Python menyala di Terminal A. Buka `http://localhost:8765/health` di browser laptop. Respons JSON harus memuat `status: ok` dan `mode: demo_local`. Jika Terminal A melaporkan port 8765 sudah dipakai, cek apakah server demo sebelumnya masih berjalan. Gunakan server demo yang sudah aktif jika responsnya sesuai.
 
 Pada Terminal B dari akar proyek, jalankan `python pilih_tahap.py 4`, Build, lalu jalankan Wokwi. Firmware mengakses `http://host.wokwi.internal:8765/health`; browser laptop tetap memakai `localhost`. Koneksi ini membutuhkan integrasi jaringan Wokwi di VS Code yang dapat mengakses host. Wokwi web dengan Public Gateway tidak dapat menggantikan akses localhost laptop ini.
 
@@ -201,7 +200,7 @@ bool ok = code == 200 && !deserializeJson(json, body) && json["status"] == "ok";
 
 [Kode online](https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/dasar/06-cpp.txt)
 
-Hasil normal adalah `HEALTH http=200 valid=YA`. Jika status negatif, periksa dahulu `http://localhost:8765/health` pada browser laptop, lalu cocokkan host dan port firmware. Pertahankan `host.wokwi.internal` di firmware dan `localhost` di browser. Jika ada konfigurasi include/secrets.h dari percobaan lain, periksa alamatnya sebelum Build. Jika mendapat 404, periksa path. Jangan melanjutkan ke pembayaran sebelum health lulus.
+Lanjutkan ke tahap 5 setelah Serial Monitor menampilkan `HEALTH http=200 valid=YA`. Jika kode HTTP negatif, pastikan `http://localhost:8765/health` berfungsi dari laptop dan ESP32 memakai `http://host.wokwi.internal:8765`. Jika HTTP 404, pastikan firmware meminta `/health`. Cek juga `include/secrets.h` jika pernah membuatnya untuk percobaan lain.
 
 ![ESP32 mendapat HTTP 200 dan JSON valid dari API laptop pada Wokwi for VS Code.](screenshots/07-api-demo-terhubung.png)
 
@@ -252,13 +251,13 @@ Pada tangkapan layar uji, sakelar sementara menahan GPIO 5 pada LOW. Untuk prakt
 
 ![Jarak kembali ke 100 cm. Serial Monitor mencatat servo 180° dan konfirmasi server bahwa sesi demo ditutup.](screenshots/11-demo-sesi-ditutup.png)
 
-QR lokal mengandung localhost. Jika dipindai dengan ponsel, localhost menunjuk ponsel itu sendiri, sehingga halaman laptop tidak terbuka. Untuk latihan ini gunakan URL di browser laptop; akses lintas perangkat memerlukan penyiapan alamat jaringan dan pengamanan tersendiri.
+QR di OLED berisi tautan sesi pada `localhost:8765`. Jika dipindai dengan kamera HP, `localhost` menunjuk ke HP itu sendiri. Untuk demo ini, buka tautan yang dicetak Serial Monitor di browser laptop.
 
 ### 10. Periksa penyimpanan dan kasus gagal
 
 Server menggunakan **SQLite**, tanpa MySQL, Laravel, atau phpMyAdmin. Berkas `server/demo.sqlite` menyimpan tabel sessions dan events. Satu penandaan lunas menghasilkan satu event pay; pengulangan tidak menambah pembayaran kedua. Satu penutupan menghasilkan event close. Pada browser, buka `/` untuk memilih 20 sesi terbaru.
 
-Catat ID sesi yang selesai. Hentikan server dengan Ctrl+C pada Terminal A, jalankan perintah server yang sama, lalu buka kembali `/api/sessions/ID` dengan ID tersebut. Data tetap terbaca karena tersimpan pada SQLite. Jangan menghapus database untuk membuktikan persistensi.
+Catat nomor sesi yang ditutup pada langkah 9. Hentikan server Python dengan Ctrl+C di Terminal A, lalu jalankan lagi `python server/server_demo.py` pada folder yang sama. Di browser laptop, buka `http://localhost:8765/api/sessions/ID`. Ganti `ID` dengan nomor yang dicatat, misalnya `1`. Jika respons masih menunjukkan `closed`, data tetap tersimpan di SQLite setelah server dimulai ulang.
 
 | Percobaan | Hasil yang harus diperiksa |
 |---|---|
@@ -292,7 +291,7 @@ Selanjutnya ESP32 mengirim permintaan ke Laravel. Urutannya tetap sama: buat ses
 
 Rangkaian dan cara menggerakkan palang tetap sama. Proyek QRIS sudah memakai alamat Laravel di `include/config.h`. QR pada OLED mengantar ke halaman sesi. Di halaman itulah QRIS untuk pembayaran ditampilkan.
 
-Buka **praktik/laravel-qris** lewat **File > Open Folder**. Pilih **Terminal > New Terminal**, lalu gunakan profil PowerShell. Jalankan `Get-Location` untuk memastikan terminal berada di folder Laravel. Proyek **praktik/esp32-qris** dibuka pada langkah 19.
+Buka **praktik/laravel-qris** lewat **File > Open Folder**. Buat terminal PowerShell untuk Laravel di jendela ini. Label terminal di bawah berlaku mulai langkah 11. Gunakan **File > New Window** saat membuka firmware QRIS di langkah 19 agar terminal Laravel tetap berjalan.
 
 | Tempat | Tugas |
 |---|---|
@@ -321,7 +320,7 @@ php -m
 
 Cek apakah `php -v` menampilkan nomor versi. Dari hasil `php -m`, cari `curl`, `mbstring`, `openssl`, `pdo_mysql`, dan `fileinfo`. Ubah jalur pada baris pertama jika XAMPP dipasang di folder lain.
 
-Pasang Composer melalui [situs resmi Composer](https://getcomposer.org/download/). Jika `composer --version` sudah berhasil, jalankan pada Terminal C:
+Dari Terminal C, cek `composer --version`. Jika Composer belum terpasang, pakai installer resmi atau skrip pada kotak kedua di bawah. Jika versi Composer sudah tampil, jalankan kotak pertama untuk memasang dependensi Laravel. [Unduh Composer](https://getcomposer.org/download/).
 
 ```powershell
 composer install
@@ -346,9 +345,9 @@ Jika kebijakan komputer menolak skrip, gunakan installer global dari situs Compo
 
 ### 13. Buat database melalui phpMyAdmin
 
-MySQL adalah server database. phpMyAdmin adalah aplikasi browser untuk mengelolanya. XAMPP yang digunakan pada komputer ini menyertakan **MariaDB**, meskipun tombol pada Control Panel bernama MySQL. Keduanya memakai koneksi `mysql` pada Laravel, tetapi merupakan produk yang berbeda. Pengujian integrasi backend ini memakai MySQL Community 8.4 terpisah pada port 3307. Langkah praktikum berikut juga dapat diikuti pada server XAMPP, biasanya port 3306; catat server yang dipakai agar `.env` tidak mengarah ke database lain.
+Di praktikum ini, gunakan database bawaan XAMPP. Pada instalasi yang diuji, tombol **MySQL** menyalakan MariaDB. Laravel tetap memakai `DB_CONNECTION=mysql`. phpMyAdmin adalah halaman web untuk membuat database dan mengatur penggunanya. Port database biasanya 3306. Catat port yang tampil di XAMPP untuk diisikan ke `.env`.
 
-Untuk jalur XAMPP:
+Buat database dan pengguna melalui menu phpMyAdmin dengan enam langkah berikut. Jika memilih SQL, lewati langkah menu 3 sampai 6 dan pakai kotak SQL setelah daftar.
 
 1. Buka XAMPP Control Panel. Nyalakan **Apache** dan **MySQL**. Jika port bentrok, periksa informasi port sebelum mengubah konfigurasi.
 2. Buka `http://localhost/phpmyadmin` di browser. Pastikan server yang dipilih merupakan server untuk praktikum.
@@ -359,7 +358,7 @@ Untuk jalur XAMPP:
 
 Label menu dapat berubah menurut bahasa dan versi phpMyAdmin. Target pemeriksaannya tetap sama: database `smart_parking_qris` tersedia dan pengguna `parking_app` dapat mengakses database tersebut.
 
-Apabila lebih nyaman memakai SQL, perintah berikut dijalankan pada tab **SQL di phpMyAdmin**, bukan PowerShell. Ganti password contoh sebelum menjalankannya. Pilih salah satu cara pembuatan pengguna agar tidak membuatnya dua kali:
+Untuk jalur SQL, jalankan perintah berikut satu kali dari tab **SQL** di phpMyAdmin. Ganti `GANTI_DENGAN_PASSWORD_LOKAL_ANDA` dengan password untuk pengguna `parking_app`. Simpan password itu untuk langkah 14.
 
 ```sql
 CREATE DATABASE IF NOT EXISTS smart_parking_qris
@@ -399,7 +398,7 @@ DB_PASSWORD="password-lokal-yang-Anda-pilih"
 
 [Kode online](https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/06-dotenv.txt)
 
-Gunakan port yang tampil di XAMPP. Isikan password milik pengguna `parking_app` pada `DB_PASSWORD`. Server Key Midtrans memiliki variabel tersendiri di langkah 16. [Buka konfigurasi contoh](https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/.env.example).
+Ganti nilai `DB_PASSWORD` pada contoh dengan password yang dibuat untuk `parking_app` di langkah 13. Gunakan port database yang tercatat di XAMPP. Simpan `.env` sebelum menjalankan perintah migrasi. [Buka konfigurasi contoh](https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/.env.example).
 
 Jalankan pada Terminal C:
 
@@ -460,7 +459,7 @@ Invoke-RestMethod "$api/api/health"
 
 Respons memuat `status: ok`, `mode: midtrans_sandbox`, dan versi database. Ini memeriksa koneksi Laravel ke database; belum memanggil Midtrans.
 
-Siapkan identitas uji dan kirim JSON berikut:
+Di Terminal C yang sama, buat sesi uji dengan perintah berikut. `$bootUji` membedakan percobaan baru dari yang sebelumnya. Blok ini juga menyimpan ID dari respons Laravel ke `$idUji`.
 
 ```powershell
 $bootUji = 'terminal-' + [Guid]::NewGuid().ToString('N')
@@ -480,7 +479,7 @@ $sesi
 
 [Kode online](https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/10-powershell.txt)
 
-Simpan `$idUji`. Hasil awal harus `status: pending`, `amount: 0`, `expected_amount: 1000`, dan `currency: IDR`. `payment_status: not_created` berarti tagihan Midtrans belum dibuat. ESP32 memakai permintaan yang sama; pembuatan sesi tidak menunggu koneksi ke Midtrans sehingga responsnya tetap cepat.
+Catat nilai `id` dari respons dan biarkan Terminal C terbuka. Sesi baru punya `status: pending`, `amount: 0`, `expected_amount: 1000`, dan `currency: IDR`. `payment_status: not_created` berarti sesi sudah tercatat di database dan tagihan QRIS belum dibuat.
 
 Baca kembali sesi, lalu kirim payload yang sama sekali lagi:
 
@@ -493,7 +492,7 @@ Invoke-RestMethod "$api/api/sessions" @opsi -Body $body
 
 ID sesi kedua harus sama. Perilaku ini disebut **idempotensi**: mengulang satu permintaan tidak membuat tagihan parkir baru. Pada tabel `parking_sessions`, harus ada satu baris untuk pasangan perangkat dan boot tersebut.
 
-Buka `http://localhost:8000` pada browser, lalu pilih sesi dengan ID yang sama. Halaman menampilkan tagihan dan pesan QRIS belum tersedia. Belum ada tombol yang dapat menandai sesi lunas secara langsung.
+Di browser laptop, buka `http://localhost:8000` dan pilih **Sesi #...** dengan nomor yang sama seperti `$idUji`. Sebelum langkah 17, halaman itu menampilkan pesan **QRIS belum tersedia**.
 
 Buka [ParkingController.php](https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/app/Http/Controllers/ParkingController.php) dan cari fungsi `create()`. Baca fungsi itu dalam urutan berikut.
 
@@ -504,7 +503,7 @@ Buka [ParkingController.php](https://github.com/akhiyarwaladi/mk38-iot-lab/blob/
 
 Method `show()` hanya membaca MySQL. Karena itu, ESP32 yang polling setiap 2 detik tidak mengirim permintaan status ke Midtrans setiap 2 detik.
 
-Buktikan penolakan close sebelum lunas pada Terminal C:
+Di Terminal C, pakai variabel dari blok sebelumnya untuk mencoba menutup sesi yang masih menunggu pembayaran.
 
 ```powershell
 try {
@@ -545,7 +544,7 @@ Buka `.env` di `praktik/laravel-qris`. Tabel ini menunjukkan nama variabel yang 
 | Merchant ID | `MIDTRANS_MERCHANT_ID`; memeriksa identitas merchant pada respons |
 | Client Key | Tidak diperlukan karena contoh memakai Core API dari backend, tanpa Snap.js |
 
-Buat atau simpan Server Key ketika dashboard menampilkannya. Simpan nilai lengkap hanya pada `.env` lokal. Untuk alur `parking:sync`, isi Server Key. Tambahkan Signature Secret jika menguji webhook. Isi Merchant ID bila tersedia agar backend ikut mencocokkan identitas merchant. [Dokumentasi Access Keys Midtrans](https://docs.midtrans.com/docs/access-keys).
+Simpan Server Key di `.env` lokal saat dashboard menampilkannya. Untuk mengikuti langkah 17 sampai 20, isi `MIDTRANS_SERVER_KEY`. Jika juga mengisi Merchant ID, Laravel akan mencocokkannya saat memeriksa transaksi. Signature Secret Key dipakai pada latihan webhook di Lampiran C. [Dokumentasi Access Keys Midtrans](https://docs.midtrans.com/docs/access-keys).
 
 Pada Terminal C:
 
@@ -573,7 +572,7 @@ Hasilnya juga menampilkan versi dan port database. Coba buat tagihan di langkah 
 
 ### 17. Buat satu tagihan QRIS dan pelajari permintaannya
 
-Buka lagi halaman sesi uji yang dibuat pada langkah 15. Klik **Buat tagihan QRIS**. Laravel mengirim permintaan HTTPS ke Midtrans dengan Basic Auth memakai Server Key. Password Basic Auth dibiarkan kosong; key hanya berada di server.
+Di browser laptop, buka lagi **Sesi #...** dengan nomor yang dicatat di langkah 15. Klik **Buat tagihan QRIS** satu kali. Laravel mengirim permintaan HTTPS ke Midtrans Sandbox memakai Server Key dari `.env`.
 
 Buka [MidtransClient.php](https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/app/Services/MidtransClient.php). Pada `charge()`, kenali tiga nilai yang dikirim ke API penyedia.
 
@@ -594,7 +593,7 @@ Contoh ini memperlihatkan bentuk JSON. `charge()` mengambil `order_id` dan `expe
 
 Setelah permintaan berhasil, backend menyimpan `transaction_id`, `payment_status: pending`, dan URL gambar QRIS dari `actions` respons Midtrans. Halaman memuat gambar tersebut. `amount` tetap 0, karena membuat QRIS belum membayar tagihan.
 
-URL gambar dibaca dari respons penyedia, tanpa menebak pola alamatnya. Kode membatasi URL pada HTTPS dan host API Midtrans yang dikenal. Jangan memasukkan `qr_string` panjang ke OLED: fungsi QR versi 3 pada firmware latihan tidak cukup untuk payload QRIS. OLED menampilkan QR tautan halaman Laravel; **QR tautan dan QRIS pembayaran adalah dua QR berbeda**.
+Ada dua QR di latihan ini. **QR di OLED** berisi tautan sesi Laravel dan baru dipakai saat ESP32 menjalankan program lengkap. **QRIS di halaman Laravel** berasal dari Midtrans Sandbox. Pada langkah 18, gunakan kolom **URL gambar QRIS** dari halaman Laravel.
 
 Jika server kehilangan koneksi saat membuat tagihan, hasilnya bisa belum pasti. `PaymentService::ensureCharge()` menyimpan percobaan serta mempertahankan `order_id`. Percobaan berikutnya memeriksa order yang sama dahulu. Jika order sudah ada tetapi URL QR tidak tersedia, aplikasi meminta pemeriksaan pada dashboard; aplikasi tidak membuat order lain untuk menutupi timeout.
 
@@ -604,19 +603,20 @@ Di dashboard Sandbox, cocokkan nomor order dengan database. Tagihan Rp1.000 haru
 
 ### 18. Selesaikan pembayaran pada simulator resmi
 
-Mulai dari sesi uji yang QRIS-nya baru dibuat pada langkah 17. Biarkan server Laravel berjalan di Terminal A. Setelah simulator menampilkan **PAID**, periksa status sesi yang sama dari Terminal C.
+Pakai sesi uji dari Terminal C yang sudah dibuatkan tagihan di langkah 17. Biarkan Terminal A menjalankan Laravel. Selesaikan pembayaran uji di simulator, lalu minta Laravel membaca hasilnya dari Midtrans.
 
-Pada browser:
+Di browser, ikuti urutan ini.
 
-1. Buka [simulator QRIS resmi](https://simulator.sandbox.midtrans.com/v2/qris/index). Jika akun lama memakai simulator berbeda, gunakan tautan untuk akun lama pada bagian **QRIS** di [panduan pengujian Sandbox](https://docs.midtrans.com/docs/testing-payment-on-sandbox).
-2. Kembali ke halaman sesi Laravel. Salin **URL gambar QRIS**, bukan URL `localhost:8000/p/...` dan bukan isi QR tautan OLED.
-3. Pastikan nomor sesi dan nominal Rp1.000 di halaman Laravel. Tempel URL gambar itu ke kolom **QR Code Image Url** di simulator, lalu klik **Scan QR**.
-4. Simulator menampilkan **Reference ID** dari penyedia. Pilih **GoPay** sebagai issuer, klik **Pay**, lalu tunggu status **PAID**. Laravel mencocokkan nominal dan `order_id` aplikasi melalui API Midtrans.
-5. Kembali ke Terminal C dan jalankan pemeriksaan status di bawah.
+1. Di browser laptop, buka halaman sesi Laravel. Cocokkan nomor sesi dan tarif Rp1.000. Gulir ke kolom **URL gambar QRIS** di bawah gambar, lalu salin seluruh isinya.
+2. Buka [simulator QRIS Midtrans Sandbox](https://simulator.sandbox.midtrans.com/v2/qris/index). Tempel URL tadi ke **QR Code Image Url**, lalu klik **Scan QR**.
+3. Pada halaman berikutnya, pilih **GoPay** di **Issuer** dan klik **Pay**. Tunggu sampai status **PAID** tampil.
+4. Kembali ke Terminal C di laptop dan jalankan `parking:sync` untuk memeriksa tagihan yang sama.
 
-Hasil yang dicari adalah Midtrans `settlement`, sesi Laravel `paid`, dan `amount` berupa bilangan bulat 1000. Halaman browser yang menampilkan pesan sukses sendiri tidak cukup untuk membuka palang.
+**Jika memakai HP.** Halaman Laravel praktikum dibuka di laptop yang menjalankan server. Salin URL gambar QRIS dari halaman itu ke browser HP, lalu tempel di kolom **QR Code Image Url** pada situs simulator. Tombol **Scan QR** membaca gambar dari URL tanpa membuka kamera. Bayar di simulator. Midtrans memperingatkan agar QRIS Sandbox tidak dibayar lewat aplikasi bank atau dompet digital karena dana bisa masuk ke lingkungan transaksi sungguhan. [Panduan pembayaran Sandbox](https://docs.midtrans.com/docs/testing-payment-on-sandbox).
 
-Pada **Terminal C**, jalankan perintah berikut. `$idUji` berisi ID sesi dari langkah 15. Jika terminal sempat ditutup, gunakan nomor sesi pada halaman Laravel sebagai argumen.
+Untuk memindai QRIS dengan aplikasi bank atau dompet digital dan membayar dari saldo sungguhan, tagihan harus dibuat di Midtrans **Production** dengan QRIS yang aktif. Seluruh tagihan pada modul ini dibuat di Sandbox. [Integrasi QRIS untuk pembayaran sungguhan](https://docs.midtrans.com/docs/coreapi-e-money-integration).
+
+Gunakan perintah berikut di Terminal C. `$idUji` adalah variabel dari langkah 15. Jika membuka terminal baru, siapkan kembali PHP seperti langkah 12 dan masukkan nomor sesi yang dicatat sebagai argumen, misalnya `php artisan parking:sync 1` untuk sesi 1.
 
 ```powershell
 php artisan parking:sync $idUji
@@ -624,7 +624,7 @@ php artisan parking:sync $idUji
 
 [Kode online](https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/16-powershell.txt)
 
-Perintah ini tetap mematuhi jeda 10 detik. Tombol **Periksa ke Midtrans** pada halaman menjalankan pemeriksaan yang sama. Halaman otomatis membaca database setiap 5 detik; pembacaan tersebut tidak memanggil Midtrans.
+Terminal menampilkan `paid`, `Midtrans: settlement`, dan `amount: 1000` setelah verifikasi berhasil. Jika baru saja memeriksa tagihan, tunggu 10 detik sebelum mencoba lagi. Tombol **Periksa ke Midtrans** pada halaman tagihan juga menjalankan pemeriksaan ini. Halaman membaca ulang status dari database setiap 5 detik.
 
 Kalau ada beberapa sesi yang perlu dipantau, jalankan `parking:watch` di Terminal B. Program ini membuat tagihan yang belum ada dan mengecek status setiap 10 detik. Untuk satu sesi, cukup jalankan `parking:sync`. Tekan Ctrl+C untuk menghentikan `parking:watch`.
 
@@ -650,7 +650,7 @@ Simpan nomor order dan hasil GET API untuk sesi uji. Lanjutkan ke Wokwi setelah 
 
 [Buka program tahap 4 untuk Laravel](https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/smart_parking_qris/versi/04_http.cpp).
 
-Biarkan Laravel dan database tetap berjalan. Buka **praktik/esp32-qris** sebagai proyek VS Code, lalu buka PowerShell di folder itu. Mulai dari uji koneksi tahap 4 untuk melihat apakah ESP32 sudah bisa mencapai Laravel.
+Biarkan Laravel di Terminal A dan database XAMPP tetap berjalan. Di VS Code pilih **File > New Window**, lalu buka **praktik/esp32-qris** di jendela baru. Buat PowerShell di folder firmware itu dan gunakan sebagai Terminal D.
 
 ```powershell
 Copy-Item .\versi\04_http.cpp .\src\main.cpp
@@ -701,7 +701,7 @@ Tekan F1 lalu pilih **PlatformIO: Build**. Sambil menunggu kompilasi, buka `src/
 
 `parking_logic.h` mengatur kapan palang bergerak. Palang keluar baru boleh membuka ketika `checkPayment()` menerima status lunas untuk sesi ESP32 yang sedang aktif.
 
-Setelah build selesai, mulai Wokwi. Coba urutan masuk, tunggu, dan keluar seperti pada demo. Gunakan ID dari Serial Monitor dan bayar tagihannya di simulator Midtrans seperti pada langkah 18.
+Setelah build selesai, mulai Wokwi. Catat nomor baru dari baris `SESI id=...` saat kendaraan masuk. Seluruh tindakan pada langkah 20 memakai sesi dari ESP32 ini. Nomor sesi uji dari Terminal C pada langkah 15 hanya digunakan untuk latihan pembayaran sebelumnya.
 
 | Langkah | Tindakan | Hasil yang harus terlihat |
 |---|---|---|
@@ -712,18 +712,18 @@ Setelah build selesai, mulai Wokwi. Coba urutan masuk, tunggu, dan keluar sepert
 
 Setelah palang menutup, gunakan ID sesi tadi untuk membuka tagihan dan menyelesaikan pembayaran.
 
-| Langkah | Tindakan | Hasil yang harus terlihat |
+| Urutan | Tindakan | Hasil yang terlihat |
 |---|---|---|
-| 5 | Buka `http://localhost:8000`, pilih ID dari ESP32, lalu klik **Buat tagihan QRIS** jika belum ada tagihan. | QRIS tagihan sesi ESP32 tampil dengan nominal Rp1.000 |
-| 6 | Bayar di simulator resmi seperti langkah 18. Jalankan `php artisan parking:sync ID` di terminal backend dengan mengganti `ID` sesuai Serial Monitor, atau tunggu `parking:watch`. | Midtrans mengembalikan `settlement` dan Laravel menyimpan `paid` |
-| 7 | Tunggu ESP32 membaca API. Jangan menekan tombol untuk membuka palang keluar. | Serial mencetak `cocok=YA`, keadaan `KELUAR`, servo membuka otomatis |
-| 8 | Ubah sensor menjadi 100 cm dan biarkan stabil sedikitnya 2 detik. | Palang menutup; ESP32 mengirim close; database menjadi `closed` |
+| 5 | Buka tautan `http://localhost:8000/p/...` yang dicetak Serial Monitor di browser laptop. Klik **Buat tagihan QRIS** jika tombol masih tampil. | Halaman menampilkan QRIS untuk sesi ESP32 dan tarif Rp1.000 |
+| 6 | Bayar di simulator seperti langkah 18. Di Terminal C, jalankan `php artisan parking:sync ID` dengan nomor dari Serial Monitor sebagai pengganti `ID`. Jika Terminal B sudah menjalankan `parking:watch`, tunggu giliran pemeriksaannya. | Midtrans mengembalikan `settlement` dan Laravel menyimpan `paid` |
+| 7 | Tunggu ESP32 membaca status API. | Serial Monitor menampilkan `cocok=YA` dan `KELUAR`. Servo membuka otomatis ke 0° |
+| 8 | Ubah **Distance** menjadi 100 cm dan biarkan stabil minimal dua detik. | Servo kembali ke 180°. Serial Monitor menampilkan `SESI ditutup` dan database mencatat `closed` |
 
 Tahan tombol sebentar agar melewati debounce 40 ms. Kalau kesulitan menahan klik, coba Ctrl+klik agar tombol tetap ditekan, lalu klik lagi untuk melepas. Jika latihan memakai sakelar uji GPIO, sebutkan pada laporan.
 
 Klik HC-SR04 dan ubah **Distance**. Jarak sampai 15 cm berarti petak terisi. Untuk mengakhiri sesi, biarkan jarak minimal 20 cm selama dua detik.
 
-Setelah palang menutup, buka phpMyAdmin lalu jalankan perintah ini di tab **SQL** untuk melihat hasilnya.
+Setelah Serial Monitor menampilkan `SESI ditutup`, buka `http://localhost/phpmyadmin` di laptop. Pilih database `smart_parking_qris` lalu buka tab **SQL**. Jalankan perintah berikut dan cari baris dengan ID dari ESP32.
 
 ```sql
 SELECT id, device_id, boot_id, status, expected_amount,
@@ -756,11 +756,11 @@ Gunakan satu tabel untuk mencatat hasil demo dan Sandbox. Untuk masing-masing pe
 
 Pada baris demo, tunjukkan bahwa sesi masih terbaca dari SQLite setelah server Python dimulai ulang. Pada baris Sandbox, catat order Midtrans, status `settlement`, nominal Rp1.000, metode pemeriksaan seperti `parking:sync`, dan hasil query MySQL atau MariaDB. Cocokkan ID sesi ESP32 di Serial Monitor, API, dan database. Jika menguji webhook, catat hasilnya sendiri. Hindari menampilkan nilai dari `.env` atau header Authorization pada laporan.
 
-Pilih satu kondisi gagal dari [Lampiran C](#lampiran-c-pengujian-tambahan-dan-webhook). Catat mengapa palang tetap tertutup dan tindakan yang memulihkan sistem.
+Pilih satu kondisi gagal dari [Lampiran C](#lampiran-c-pengujian-tambahan-dan-webhook). Catat tindakan yang dicoba, status atau gerakan palang yang terlihat, dan cara mengulang uji setelah kondisi pulih.
 
 ## Lampiran A. Uji API demo dari PowerShell
 
-Latihan ini memperlihatkan isi permintaan dan perubahan data pada server. Gunakan **PowerShell di Terminal B VS Code**, dari akar `esp32-demo`. Terminal A tetap menjalankan `python server/server_demo.py`. Perintah berikut khusus PowerShell; jangan menempelkannya pada Serial Monitor, editor C++, atau phpMyAdmin. Server ini memakai SQLite dan tidak memerlukan phpMyAdmin.
+Jalankan seluruh kotak PowerShell berikut secara berurutan di Terminal B pada `praktik/esp32-demo`. Biarkan Terminal A di folder yang sama menjalankan `python server/server_demo.py`. Kotak pertama menyiapkan alamat server. Kotak kedua menyimpan ID yang dipakai kotak berikutnya.
 
 Pertama, simpan alamat server pada variabel dan periksa health:
 
@@ -824,7 +824,7 @@ Jika dilakukan setelah menyelesaikan bagian C, kembali ke proyek `esp32-demo` da
 
 ## Lampiran B. Telusuri dan tulis ulang fungsi
 
-Ikuti lampiran **Latihan menulis fungsi** atau buka `LATIHAN_KODE.md`. Ketik ulang fungsi dalam salinan proyek agar kode utama masih dapat dipakai untuk membandingkan hasil. Gunakan tautan di bawah untuk memeriksa setiap bagian.
+Pakai B1 sampai B6 untuk membaca dan mencoba bagian-bagian kode secara bertahap. Rujuk berkas lengkap di tabel saat perlu melihat letak setiap cuplikan.
 
 Paket sudah memuat seluruh implementasi. Jika ingin membangun ulang sambil belajar, siapkan dependensinya dengan urutan ini agar tiap fungsi memiliki bahan yang diperlukan:
 
@@ -843,13 +843,13 @@ Paket sudah memuat seluruh implementasi. Jika ingin membangun ulang sambil belaj
 
 Untuk pendalaman firmware tahap 1 sampai 3, lihat langkah 4–6 pada bagian A. Pin pada integrasi ini tetap: TRIG 13, ECHO 12, tombol 5, servo 14, RGB 4/2/15, dan I2C OLED 21/22. Backend baru mengganti sumber pembayaran; pengendali sensor dan palang tetap dipelajari sebelum digabungkan dengan API.
 
-Mulai latihan ini setelah menyelesaikan pengaturan PHP dan database pada langkah 12–14. Jika mengetik ulang, gunakan salinan proyek. Hentikan Laravel utama sebelum menyalakan salinan pada port 8000. Gunakan database latihan terpisah jika ingin mengubah kode dan membuat data uji.
+Mulai setelah PHP dan database siap pada langkah 12 sampai 14. Untuk mencoba perubahan, salin `praktik/laravel-qris` ke folder lain dan gunakan database latihan tersendiri. Hentikan server Laravel yang sedang memakai port 8000 sebelum menjalankan salinan. Baca B1 dan B2 berurutan karena keduanya mengubah fungsi `create()` yang sama.
 
 ### B1. Terima dua identitas sebelum menyimpan sesi
 
 [Buka berkas lengkap](https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/app/Http/Controllers/ParkingController.php).
 
-Buka `app/Http/Controllers/ParkingController.php`. Controller menerima permintaan HTTP. Laravel memasukkan objek `Request` ke method `create()`. Siapkan import berikut di atas class:
+Di salinan Laravel, buka `app/Http/Controllers/ParkingController.php`. Cari `create(Request $request)`. Periksa deklarasi `use` berikut di atas kelas `ParkingController`. Tambahkan hanya deklarasi yang belum ada.
 
 ```php
 use App\Models\ParkingSession;
@@ -879,7 +879,7 @@ $input = $request->validate([
 
 `required` menolak identitas yang kosong. Pola boot hanya menerima huruf, angka, garis bawah, dan tanda hubung. `prohibited` menolak nominal atau status yang dikirim klien. Tarif diambil dari backend agar permintaan ESP32 tidak dapat memilih harga sendiri.
 
-Saat mencoba kode di salinan proyek, pakai baris ini untuk melihat hasil validasi sebelum data disimpan.
+Di salinan latihan, ganti isi `create()` sementara dengan blok validasi di atas dan baris berikut. Posisi `return` tepat setelah deklarasi `$input`.
 
 ```php
 return response()->json($input);
@@ -887,7 +887,7 @@ return response()->json($input);
 
 [Kode online](https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/latihan/03-php.txt)
 
-Kirim payload langkah 15. Respons sementara hanya memuat identitas yang diterima, **belum membuat sesi**. Tambahkan `"status":"paid"` pada payload untuk membuktikan HTTP 422. Setelah paham validasi, hapus `return` sementara sebelum mulai latihan B2 agar baris berikutnya dapat dijalankan.
+Kirim permintaan POST seperti langkah 15. Respons sementara memuat `device_id` dan `boot_id` saja. Untuk melihat HTTP 422, sisipkan `status = "paid"` pada objek PowerShell sebelum `ConvertTo-Json`, lalu kirim permintaan lagi. Hapus properti itu dari data uji dan hapus `return` sementara di PHP sebelum lanjut ke B2.
 
 ### B2. Tambahkan penyimpanan yang tidak menggandakan sesi
 
@@ -924,7 +924,7 @@ return response()->json($session->deviceResponse(), $created ? 201 : 200);
 
 [Kode online](https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/latihan/06-php.txt)
 
-`refresh()` mengambil nilai awal yang ditetapkan database, termasuk status `pending` dan nominal 0. HTTP 201 berarti baru dibuat; HTTP 200 berarti sesi yang sama ditemukan. `deviceResponse()` menentukan field yang boleh keluar sebagai JSON.
+`refresh()` membaca kembali isi baris dari database. Sesi baru punya status `pending` dan nominal 0. Respons HTTP 201 berarti sesi baru dibuat. HTTP 200 berarti Laravel menemukan sesi yang sudah ada. `deviceResponse()` memilih kolom yang dikirim sebagai JSON.
 
 Cocokkan method yang sekarang terbentuk dengan `create()` lengkap pada paket. Pastikan route `POST /api/sessions` menunjuk controller tersebut, dan `bootstrap/app.php` memuat `routes/api.php`. Keduanya sudah disiapkan pada paket. Kirim payload yang sama dua kali: ID harus sama dan database hanya menambah satu baris.
 
@@ -966,7 +966,7 @@ Data inti untuk satu tagihan:
 
 [Kode online](https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/latihan/08-php.txt)
 
-Order berasal dari langkah 2, sementara nominal berasal dari konfigurasi tarif. Keduanya tidak diketik kembali pada halaman pembayaran. Method `charge()` memasukkan data itu bersama `item_details` dan acquirer ke helper `request()`.
+`order_id` berasal dari sesi yang dibuat pada B2. `expected_amount` berasal dari konfigurasi tarif. `charge()` memasukkan keduanya bersama `item_details` dan `acquirer` saat membentuk permintaan ke Midtrans.
 
 Pada helper, baca pengaturan koneksi ini sebelum melihat baris POST:
 
@@ -1057,7 +1057,7 @@ Untuk mengulang uji API demo, jalankan `python -m unittest discover -s tests -p 
 dari Terminal B pada folder `esp32-demo`. Tes itu membuat database sementara. Uji kelas
 `Parking` dan `Button` tersedia di `praktik/esp32-demo/tests/README.md`.
 
-Gunakan langkah berikut untuk backend Laravel.
+Tabel berikut berisi contoh yang bisa diuji pada sesi Laravel baru. Kasus signature, respons Midtrans yang tidak cocok, dan notifikasi berulang ada di tes otomatis. Untuk mengamati palang, uji sesi `pending` langsung di Wokwi.
 
 Lakukan pengujian berikut pada sesi praktikum Laravel baru. Jangan mengedit baris aplikasi menjadi `paid` sebagai pengganti pembayaran provider.
 
@@ -1075,7 +1075,7 @@ Lakukan pengujian berikut pada sesi praktikum Laravel baru. Jangan mengedit bari
 
 Firmware ini merupakan prototipe satu area parkir. Firmware belum memulihkan sesi aktif setelah ESP32 dinyalakan ulang, belum menyediakan proses membuat ulang tagihan kedaluwarsa pada sesi yang sama, dan belum menangani refund setelah palang terbuka. Untuk mengulang latihan kedaluwarsa, akhiri simulasi latihan itu dan mulai sesi baru pada area kosong. Jangan memakai prosedur restart tersebut sebagai alur operasional parkir sungguhan.
 
-Tes otomatis berada pada `tests/Feature/ParkingPaymentTest.php`. Tes memakai MySQL khusus `smart_parking_qris_test` dengan pengguna `parking_test`; pengaman menolak menjalankan reset migrasi pada database aplikasi. Buat database serta pengguna tes melalui phpMyAdmin seperti pada langkah 13, lalu salin `.env.example` menjadi `.env.testing`. Isi password lokal pengguna tes, ubah `APP_ENV=testing`, `DB_DATABASE=smart_parking_qris_test`, dan `DB_USERNAME=parking_test`. Sesuaikan port.
+Tes otomatis ada di `praktik/laravel-qris/tests/Feature/ParkingPaymentTest.php`. Buat database `smart_parking_qris_test` dan pengguna `parking_test` melalui phpMyAdmin seperti pada langkah 13. Beri pengguna akses ke database tes itu. Di `praktik/laravel-qris`, salin `.env.example` menjadi `.env.testing`. Isi `APP_ENV=testing`, `DB_DATABASE=smart_parking_qris_test`, `DB_USERNAME=parking_test`, `DB_PASSWORD` milik pengguna tes, dan port database yang digunakan.
 
 Jalankan pada Terminal C:
 
@@ -1098,7 +1098,7 @@ POST /api/midtrans/notification
 
 [Kode online](https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/22-text.txt)
 
-Untuk memakainya, sediakan alamat HTTPS publik yang meneruskan **rute webhook tersebut saja** ke Laravel. Jangan memublikasikan seluruh server praktikum atau phpMyAdmin melalui tunnel. API perangkat dan halaman lokal contoh ini belum memakai login untuk pengguna internet. Penyiapan hosting atau proxy publik merupakan tahap deployment terpisah; pengujian lokal memakai `parking:sync` atau `parking:watch`.
+Webhook adalah latihan tambahan. Langkah 18 dan 20 sudah memakai `parking:sync` untuk mengambil status dari Midtrans. Untuk mencoba webhook, siapkan endpoint HTTPS yang dapat dijangkau Midtrans dan teruskan hanya rute notifikasi tersebut. Jaga phpMyAdmin dan halaman sesi praktikum tetap lokal.
 
 Pada konfigurasi Sandbox Midtrans, masukkan alamat HTTPS publik webhook ke pengaturan Payment Notification URL. Endpoint webhook tidak memakai Bearer token ESP32 atau login browser. Laravel memeriksa pengirim melalui signature dan konfirmasi status server.
 
