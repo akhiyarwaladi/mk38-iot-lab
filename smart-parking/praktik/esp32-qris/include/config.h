@@ -1,4 +1,5 @@
 #pragma once
+#include "gate_calibration.h"
 #if __has_include("secrets.h")
 #include "secrets.h"
 #endif
@@ -16,7 +17,6 @@ constexpr int RED_PIN = 4, GREEN_PIN = 2, BLUE_PIN = 15;
 constexpr int BUTTON_PIN = 5, SERVO_PIN = 14;
 constexpr int SDA_PIN = 21, SCL_PIN = 22;
 constexpr int OCCUPIED_CM = 15, CLEAR_CM = 20;
-constexpr int CLOSED_ANGLE = 180, OPEN_ANGLE = 0;
 constexpr int PRICE = 1000;
 constexpr const char* DEVICE_ID = "parkir-kelompok-01";
 constexpr const char* API_BASE = PARKING_API_BASE;

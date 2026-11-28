@@ -1,4 +1,5 @@
 #include "hardware.h"
+#include "gate_servo.h"
 #include "parking_logic.h"
 #include <WiFi.h>
 #include <ArduinoJson.h>
@@ -7,6 +8,7 @@
 Adafruit_SSD1306 display(128, 64, &Wire, -1);
 Parking parking;
 Button button;
+GateServo gate;
 bool oledReady = false;
 String bootId, sessionId;
 uint32_t lastSample = 0, lastPoll = 0;
@@ -76,7 +78,7 @@ void closeSession() {
 
 void paint(State state) {
   bool open = state == State::ENTERING || state == State::EXITING;
-  servoAngle(open ? OPEN_ANGLE : CLOSED_ANGLE);
+  gate.moveTo(open ? OPEN_ANGLE : CLOSED_ANGLE, millis());
   if (!oledReady) return;
   if (state == State::WAIT_PAYMENT) {
     if (!showQr(display, String(QR_BASE) + sessionId)) Serial.println("QR terlalu panjang");
@@ -85,14 +87,15 @@ void paint(State state) {
   display.clearDisplay(); display.setTextSize(1); display.setTextColor(SSD1306_WHITE);
   display.setCursor(0, 0); display.println(stateName(state));
   display.println("MIDTRANS SANDBOX");
-  if (state == State::IDLE) display.println(closePending ? "Tutup sesi tertunda\nMenunggu server" : "Tekan: mulai sesi");
-  if (state == State::ENTERING) display.printf("Jarak <=%d cm\nTekan: tutup palang\n", OCCUPIED_CM);
+  if (state == State::IDLE) display.println(closePending ? "Menyelesaikan sesi\nTunggu sebentar" : "Tekan MASUK");
+  if (state == State::ENTERING) display.printf("Atur jarak <=%d cm\nTahan 1 detik\n", OCCUPIED_CM);
   if (state == State::EXITING) display.printf("Jarak >=%d cm\nTahan kosong 2 detik\n", CLEAR_CM);
   display.display();
 }
 
 void setup() {
   Serial.begin(115200); beginPins();
+  gate.begin();
   Wire.begin(SDA_PIN, SCL_PIN);
   oledReady = display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
   if (!oledReady) Serial.println("GALAT OLED; baca status pada Serial.");
@@ -100,11 +103,12 @@ void setup() {
   WiFi.mode(WIFI_STA); WiFi.setAutoReconnect(true); WiFi.begin("Wokwi-GUEST", "");
   startApiClock();
   paint(parking.state);
-  Serial.println("TAHAP 5 SIAP: KOSONG. Jalankan server, lalu tekan tombol.");
+  Serial.println("TAHAP 5 SIAP: KOSONG. Tekan MASUK setelah Laravel siap.");
 }
 
 void loop() {
   uint32_t now = millis();
+  gate.update(now);
   if (WiFi.status() != WL_CONNECTED && now - lastWifi >= 15000) {
     lastWifi = now; WiFi.reconnect();
   }
@@ -117,19 +121,19 @@ void loop() {
   if (parking.state == State::IDLE && press && closePending)
     Serial.println("Tutup sesi tertunda; tunggu server sebelum mulai sesi baru.");
   if (parking.state == State::IDLE && press && ready) ready = createSession();
-  if (now - lastPoll >= 2000) {
+  // Tunggu palang berhenti sebelum permintaan HTTP yang dapat menahan loop.
+  if (!gate.moving() && now - lastPoll >= 2000) {
     lastPoll = now;
     if (parking.state == State::WAIT_PAYMENT) paid = checkPayment();
     if (closePending) closeSession();
   }
   State before = parking.state;
-  parking.update(now, cm, press, ready, paid);
+  if (!gate.moving()) parking.update(now, cm, press, ready, paid);
   if (before != parking.state) {
     Serial.printf("STATE %s -> %s cm=%d id=%s\r\n", stateName(before),
         stateName(parking.state), cm, sessionId.c_str());
     if (parking.state == State::IDLE) { paid = false; closePending = true; }
     paint(parking.state);
-    if (closePending) closeSession();
   }
   delay(2);
 }

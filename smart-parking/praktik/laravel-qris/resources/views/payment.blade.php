@@ -9,12 +9,11 @@
         @if ($session->qr_url && $session->status === 'pending')
             <div class="qr-visual"><img id="qris-image" class="qris" src="{{ $session->qr_url }}" width="320" height="320" alt="QRIS Sandbox untuk tagihan sesi {{ $session->id }} senilai {{ $session->expected_amount }} rupiah"></div>
             <p id="qris-image-state" role="status">Memuat gambar QRIS…</p>
-            <p>Salin URL gambar ini ke simulator QRIS resmi.</p>
             <label for="qr-url">URL gambar QRIS</label>
             <textarea id="qr-url" rows="4" readonly>{{ $session->qr_url }}</textarea>
             <p><a href="{{ $session->qr_url }}" target="_blank" rel="noopener noreferrer">Buka gambar QRIS</a></p>
         @elseif ($session->status === 'pending')
-            <div class="qr-placeholder"><p>QRIS belum tersedia.</p><p>Jalankan <code>php artisan parking:watch</code> atau buat tagihan dengan tombol berikut.</p></div>
+            <div class="qr-placeholder"><p>Buat tagihan untuk menampilkan gambar QRIS sesi ini.</p></div>
             <form method="post" action="/p/{{ $session->id }}/charge">@csrf<button type="submit">Buat tagihan QRIS</button></form>
         @else
             <div class="qr-placeholder"><p>{{ $session->status === 'expired' ? 'Tagihan berakhir. Palang tetap tertutup.' : 'Pembayaran sudah terverifikasi.' }}</p><p>QRIS tidak ditampilkan untuk pembayaran ulang.</p></div>
@@ -31,21 +30,20 @@
             <dt>Order ID</dt><dd>{{ $session->order_id }}</dd>
             <dt>Transaction ID</dt><dd>{{ $session->transaction_id ?? 'Belum tersedia' }}</dd>
         </dl>
-        <p id="read-status" role="status">Status database dibaca setiap 5 detik.</p>
+        <p id="read-status" role="status"></p>
         @if ($session->last_error)<p role="alert" class="error">{{ $session->last_error }}</p>@endif
-        @if ($session->status === 'pending')
-            <form method="post" action="/p/{{ $session->id }}/sync">@csrf<button type="submit">Periksa ke Midtrans</button></form>
-            <p>Backend memberi jeda minimal 10 detik antarpermintaan status. Tombol ini tidak menandai pembayaran lunas.</p>
+        @if ($session->status === 'pending' && $session->qr_url)
+            <form id="sync-payment" method="post" action="/p/{{ $session->id }}/sync">@csrf<button type="submit">Periksa ke Midtrans</button></form>
         @endif
     </section>
 </div>
-@if ($session->status === 'pending')
+@if ($session->status === 'pending' && $session->qr_url)
 <section class="instructions">
     <h2>Bayar melalui simulator Sandbox</h2>
     <ol>
-        <li>Buka <a href="https://docs.midtrans.com/docs/testing-payment-on-sandbox" target="_blank" rel="noopener noreferrer">panduan simulator resmi Midtrans</a>, lalu pilih simulator QRIS yang sesuai dengan akun.</li>
-        <li>Masukkan URL gambar QRIS sesi ini, periksa order dan nominal, lalu simulasikan pembayaran berhasil.</li>
-        <li>Biarkan <code>parking:watch</code> berjalan. Setelah status penyedia <code>settlement</code> terverifikasi, sesi menjadi lunas dan ESP32 membuka palang.</li>
+        <li>Cocokkan nomor sesi dan nominal di halaman ini, salin URL gambar QRIS, lalu buka <a href="https://simulator.sandbox.midtrans.com/v2/qris/index" target="_blank" rel="noopener noreferrer">simulator QRIS Midtrans Sandbox</a>.</li>
+        <li>Tempel URL ke <strong>QR Code Image Url</strong>, lalu klik <strong>Scan QR</strong>. Pilih <strong>GoPay</strong> pada kolom <strong>Issuer</strong>, lalu klik <strong>Pay</strong>.</li>
+        <li>Kembali ke halaman ini dan tunggu status <strong>Lunas</strong>. ESP32 membuka palang setelah membaca pembayaran sesi ini.</li>
     </ol>
     <p>Jangan memindai QRIS ini dengan aplikasi bank atau dompet digital sungguhan.</p>
 </section>
@@ -65,25 +63,43 @@ if (qrImage) {
     if (qrImage.complete) qrImage.naturalWidth > 0 ? imageLoaded() : imageFailed();
 }
 let reading = false;
+let nextProviderCheck = Date.now();
+const syncForm = document.querySelector('#sync-payment');
+const readMessage = document.querySelector('#read-status');
+if (syncForm) {
+    syncForm.hidden = true;
+    readMessage.textContent = 'Biarkan halaman ini terbuka. Status Midtrans diperiksa sekitar setiap 10 detik.';
+}
 async function readStatus() {
     if (reading) return;
     reading = true;
     try {
-        const response = await fetch(`/api/sessions/${id}`, {headers: {Accept: 'application/json'}, cache: 'no-store'});
+        const options = {headers: {Accept: 'application/json'}, cache: 'no-store'};
+        const checkProvider = syncForm && Date.now() >= nextProviderCheck;
+        if (checkProvider) nextProviderCheck = Date.now() + 10000;
+        const response = checkProvider
+            ? await fetch(syncForm.action, {...options, method: 'POST', body: new FormData(syncForm)})
+            : await fetch(`/api/sessions/${id}`, options);
         if (!response.ok) throw new Error('server');
         const data = await response.json();
         document.querySelector('#parking-status').textContent = labels[data.status] ?? data.status;
         document.querySelector('#provider-status').textContent = data.payment_status;
         document.querySelector('#paid-amount').textContent = new Intl.NumberFormat('id-ID', {style:'currency',currency:'IDR',maximumFractionDigits:0}).format(data.amount);
-        document.querySelector('#read-status').textContent = 'Status database berhasil dibaca. Pemeriksaan ke Midtrans dilakukan backend.';
+        if (checkProvider) {
+            syncForm.hidden = true;
+            readMessage.textContent = 'Biarkan halaman ini terbuka. Status Midtrans diperiksa sekitar setiap 10 detik.';
+        } else if (!syncForm) {
+            readMessage.textContent = '';
+        }
         if (data.status !== initialStatus || data.payment_status !== initialPayment) location.reload();
     } catch {
-        document.querySelector('#read-status').textContent = 'Status belum dapat dibaca. Periksa server Laravel; halaman akan mencoba lagi.';
+        readMessage.textContent = 'Status belum dapat diperbarui. Halaman akan mencoba lagi.';
+        if (syncForm) syncForm.hidden = false;
     } finally {
         reading = false;
     }
 }
-setInterval(readStatus, 5000);
+if (initialStatus === 'pending' || initialStatus === 'paid') setInterval(readStatus, 5000);
 document.querySelectorAll('form').forEach(form => form.addEventListener('submit', () => {
     const button = form.querySelector('button');
     button.disabled = true;

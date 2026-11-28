@@ -165,7 +165,7 @@ OLED SDA/SCL/VCC/GND & GPIO 21 / 22 / 3V3 / GND; alamat I2C 0x3C \\
 \end{tabular}
 \end{center}
 
-Tombol memiliki dua pasang kaki yang tersambung internal. Gunakan kontak 1 dan 2, bukan dua kaki dari kontak yang sama. Servo 180° berarti tutup dan 0° berarti buka pada latihan ini; orientasi gambar servo tidak sama dengan kalibrasi palang fisik.
+Tombol memiliki dua pasang kaki yang tersambung internal. Hubungkan satu kaki dari kontak 1 dan satu kaki dari kontak 2. Pada demo bagian A, servo menerima perintah 180° untuk menutup dan 0° untuk membuka.
 
 Diagram ditujukan untuk Wokwi. Pada perangkat fisik, sesuaikan level ECHO 5 V ke input ESP32 3,3 V, siapkan suplai servo dengan GND bersama, dan perhatikan fungsi GPIO 2/5/12/15 saat boot. \href{https://docs.wokwi.com/parts/wokwi-hc-sr04}{HC-SR04} · \href{https://docs.wokwi.com/parts/wokwi-pushbutton}{Tombol} · \href{https://docs.wokwi.com/parts/board-ssd1306}{OLED}.
 
@@ -249,11 +249,11 @@ Pada uji pemulihan, masukan 100 cm terbaca sekitar 101 cm dan kembali berstatus 
 \hypertarget{5-tahap-2--gerakkan-servo-dengan-tombol}{%
 \subsection{5. Tahap 2 · Gerakkan servo dengan tombol}\label{5-tahap-2--gerakkan-servo-dengan-tombol}}
 
-\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/smart_parking/versi/02_tombol_servo.cpp}{Buka program tahap 2}.
+Buka \texttt{versi/\allowbreak{}02\_\allowbreak{}tombol\_\allowbreak{}servo.\allowbreak{}cpp} di folder \texttt{praktik/\allowbreak{}esp32-\allowbreak{}demo}.
 
-Hentikan Wokwi. Di Terminal B pada \texttt{praktik/\allowbreak{}esp32-\allowbreak{}demo}, jalankan \texttt{python\allowbreak\ pilih\_\allowbreak{}tahap.\allowbreak{}py\allowbreak\ 2}. Pilih \textbf{PlatformIO: Build}, lalu \textbf{Wokwi: Start Simulator}. Buka \texttt{src/\allowbreak{}main.\allowbreak{}cpp}. \texttt{ledcSetup(0,\allowbreak\ 50,\allowbreak\ 16)} menyiapkan PWM 50 Hz pada kanal 0. GPIO 14 terhubung ke kanal itu. Posisi awal servo 180°.
+Hentikan Wokwi. Di Terminal B pada \texttt{praktik/\allowbreak{}esp32-\allowbreak{}demo}, jalankan \texttt{python\allowbreak\ pilih\_\allowbreak{}tahap.\allowbreak{}py\allowbreak\ 2}. Pilih \textbf{PlatformIO: Build}, lalu \textbf{Wokwi: Start Simulator}. Buka \texttt{src/\allowbreak{}main.\allowbreak{}cpp}. \texttt{ledcSetup(0,\allowbreak\ 50,\allowbreak\ 12)} menyiapkan PWM 50 Hz dengan resolusi 12 bit pada kanal 0. GPIO 14 terhubung ke kanal itu. Posisi awal servo 180°.
 
-Fungsi \texttt{tulisServo()} mengubah sudut 0 sampai 180° menjadi lebar pulsa 500 sampai 2500 mikrodetik. Pada frekuensi 50 Hz, satu periode berlangsung 20.000 mikrodetik. Kode mengubah lebar pulsa itu menjadi nilai duty 16 bit dalam rentang 0 sampai 65.535.
+Fungsi \texttt{tulisServo()} mengubah perintah sudut 0 sampai 180° menjadi lebar pulsa 600 sampai 2.400 mikrodetik. Pada frekuensi 50 Hz, satu periode berlangsung 20.000 mikrodetik. Untuk menghitung duty PWM, kode membagi lebar pulsa dengan 20.000, mengalikannya dengan 4.096 langkah PWM 12 bit, lalu membulatkan hasilnya. Pulsa 2.400 mikrodetik menghasilkan duty 492.
 
 Buka kelas \texttt{Button} di \texttt{include/\allowbreak{}parking\_\allowbreak{}logic.\allowbreak{}h}. \texttt{raw} menyimpan nilai pin terakhir dan \texttt{changed} mencatat kapan nilainya berubah. Kode menunggu 40 ms sebelum menganggap nilai baru stabil. Jeda ini disebut \emph{debounce}. \texttt{pressed()} mengembalikan \texttt{true} sekali saat tombol berubah dari lepas menjadi ditekan.
 
@@ -276,7 +276,7 @@ Tahan tombol biru \textbf{MASUK/TUTUP} sekitar setengah detik, lalu lepas. Seria
 \begin{figure}[!htbp]
 \centering
 \includegraphics[viewport=270.00bp 21.75bp 684.00bp 168.75bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/04-servo-terbuka.png}
-\caption{Sakelar uji menahan GPIO 5 pada LOW. Servo bergerak ke 0° satu kali.}
+\caption{Pada tangkapan layar awal, sakelar uji menahan GPIO 5 pada LOW dan Serial Monitor mencatat perintah servo 0°.}
 \label{fig:04-servo-terbuka}
 \end{figure}
 
@@ -539,7 +539,7 @@ Tempat & Tugas \\
 \midrule
 Terminal A · \texttt{laravel-\allowbreak{}qris} & Nyalakan server Laravel pada langkah 15 dan biarkan aktif. \\
 Terminal C · \texttt{laravel-\allowbreak{}qris} & Instal dependensi, jalankan migrasi, dan uji API. Pertahankan terminal ini agar variabel seperti \texttt{\$idUji} tetap tersedia. \\
-Terminal B · \texttt{laravel-\allowbreak{}qris} & Opsional, untuk \texttt{parking:\allowbreak{}watch} pada langkah 18. \\
+Terminal B · \texttt{laravel-\allowbreak{}qris} & Opsional, untuk memantau beberapa sesi dengan \texttt{parking:\allowbreak{}watch}. \\
 Terminal D · \texttt{esp32-\allowbreak{}qris} & Buka pada langkah 19 untuk memilih firmware dan menjalankan kompilasi PlatformIO. \\
 Browser · phpMyAdmin & Kelola database, jalankan SQL, dan lihat tabel. \\
 Browser · Laravel dan Midtrans & Buka halaman tagihan dan simulator QRIS. \\
@@ -965,7 +965,7 @@ Di dashboard Sandbox, cocokkan nomor order dengan database. Tagihan Rp1.000 haru
 \hypertarget{18-selesaikan-pembayaran-pada-simulator-resmi}{%
 \subsection{18. Selesaikan pembayaran pada simulator resmi}\label{18-selesaikan-pembayaran-pada-simulator-resmi}}
 
-Pakai sesi uji dari Terminal C yang sudah dibuatkan tagihan di langkah 17. Biarkan Terminal A menjalankan Laravel. Selesaikan pembayaran uji di simulator, lalu minta Laravel membaca hasilnya dari Midtrans.
+Pakai sesi uji dari Terminal C yang sudah dibuatkan tagihan di langkah 17. Biarkan Terminal A menjalankan Laravel.
 
 Di browser, ikuti urutan ini.
 
@@ -979,14 +979,14 @@ Di browser, ikuti urutan ini.
 \item
   Pada halaman berikutnya, pilih \textbf{GoPay} di \textbf{Issuer} dan klik \textbf{Pay}. Tunggu sampai status \textbf{PAID} tampil.
 \item
-  Kembali ke Terminal C di laptop dan jalankan \texttt{parking:\allowbreak{}sync} untuk memeriksa tagihan yang sama.
+  Kembali ke halaman sesi Laravel dan tunggu status \textbf{Lunas}. Selama halaman terbuka, Laravel memeriksa status Midtrans setiap 10 detik.
 \end{enumerate}
 
 \textbf{Jika memakai HP.} Halaman Laravel praktikum dibuka di laptop yang menjalankan server. Salin URL gambar QRIS dari halaman itu ke browser HP, lalu tempel di kolom \textbf{QR Code Image Url} pada situs simulator. Tombol \textbf{Scan QR} membaca gambar dari URL tanpa membuka kamera. Bayar di simulator. Midtrans memperingatkan agar QRIS Sandbox tidak dibayar lewat aplikasi bank atau dompet digital karena dana bisa masuk ke lingkungan transaksi sungguhan. \href{https://docs.midtrans.com/docs/testing-payment-on-sandbox}{Panduan pembayaran Sandbox}.
 
 Untuk memindai QRIS dengan aplikasi bank atau dompet digital dan membayar dari saldo sungguhan, tagihan harus dibuat di Midtrans \textbf{Production} dengan QRIS yang aktif. Seluruh tagihan pada modul ini dibuat di Sandbox. \href{https://docs.midtrans.com/docs/coreapi-e-money-integration}{Integrasi QRIS untuk pembayaran sungguhan}.
 
-Gunakan perintah berikut di Terminal C. \texttt{\$idUji} adalah variabel dari langkah 15. Jika membuka terminal baru, siapkan kembali PHP seperti langkah 12 dan masukkan nomor sesi yang dicatat sebagai argumen, misalnya \texttt{php\allowbreak\ artisan\allowbreak\ parking:\allowbreak{}sync\allowbreak\ 1} untuk sesi 1.
+Untuk memeriksa status dari Terminal C, gunakan perintah berikut. \texttt{\$idUji} adalah variabel dari langkah 15. Jika membuka terminal baru, siapkan kembali PHP seperti langkah 12 dan masukkan nomor sesi sebagai argumen, misalnya \texttt{php\allowbreak\ artisan\allowbreak\ parking:\allowbreak{}sync\allowbreak\ 1} untuk sesi 1.
 
 \begin{samepage}
 \begin{lstlisting}
@@ -997,7 +997,7 @@ php artisan parking:sync $idUji
 
 \end{samepage}
 
-Terminal menampilkan \texttt{paid}, \texttt{Midtrans:\allowbreak{}\allowbreak\ settlement}, dan \texttt{amount:\allowbreak{}\allowbreak\ 1000} setelah verifikasi berhasil. Jika baru saja memeriksa tagihan, tunggu 10 detik sebelum mencoba lagi. Tombol \textbf{Periksa ke Midtrans} pada halaman tagihan juga menjalankan pemeriksaan ini. Halaman membaca ulang status dari database setiap 5 detik.
+Terminal menampilkan \texttt{paid}, \texttt{Midtrans:\allowbreak{}\allowbreak\ settlement}, dan \texttt{amount:\allowbreak{}\allowbreak\ 1000} setelah verifikasi berhasil. Jika baru saja memeriksa tagihan, tunggu 10 detik sebelum mencoba lagi. Saat pemeriksaan otomatis gagal atau JavaScript dimatikan, klik \textbf{Periksa ke Midtrans} pada halaman tagihan.
 
 Kalau ada beberapa sesi yang perlu dipantau, jalankan \texttt{parking:\allowbreak{}watch} di Terminal B. Program ini membuat tagihan yang belum ada dan mengecek status setiap 10 detik. Untuk satu sesi, cukup jalankan \texttt{parking:\allowbreak{}sync}. Tekan Ctrl+C untuk menghentikan \texttt{parking:\allowbreak{}watch}.
 
@@ -1084,7 +1084,7 @@ Setelah Serial Monitor menampilkan HTTP 200, hentikan simulator sebelum menggant
 \hypertarget{20-jalankan-palang-dengan-pembayaran-sandbox}{%
 \subsection{20. Jalankan palang dengan pembayaran Sandbox}\label{20-jalankan-palang-dengan-pembayaran-sandbox}}
 
-\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/smart_parking_qris/versi/05_lengkap.cpp}{Buka program tahap 5 untuk Laravel}.
+Buka \texttt{versi/\allowbreak{}05\_\allowbreak{}lengkap.\allowbreak{}cpp} di folder \texttt{praktik/\allowbreak{}esp32-\allowbreak{}qris}.
 
 Pada Terminal D, folder firmware:
 
@@ -1114,7 +1114,16 @@ Fungsi & Persiapan yang dipakai & Keluaran yang diperiksa \\
 \end{tabular}
 \end{center}
 
-\texttt{parking\_\allowbreak{}logic.\allowbreak{}h} mengatur kapan palang bergerak. Palang keluar baru boleh membuka ketika \texttt{checkPayment()} menerima status lunas untuk sesi ESP32 yang sedang aktif.
+\texttt{parking\_\allowbreak{}logic.\allowbreak{}h} mengatur kapan palang bergerak. Setelah tombol \textbf{MASUK} ditekan, palang membuka untuk kendaraan masuk. Saat sensor membaca jarak sampai 15 cm selama satu detik, palang menutup dan ESP32 mulai memeriksa tagihan. Palang keluar membuka ketika \texttt{checkPayment()} menerima status lunas untuk sesi aktif.
+
+Perhatikan batang merah-putih bertanda \textbf{PALANG PARKIR}. Posisi tutup mendatar dan posisi buka tegak. Di \texttt{include/\allowbreak{}gate\_\allowbreak{}servo.\allowbreak{}h}, program mengubah sudut 2° setiap 30 milidetik, sehingga gerakan penuh berlangsung sekitar 1,4 detik. Model palang Wokwi membaca PWM pada GPIO 14. Komponen model dan berkas WASM sudah tersedia dalam proyek.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/24-model-palang.png}
+\caption{Tiga posisi batang palang yang dihasilkan model Wokwi saat menerima sinyal PWM.}
+\label{fig:24-model-palang}
+\end{figure}
 
 Setelah build selesai, mulai Wokwi. Catat nomor baru dari baris \texttt{SESI\allowbreak\ id=\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}} saat kendaraan masuk. Seluruh tindakan pada langkah 20 memakai sesi dari ESP32 ini. Nomor sesi uji dari Terminal C pada langkah 15 hanya digunakan untuk latihan pembayaran sebelumnya.
 
@@ -1128,8 +1137,7 @@ Langkah & Tindakan & Hasil yang harus terlihat \\
 \midrule
 1 & Atur sensor pada 100 cm. Tunggu keadaan \texttt{KOSONG}. & Palang tertutup, belum ada sesi baru \\
 2 & Tekan tombol masuk sekitar setengah detik, lalu lepas. & Serial mencetak ID sesi baru; keadaan \texttt{MASUK}; palang membuka \\
-3 & Ubah jarak sensor menjadi 10 cm, mewakili mobil menempati area. & Sensor membaca mobil; sesi yang sama tetap aktif \\
-4 & Tekan tombol lagi sekitar setengah detik, lalu lepas. & Keadaan \texttt{TUNGGU\_\allowbreak{}BAYAR}; palang tertutup; OLED menampilkan tautan halaman sesi \\
+3 & Setelah palang terbuka penuh, atur \textbf{Distance} ke 10 cm. & Setelah sensor membaca 10 cm selama satu detik, palang mulai menutup dan OLED menampilkan halaman sesi. \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1144,17 +1152,17 @@ Setelah palang menutup, gunakan ID sesi tadi untuk membuka tagihan dan menyelesa
 \toprule
 Urutan & Tindakan & Hasil yang terlihat \\
 \midrule
-5 & Buka tautan \texttt{http:\allowbreak{}/\allowbreak{}/\allowbreak{}localhost:\allowbreak{}8000/\allowbreak{}p/\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}} yang dicetak Serial Monitor di browser laptop. Klik \textbf{Buat tagihan QRIS} jika tombol masih tampil. & Halaman menampilkan QRIS untuk sesi ESP32 dan tarif Rp1.000 \\
-6 & Bayar di simulator seperti langkah 18. Di Terminal C, jalankan \texttt{php\allowbreak\ artisan\allowbreak\ parking:\allowbreak{}sync\allowbreak\ ID} dengan nomor dari Serial Monitor sebagai pengganti \texttt{ID}. Jika Terminal B sudah menjalankan \texttt{parking:\allowbreak{}watch}, tunggu giliran pemeriksaannya. & Midtrans mengembalikan \texttt{settlement} dan Laravel menyimpan \texttt{paid} \\
-7 & Tunggu ESP32 membaca status API. & Serial Monitor menampilkan \texttt{cocok=\allowbreak{}YA} dan \texttt{KELUAR}. Servo membuka otomatis ke 0° \\
-8 & Ubah \textbf{Distance} menjadi 100 cm dan biarkan stabil minimal dua detik. & Servo kembali ke 180°. Serial Monitor menampilkan \texttt{SESI\allowbreak\ ditutup} dan database mencatat \texttt{closed} \\
+4 & Buka tautan \texttt{http:\allowbreak{}/\allowbreak{}/\allowbreak{}localhost:\allowbreak{}8000/\allowbreak{}p/\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}} dari Serial Monitor di browser laptop. Klik \textbf{Buat tagihan QRIS}. & Halaman menampilkan QRIS untuk sesi ESP32 senilai Rp1.000 \\
+5 & Bayar di simulator seperti langkah 18, lalu kembali ke halaman tagihan di laptop. Pertahankan jarak 10 cm. & Halaman menampilkan \textbf{Lunas} dan status Midtrans \texttt{settlement} \\
+6 & Tunggu Serial Monitor menampilkan \texttt{cocok=\allowbreak{}YA} dan \texttt{KELUAR}. & Servo membuka otomatis \\
+7 & Setelah palang terbuka penuh, ubah \textbf{Distance} ke 100 cm. & Setelah dua detik, palang mulai menutup. Saat gerakan selesai, Serial Monitor mencetak \texttt{SESI\allowbreak\ ditutup} dan database mencatat \texttt{closed}. \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Tahan tombol sebentar agar melewati debounce 40 ms. Kalau kesulitan menahan klik, coba Ctrl+klik agar tombol tetap ditekan, lalu klik lagi untuk melepas. Jika latihan memakai sakelar uji GPIO, sebutkan pada laporan.
+Jika klik singkat belum terbaca, klik area kosong diagram lalu tahan tombol \textbf{B} di keyboard sekitar setengah detik.
 
-Klik HC-SR04 dan ubah \textbf{Distance}. Jarak sampai 15 cm berarti petak terisi. Untuk mengakhiri sesi, biarkan jarak minimal 20 cm selama dua detik.
+Jika simulator Midtrans menampilkan \textbf{PAID} tetapi palang masih tertutup, cocokkan nomor pada halaman tagihan dengan \texttt{BAYAR\allowbreak\ id=\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}} di Serial Monitor. Buka kembali halaman dengan ID dari Serial Monitor dan periksa status pembayaran di situ.
 
 Setelah Serial Monitor menampilkan \texttt{SESI\allowbreak\ ditutup}, buka \texttt{http:\allowbreak{}/\allowbreak{}/\allowbreak{}localhost/\allowbreak{}phpmyadmin} di laptop. Pilih database \texttt{smart\_\allowbreak{}parking\_\allowbreak{}qris} lalu buka tab \textbf{SQL}. Jalankan perintah berikut dan cari baris dengan ID dari ESP32.
 
@@ -1172,7 +1180,7 @@ ORDER BY id DESC LIMIT 10;
 
 Sesi ESP32 yang baru diuji harus \texttt{closed}, \texttt{amount\allowbreak\ =\allowbreak{}\allowbreak\ 1000}, \texttt{currency\allowbreak\ =\allowbreak{}\allowbreak\ IDR}, dan \texttt{payment\_\allowbreak{}status\allowbreak\ =\allowbreak{}\allowbreak\ settlement}. Cocokkan order dengan dashboard Midtrans. Query ini hanya membaca data.
 
-Pada uji 28 November 2026, Wokwi membuat sesi 3. Setelah \textbf{Pay} di simulator, penyusun menjalankan \texttt{php\allowbreak\ artisan\allowbreak\ parking:\allowbreak{}sync\allowbreak\ 3} satu kali. ESP32 membaca hasilnya dan membuka palang tanpa penekanan tombol keluar. Masukan masuk dan tutup menggunakan sakelar GPIO5 sementara untuk menahan sinyal selama debounce. Diagram utama memakai tombol asli.
+Gambar berikut merekam sesi 3 dari versi awal. Sakelar kecil di samping tombol biru adalah alat uji yang sudah dilepas. Gunakan satu tombol \textbf{MASUK} pada diagram saat ini.
 
 \begin{figure}[!htbp]
 \centering
@@ -1194,7 +1202,7 @@ Pada uji 28 November 2026, Wokwi membuat sesi 3. Setelah \textbf{Pay} di simulat
 \hfill
 \raisebox{-.5\height}{\includegraphics[viewport=39.00bp 41.25bp 334.50bp 100.50bp,clip,width=.60\linewidth]{screenshots/20-qris-palang-keluar.png}}
 
-\caption{Respons paid yang cocok membuat ESP32 berpindah dari TUNGGU\_BAYAR ke KELUAR dan menggerakkan servo ke sudut 0 derajat.}
+\caption{Pada versi awal, Serial Monitor mencatat transisi TUNGGU\_BAYAR ke KELUAR dan perintah servo 0 derajat.}
 \label{fig:20-qris-palang-keluar}
 \end{figure}
 
@@ -1683,9 +1691,9 @@ Untuk membuktikan webhook, catat notifikasi yang benar-benar mencapai URL publik
 \hypertarget{c3-hasil-pengujian-penyusun}{%
 \subsection{C3. Hasil pengujian penyusun}\label{c3-hasil-pengujian-penyusun}}
 
-Pada 28 November 2026, ESP32 di Wokwi membuat sesi 3. Simulator resmi Midtrans menampilkan \textbf{PAID} untuk tagihan Rp1.000. Setelah \texttt{php\allowbreak\ artisan\allowbreak\ parking:\allowbreak{}sync\allowbreak\ 3}, Laravel memperoleh \texttt{settlement}. ESP32 mencetak \texttt{status=\allowbreak{}paid\allowbreak\ cocok=\allowbreak{}YA}, berpindah ke \texttt{KELUAR}, dan membuka servo ke 0°. Saat sensor kembali ke 100 cm, servo menutup ke 180° dan XAMPP mencatat \texttt{closed}.
+Pada 28 November 2026, ESP32 di Wokwi membuat sesi 7. Sensor membaca 10 cm dan palang menutup otomatis. Simulator Midtrans menampilkan \textbf{PAID} untuk Rp1.000. Halaman tagihan menyelaraskan status dengan Midtrans, lalu ESP32 mencetak \texttt{status=\allowbreak{}paid\allowbreak\ cocok=\allowbreak{}YA} dan lengan servo terlihat membuka. Saat jarak dinaikkan menjadi 98 cm, lengan kembali menutup dan MariaDB mencatat \texttt{closed}.
 
-Sakelar sementara pada GPIO 5 digunakan untuk dua masukan awal. Firmware membuka palang keluar otomatis setelah status berubah. Pengujian memakai pemeriksaan langsung ke Midtrans dari Laravel. Webhook publik belum diuji.
+Uji ini memakai sakelar sementara untuk menahan satu sinyal masuk pada GPIO 5 selama debounce. Setelah pengujian, rangkaian dikembalikan ke satu tombol \textbf{MASUK}. Webhook publik belum diuji.
 
 \begin{center}
 \small\begin{tabular}{@{}
@@ -1695,7 +1703,7 @@ Sakelar sementara pada GPIO 5 digunakan untuk dua masukan awal. Firmware membuka
 Pemeriksaan & Hasil \\
 \midrule
 Laravel dan XAMPP & PHP 8.2.12, Laravel 12.74.0, dan MariaDB 10.4.32 pada port 3306. Migrasi, API, halaman tagihan, dan penyimpanan sesi berhasil diperiksa. \\
-Tes respons tiruan & 24 tes dan 162 asersi lulus pada MariaDB XAMPP 3306 dan MySQL Community 8.4.13 pada 3307. Tes mencakup penolakan pembayaran yang datanya berbeda serta sesi dan notifikasi berulang. \\
+Tes respons tiruan & 25 tes dan 179 asersi lulus pada MariaDB XAMPP. Tes mencakup pemeriksaan status dari halaman tagihan, pembayaran dengan data berbeda, serta sesi dan notifikasi berulang. \\
 ESP32 & Tahap 4 dan 5 berhasil dikompilasi. Tahap 4 berulang kali menerima \texttt{HEALTH\allowbreak\ http=\allowbreak{}200\allowbreak\ valid=\allowbreak{}YA} dari Laravel lokal. \\
 Paket hasil ekstraksi & Build PlatformIO, \texttt{composer\allowbreak\ install} dari \texttt{composer.\allowbreak{}lock}, dan \texttt{route:\allowbreak{}list} berhasil pada jalur folder yang mengandung spasi. \\
 Halaman Laravel & Daftar sesi dan pesan galat diperiksa pada lebar 320 dan 390 piksel. Tautan dapat difokuskan dengan Tab dan dibuka dengan Enter. \\

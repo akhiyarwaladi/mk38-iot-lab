@@ -6,14 +6,27 @@ enum class State { IDLE, ENTERING, WAIT_PAYMENT, EXITING };
 
 struct Parking {
   State state = State::IDLE;
+  uint32_t occupiedSince = 0;
+  bool occupiedTimer = false;
   uint32_t clearSince = 0;
   bool clearTimer = false;
 
   void update(uint32_t now, int cm, bool pressed, bool sessionReady, bool paid) {
     if (state == State::IDLE && pressed && sessionReady) {
       state = State::ENTERING;
-    } else if (state == State::ENTERING && pressed && cm > 0 && cm <= OCCUPIED_CM) {
-      state = State::WAIT_PAYMENT;
+    } else if (state == State::ENTERING) {
+      if (cm > 0 && cm <= OCCUPIED_CM) {
+        if (!occupiedTimer) {
+          occupiedSince = now;
+          occupiedTimer = true;
+        }
+        if (uint32_t(now - occupiedSince) >= 1000) {
+          state = State::WAIT_PAYMENT;
+          occupiedTimer = false;
+        }
+      } else {
+        occupiedTimer = false;
+      }
     } else if (state == State::WAIT_PAYMENT && paid) {
       state = State::EXITING;
       clearTimer = false;

@@ -225,6 +225,28 @@ class ParkingPaymentTest extends TestCase
         Http::assertSentCount(1);
     }
 
+    public function test_payment_page_reconciles_sandbox_status_for_its_own_session(): void
+    {
+        $session = $this->parkingSession();
+        $this->charge($session);
+        $path = '/p/'.$session->id;
+        $this->get($path)->assertOk()->assertSee('id="sync-payment"', false);
+        Http::fake(['*/status' => Http::response($this->provider($session, 'settlement'))]);
+
+        $this->postJson($path.'/sync')->assertOk()->assertJsonPath('status', 'pending');
+        Http::assertNothingSent();
+
+        $this->travel(11)->seconds();
+        $this->postJson($path.'/sync')->assertOk()
+            ->assertJsonPath('id', $session->id)
+            ->assertJsonPath('status', 'paid')
+            ->assertJsonPath('payment_status', 'settlement')
+            ->assertJsonPath('amount', 1000);
+        Http::assertSentCount(1);
+        $this->post($path.'/sync')->assertRedirect($path);
+        $this->getJson('/api/sessions/'.$session->id)->assertJsonPath('status', 'paid');
+    }
+
     public function test_external_device_requests_are_blocked(): void
     {
         $session = $this->parkingSession();

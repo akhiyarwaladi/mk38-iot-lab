@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ParkingSession;
 use App\Services\PaymentService;
+use Illuminate\Http\Request;
 
 class PaymentPageController extends Controller
 {
@@ -24,9 +25,13 @@ class PaymentPageController extends Controller
         return redirect('/p/'.$session->id)->with('notice', 'Hasil pembuatan tagihan sudah diperiksa.');
     }
 
-    public function sync(ParkingSession $session, PaymentService $payments)
+    public function sync(Request $request, ParkingSession $session, PaymentService $payments)
     {
-        $payments->sync($session);
+        $session = $payments->sync($session);
+
+        if ($request->expectsJson()) {
+            return response()->json($session->deviceResponse())->header('Cache-Control', 'no-store');
+        }
 
         return redirect('/p/'.$session->id)->with('notice', 'Status diperiksa. Permintaan ke Midtrans diberi jeda minimal 10 detik.');
     }

@@ -4,7 +4,7 @@ Ikuti [PDF modul](docs/modul-smart-parking.pdf) dari langkah 1 sampai 21. Mulai 
 
 | Folder | Isi |
 |---|---|
-| [docs](docs) | [PDF](docs/modul-smart-parking.pdf), [naskah](docs/modul-smart-parking.md), [sumber LaTeX](docs/modul-smart-parking.tex), dan [23 tangkapan layar](docs/screenshots) |
+| [docs](docs) | [PDF](docs/modul-smart-parking.pdf), [naskah](docs/modul-smart-parking.md), [sumber LaTeX](docs/modul-smart-parking.tex), dan [gambar panduan](docs/screenshots) |
 | [praktik/esp32-demo](praktik/esp32-demo) | Langkah 1–10. PlatformIO, Wokwi, server Python, dan SQLite. |
 | [praktik/laravel-qris](praktik/laravel-qris) | Langkah 11–18. API, MySQL atau MariaDB, dan Midtrans Sandbox. |
 | [praktik/esp32-qris](praktik/esp32-qris) | Langkah 19–21. Firmware untuk pengujian palang dengan Laravel. |
