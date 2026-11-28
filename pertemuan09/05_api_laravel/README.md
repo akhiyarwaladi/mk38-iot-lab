@@ -27,7 +27,7 @@ Lokasi kode mengikuti aplikasi yang menjalankannya:
 | PHP/Blade/JavaScript | Sunting berkas pada `backend` yang disebutkan langkahnya. Laravel berjalan di laptop dan JavaScript halaman berjalan di browser. |
 | Python | Sunting berkas pada `client_python`, lalu jalankan dari akar lab pada terminal B. Python pada laptop menjadi client HTTP. |
 | Perintah terminal | Ketik pada terminal A/B atau terminal PlatformIO sesuai folder yang diminta; perintah bukan isi `main.cpp`. |
-| SQL | Jalankan pada MySQL Workbench atau klien MySQL yang terhubung. |
+| SQL | Jalankan pada tab **SQL** di phpMyAdmin, MySQL Workbench, atau klien MySQL yang terhubung. |
 
 Kotak cuplikan menjelaskan bagian tertentu dari berkas yang sudah tersedia.
 Jangan menimpa satu berkas utuh dengan beberapa baris cuplikan. Folder
@@ -56,7 +56,7 @@ $env:Path = 'C:\xampp\php;' + $env:Path
 php -v
 ```
 
-Ulangi pada terminal baru bila diperlukan. Composer dipasang dari [situs resminya](https://getcomposer.org/download/). Server API dijalankan melalui Artisan; Apache tidak diperlukan untuk langkah di bawah.
+Ulangi pada terminal baru bila diperlukan. Server API dijalankan melalui Artisan. Jika membuka phpMyAdmin bawaan XAMPP, nyalakan Apache untuk melayani halaman phpMyAdmin. [Unduh Composer.](https://getcomposer.org/download/)
 
 Perintah `Copy-Item` pada panduan ini khusus PowerShell Windows. Pada Linux/macOS, lakukan penyalinan yang sama melalui Explorer di VS Code: salin berkas sumber, tempel pada folder tujuan, lalu ganti nama berkas hasil salinan sesuai tujuan dan konfirmasi penggantian bila diminta. Contohnya, isi `tahapan/01_api_health.php` menggantikan `backend/routes/api.php`. Perintah `cd`, PHP, Composer, serta PlatformIO tetap dijalankan dari folder yang disebutkan.
 
@@ -100,7 +100,7 @@ Di terminal B, dari akar lab. Blok penyalinan berikut memakai PowerShell Windows
 ```powershell
 cd backend
 composer install
-Copy-Item .env.example .env
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 php artisan key:generate
 cd ..
 Copy-Item tahapan/01_api_health.php backend/routes/api.php
@@ -159,7 +159,18 @@ Sesudah mencatat penolakan, pulihkan `kelembapan` menjadi `65.0`, simpan, dan ja
 
 ## 4. Siapkan MySQL dan konfigurasi Laravel
 
-Masuk ke MySQL sebagai administrator melalui MySQL Workbench atau klien `mysql -u root -p`. Buat database dan pengguna khusus lab:
+### Pilihan A. Buat database dari phpMyAdmin
+
+1. Nyalakan layanan MySQL yang dipakai kelompok. Jika phpMyAdmin berasal dari XAMPP, klik **Start** pada baris **Apache** di **XAMPP Control Panel**, lalu buka [phpMyAdmin](http://localhost/phpmyadmin/) pada browser laptop.
+2. Masuk dengan akun database yang memiliki izin membuat database. Cocokkan nama server dan port di halaman phpMyAdmin dengan koneksi yang akan dipakai oleh Laravel.
+3. Pilih **Databases / Basis data**, masukkan `mk38_sensor` pada **Database name / Nama basis data**, pilih kolasi `utf8mb4_unicode_ci`, lalu klik **Create / Buat**. Jika database sudah tersedia, pilih nama database itu pada bilah kiri.
+4. Gunakan akun aplikasi yang disiapkan pengajar. Jika perlu membuat akun baru, buka **User accounts > Add user account** pada halaman server. Gunakan `mk38_sensor` sebagai nama pengguna dan `localhost` sebagai host. Buka **Edit privileges > Database** untuk akun itu, pilih `mk38_sensor`, lalu berikan hak pada database tersebut agar Laravel dapat menjalankan migration. Catat kredensial lokal untuk `.env`. [Panduan pengelolaan pengguna phpMyAdmin.](https://docs.phpmyadmin.net/en/latest/privileges.html)
+
+![Formulir Create database. Ketik mk38_sensor dan pilih utf8mb4_unicode_ci dari menu kolasi.](../bukti/phpmyadmin-create-database.png)
+
+### Pilihan B. Buat database dengan SQL
+
+Masuk sebagai administrator. Gunakan tab **SQL** di phpMyAdmin, halaman kueri MySQL Workbench, atau klien `mysql -u root -p` dari terminal jika MySQL tersedia pada PATH. Jalankan perintah berikut pada satu pilihan tersebut:
 
 ```sql
 CREATE DATABASE IF NOT EXISTS mk38_sensor CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -169,7 +180,9 @@ GRANT ALL PRIVILEGES ON mk38_sensor.* TO 'mk38_sensor'@'localhost';
 
 Ganti password contoh pada SQL sebelum dijalankan. Jika pengguna sudah ada, `CREATE USER IF NOT EXISTS` tidak mengganti password-nya; gunakan password yang sudah berlaku. Perintah hanya memberi hak pada database lab tersebut.
 
-Di `backend/.env`, isi enam nilai berikut sesuai server kelompok:
+### Hubungkan Laravel dan jalankan migration
+
+Buka `backend/.env` pada editor VS Code dan masukkan pengaturan server kelompok:
 
 ```dotenv
 DB_CONNECTION=mysql
@@ -190,7 +203,7 @@ php artisan migrate:status
 cd ..
 ```
 
-Jika Artisan menawarkan pembuatan database, periksa kembali tahap SQL terlebih dahulu. Sebelum lanjut: migration `create_sensors_table` berstatus `Ran`. Di MySQL, jalankan `USE mk38_sensor;` lalu `DESCRIBE sensors;`. Kolom `id`, `device_id`, `suhu`, `kelembapan`, `created_at`, dan `updated_at` harus ada.
+Jika Artisan menawarkan pembuatan database, periksa kembali host, port, dan nama database di `.env`. Lanjut jika migration `create_sensors_table` berstatus `Ran`. Di phpMyAdmin, pilih **mk38_sensor > sensors > Structure / Struktur**. Pastikan kolom `id`, `device_id`, `suhu`, `kelembapan`, `created_at`, dan `updated_at` tersedia. Setelah uji HTTP 201 pada tahap 5, buka **Browse / Jelajah** pada tabel yang sama dan cocokkan ID serta nilai sensor dengan respons API.
 
 ## 5. Hubungkan request, model, dan tabel
 

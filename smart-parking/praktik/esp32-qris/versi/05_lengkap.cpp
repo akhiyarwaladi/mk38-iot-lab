@@ -7,15 +7,47 @@
 
 Adafruit_SSD1306 display(128, 64, &Wire, -1);
 Parking parking;
+ParkingSlots slots;
 Button button;
 GateServo gate;
 bool oledReady = false;
 String bootId, sessionId;
 uint32_t lastSample = 0, lastPoll = 0;
-int cm = -1;
+Area gateArea = Area::UNKNOWN;
+constexpr uint32_t SONAR_PING_MS = 65;
+constexpr int SONAR_PINS[][2] = {
+  {TRIG_PIN, ECHO_PIN},
+  {SLOT1_TRIG_PIN, SLOT1_ECHO_PIN},
+  {SLOT2_TRIG_PIN, SLOT2_ECHO_PIN}
+};
+uint8_t nextSensor = 0;
 bool paid = false, closePending = false;
 uint32_t lastWifi = 0;
 void paint(State state);
+
+bool sampleSensors(uint32_t now) {
+  if (now - lastSample < SONAR_PING_MS) return false;
+  lastSample = now;
+  const uint8_t sensor = nextSensor;
+  nextSensor = (nextSensor + 1) % 3;
+  const int cm = distanceCm(SONAR_PINS[sensor][0], SONAR_PINS[sensor][1]);
+  if (sensor == 0) {
+    const Area previous = gateArea;
+    gateArea = readArea(cm, gateArea);
+    parking.observeGate(cm);
+    rgb(gateArea == Area::OCCUPIED, gateArea == Area::CLEAR, gateArea == Area::UNKNOWN);
+    if (gateArea != previous) Serial.printf("SENSOR PALANG cm=%d\r\n", cm);
+    return false;
+  }
+
+  Area& slot = sensor == 1 ? slots.first : slots.second;
+  const Area reading = readArea(cm, slot);
+  if (slot == reading) return false;
+  slot = reading;
+  Serial.printf("SLOT %u cm=%d kosong=%d/2%s\r\n", unsigned(sensor), cm,
+      slots.available(), slots.hasUnknown() ? " sensor belum pasti" : "");
+  return true;
+}
 
 const char* stateName(State state) {
   switch (state) {
@@ -81,15 +113,15 @@ void paint(State state) {
   gate.moveTo(open ? OPEN_ANGLE : CLOSED_ANGLE, millis());
   if (!oledReady) return;
   if (state == State::WAIT_PAYMENT) {
-    if (!showQr(display, String(QR_BASE) + sessionId)) Serial.println("QR terlalu panjang");
-    return;
+    if (showQr(display, String(QR_BASE) + sessionId, slots.available(), slots.hasUnknown())) return;
+    Serial.println("QR terlalu panjang; lihat URL pada Serial Monitor.");
   }
   display.clearDisplay(); display.setTextSize(1); display.setTextColor(SSD1306_WHITE);
   display.setCursor(0, 0); display.println(stateName(state));
-  display.println("MIDTRANS SANDBOX");
+  display.printf("Slot kosong: %d/2%s\n\n", slots.available(), slots.hasUnknown() ? " ?" : "");
   if (state == State::IDLE) display.println(closePending ? "Menyelesaikan sesi\nTunggu sebentar" : "Tekan MASUK");
-  if (state == State::ENTERING) display.printf("Atur jarak <=%d cm\nTahan 1 detik\n", OCCUPIED_CM);
-  if (state == State::EXITING) display.printf("Jarak >=%d cm\nTahan kosong 2 detik\n", CLEAR_CM);
+  if (state == State::ENTERING || state == State::EXITING) display.println("Lewati palang");
+  if (state == State::WAIT_PAYMENT) display.println("Lihat URL pada Serial");
   display.display();
 }
 
@@ -112,10 +144,7 @@ void loop() {
   if (WiFi.status() != WL_CONNECTED && now - lastWifi >= 15000) {
     lastWifi = now; WiFi.reconnect();
   }
-  if (now - lastSample >= 250) {
-    lastSample = now; cm = distanceCm();
-    rgb(cm > 0 && cm <= OCCUPIED_CM, cm >= CLEAR_CM, cm < 0);
-  }
+  const bool slotsChanged = sampleSensors(now);
   bool press = button.pressed(now, digitalRead(BUTTON_PIN) == LOW);
   bool ready = !closePending;
   if (parking.state == State::IDLE && press && closePending)
@@ -128,11 +157,13 @@ void loop() {
     if (closePending) closeSession();
   }
   State before = parking.state;
-  if (!gate.moving()) parking.update(now, cm, press, ready, paid);
+  parking.update(press, ready, paid, gate.moving(), gateArea);
   if (before != parking.state) {
-    Serial.printf("STATE %s -> %s cm=%d id=%s\r\n", stateName(before),
-        stateName(parking.state), cm, sessionId.c_str());
+    Serial.printf("STATE %s -> %s id=%s\r\n", stateName(before),
+        stateName(parking.state), sessionId.c_str());
     if (parking.state == State::IDLE) { paid = false; closePending = true; }
+    paint(parking.state);
+  } else if (slotsChanged) {
     paint(parking.state);
   }
   delay(2);

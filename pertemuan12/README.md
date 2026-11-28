@@ -1,42 +1,35 @@
-# Praktik desain pertemuan 12
+# Pertemuan 12 · Desain rangkaian dan kotak perangkat
 
-Gunakan PDF sebagai urutan workshop. Folder ini memuat contoh dan template
-yang dapat diubah; tidak ada data anggota, harga, atau hasil ukur rekaan.
+[Unduh modul PDF](modul.pdf).
 
-Jalankan `python cek_desain.py` dari folder ini. Python standar cukup untuk
-membandingkan lima net pada `rangkaian/pinmap.csv`, `diagram.json`, dan
-`acuan_logika.fzz`. Keluaran PASS hanya membuktikan konsistensi koneksi.
+Siapkan arsitektur, pin map, dan rancangan kotak perangkat untuk laporan kemajuan 1. Gunakan contoh pemantauan ruangan dari pertemuan 11 dan sesuaikan desain dengan komponen kelompok.
 
-`acuan_logika.fzz` memakai simbol fungsional ESP32, DHT22, resistor, dan LED.
-Nama DHT22 `SDA` mengikuti diagram Wokwi dan berarti DATA, bukan I2C.
-Kedua view acuan tidak menunjukkan posisi pin fisik atau footprint PCB.
-Buat breadboard view kelompok dengan komponen yang cocok sebelum merakit.
+## Siapkan alat dan berkas
 
-`enclosure/base.stl` berukuran 110 x 80 x 35 mm. `lid.stl` berukuran
-110 x 80 x 5 mm dalam orientasi cetak: pelat 2 mm dan lip 3 mm.
-Tutup dibalik pada rakitan, sehingga tinggi rakitan 37 mm. STL tidak
-menyimpan satuan; pilih mm ketika impor dan periksa ukurannya.
+| Alat | Berkas yang dibuka | Keluaran |
+|---|---|---|
+| diagrams.net | `desain/arsitektur.drawio` | Diagram arsitektur kelompok. |
+| Fritzing | `rangkaian/acuan_logika.fzz` | Acuan untuk membuat dua tampilan rangkaian kelompok. |
+| OpenSCAD | `enclosure/tahapan/01_balok.scad` | Model dasar. Ikuti tahap sampai base dan lid siap diekspor. |
+| PowerShell di folder `pertemuan12` | `cek_desain.py` | Perbandingan lima jalur listrik pada berkas contoh. |
 
-Model tidak memuat board, breadboard, dudukan board, atau sensor fisik.
-Bukaan USB, sensor, dan LED adalah ukuran latihan. Ukur varian komponen,
-ubah sumber CAD, lalu periksa clearance dan hasil cetak. Empat boss sudut
-merupakan pengikat tutup, bukan mounting hole ESP32.
+Mulai dari [tahapan desain](TAHAPAN.md). Simpan perubahan kelompok pada salinan proyek agar acuan tetap tersedia untuk dibandingkan.
 
-Pada OpenSCAD, pilih `part="base"`, `part="lid"`, atau `part="assembly"`.
-Gunakan F6 sebelum ekspor STL. Alternatif PowerShell dari folder `enclosure`:
+## Catat rancangan kelompok
+
+1. Buka `desain/arsitektur.drawio`. Tandai letak firmware, broker MQTT, dashboard, dan database. Beri nama jalur untuk data sensor dan perintah LED. Cocokkan dengan `desain/interface.json` dan tentukan satu topic root kelompok.
+2. Isi varian, jumlah, dan peran komponen pada daftar komponen (BOM) kelompok. Gunakan `desain/bom_contoh.csv` sebagai format. Catat ukuran dan ruang gerak kabel di `template/ukuran_komponen.csv`. Gunakan ukuran hasil pengukuran saat menyesuaikan lubang dan dudukan.
+3. Ikuti urutan sambungan pada [panduan tahapan](TAHAPAN.md#1-susun-koneksi-di-fritzing), lalu ekspor **Breadboard** dan **Schematic**. Cocokkan susunan kabel dengan pin map.
+4. Buka PowerShell di folder `pertemuan12` dan jalankan skrip dengan Python 3.
 
 ```powershell
-openscad.com -o base.stl -D 'part="base"' enclosure.scad
-openscad.com -o lid.stl -D 'part="lid"' enclosure.scad
+python cek_desain.py
 ```
 
-Model editable, STL base/lid, hasil ukuran, dua ekspor Fritzing, BOM, dan
-progress report dikumpulkan bersama. Keluarkan API key serta folder build
-dari paket yang diserahkan. Contoh firmware pertemuan 11 digunakan ulang
-untuk uji komunikasi; Fritzing tidak menjalankan firmware ESP32.
+Keluaran yang diharapkan adalah `PASS: pin map = Wokwi = Fritzing; 5 net, GPIO 15/23, command tanpa retain.` Pemeriksaan ini memakai berkas acuan di paket. Verifikasi rancangan kelompok secara terpisah, terutama posisi kaki fisik, varian board, serta kecocokan lubang dan dudukan.
 
-## Pembelajaran bertahap
+![Diagram acuan pemantauan ruangan yang menunjukkan letak MQTT, HTTPS, Node-RED, dan SQLite](desain/arsitektur_preview.png)
 
-Fritzing: komponen → catu/ground → data/pull-up → LED → schematic. CAD: 01_balok.scad → 02_rongga.scad → 03_usb.scad → enclosure.scad.
+## Siapkan penyerahan
 
-Mulai dari [panduan tahapan](TAHAPAN.md). Kode lengkap dipakai setelah bukti tiap tahap diperiksa; lihat PDF untuk penjelasan konstruksi dan posisi setiap tambahan.
+Gunakan [template laporan kemajuan 1](template/progress_report_1.md). Lampirkan diagram arsitektur, pin map, BOM, ukuran komponen, dua ekspor Fritzing, sumber CAD yang dapat diedit, serta STL untuk base dan lid. Catat bagian yang sudah cocok dan bagian yang masih menunggu ukuran fisik.

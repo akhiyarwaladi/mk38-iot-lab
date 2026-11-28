@@ -1,31 +1,54 @@
-# Urutan latihan pertemuan 9
+# Langkah praktikum pertemuan 9
 
-03_cloud: 01_https.cpp → 02_payload.cpp → 99_lengkap.cpp. 04_server: 01_teks.cpp → 02_sensor.cpp → 99_lengkap.cpp.
+Buka proyek dalam urutan **Wi-Fi → DHT22 → API Laravel**. Kerjakan pengayaan ThingSpeak dan server ESP32 setelah jalur utama selesai. Gunakan [cara kompilasi dan simulasi](README.md#aplikasi-yang-dipakai) setiap kali membuka proyek atau mengganti program.
 
-Baca bagian pengembangan kode bertahap pada PDF pertemuan ini sebelum menjalankan kode lengkap.
+## 1. Sambungkan ESP32 ke Wi-Fi
 
-## Prasyarat dan berkas pembuka
+1. Buka folder `01_wifi` di VS Code. Baca `src/main.cpp`. `WiFi.begin()` memulai sambungan ke `Wokwi-GUEST`. Loop di `setup()` menunggu sampai ESP32 tersambung atau waktu tunggu habis.
+2. Kompilasi dan jalankan simulasi. Di Serial Monitor Wokwi, cari baris `IP ESP32:` diikuti alamat IP.
+3. Catat alamat yang terlihat. Jika program melaporkan gagal, periksa SSID di program dan jalur jaringan Wokwi, lalu ulangi.
 
-Wi-Fi dan DHT22 dari tahap 1/2; folder proyek yang berisi platformio.ini; CA dan penerusan port.
+## 2. Baca DHT22 secara berkala
 
-## Titik awal yang kecil
+1. Hentikan simulator pertama. Buka `02_sensor`, lalu baca deklarasi GPIO 15 dan pemanggilan `dht.setup()` pada `src/main.cpp`. Program ini memusatkan pengujian pada sensor.
+2. Baca `loop()` dari atas ke bawah. Program meminta suhu dan kelembapan, memeriksa hasil baca, mencetak angka, lalu menunggu sekitar dua detik.
+3. Kompilasi dan jalankan. Klik komponen **DHT22** pada diagram Wokwi untuk membuka penggeser. Atur suhu ke **32 °C** dan kelembapan ke **70%**, lalu tunggu satu siklus. Ubah keduanya sekali lagi dan cocokkan baris `Suhu:` dan `Kelembapan:` di Serial Monitor.
 
-03_cloud/versi/01_https.cpp membaca respons publik tanpa akun; 04_server/versi/01_teks.cpp hanya melayani GET teks.
+![Penggeser Temperature dan Humidity setelah DHT22 dipilih pada simulasi](bukti/wokwi-penggeser-dht22.jpg)
 
-## Perubahan antarversi
+## 3. Kirim data dari ESP32 ke Laravel
 
-GET HTTPS, payload sensor lokal, POST lengkap; server teks, JSON sensor, lalu POST LED dan HTML.
+Buka [praktik Laravel](05_api_laravel/README.md) untuk perintah dan nama berkas pada setiap langkah. Jendela VS Code pertama membuka `05_api_laravel`. Di sana, terminal A menjalankan server dari `backend`. Terminal B menjalankan perintah persiapan dari `backend` dan skrip uji dari `05_api_laravel`. Jendela kedua membuka `05_api_laravel/esp32` untuk PlatformIO dan Wokwi.
 
-## Cara menjalankan
+| Tambahan kode | Uji sebelum lanjut |
+|---|---|
+| Route `GET /api/v1/health` | Python di laptop menerima HTTP 200 dan `status: ok` dari `127.0.0.1:8000`. |
+| Route POST dan aturan validasi | Angka valid mendapat HTTP 200 dengan `tersimpan: false`. Ubah kelembapan menjadi 101 untuk melihat HTTP 422, lalu kembalikan nilai semula. |
+| Database, migration, model, dan controller | Aktifkan route MySQL. Python mendapat HTTP 201 dan ID, lalu GET mengembalikan ID yang sama. Cocokkan dengan tabel `sensors` di phpMyAdmin. |
+| Firmware `01_health.cpp` | Serial Monitor menunjukkan ESP32 dapat membaca endpoint health melalui `host.wokwi.internal:8000`. |
+| Firmware `02_kirim_contoh.cpp` | Angka tetap terkirim dan mendapat HTTP 201. Catat ID. |
+| Firmware `03_sensor.cpp` | Ubah DHT22. Pastikan kiriman berikutnya mendapat ID baru dan nilai di database mengikuti simulator. |
+| Dashboard | Buka `/latihan/tabel`, lalu `/latihan/nilai`, lalu `/dashboard`. Cocokkan perangkat serta pembacaan terbaru sebelum menguji tombol LED. |
 
-Dari folder proyek aktif, Copy-Item versi/<nama>.cpp src/main.cpp, pio run, lalu mulai simulasi BIN baru.
+![Dashboard Laravel dengan pembacaan terakhir 35,0 °C dan 75,0 persen](05_api_laravel/bukti/dashboard_light.png)
 
-## Bukti sebelum lanjut
+## Pengayaan A. Kirim data ke ThingSpeak
 
-Status HTTP dan isi respons GET; dua masukan sensor; respons GET /; JSON /sensor; GPIO dan status HTTP setelah POST.
+Buka `03_cloud` di VS Code. Dari terminal PowerShell pada folder itu, pilih satu versi berikut pada setiap langkah. Setelah penyalinan, kompilasi dan mulai ulang simulator.
 
-## Hubungan ke versi lengkap dan batas
+1. **Periksa HTTPS.** Jalankan `Copy-Item versi/01_https.cpp src/main.cpp`. Tunggu sinkronisasi waktu dan satu permintaan. Cari `HTTPS GET status=200` dan isi respons channel publik. Langkah ini dapat dikerjakan tanpa akun.
+2. **Susun JSON.** Jalankan `Copy-Item versi/02_payload.cpp src/main.cpp`. Ubah penggeser DHT22 dan periksa nilai `field1` (suhu) serta `field2` (kelembapan) pada JSON di Serial Monitor. Langkah ini belum mengirim data.
+3. **Siapkan channel.** Masuk dengan akun MathWorks, pilih **Channels > My Channels > New Channel**, aktifkan **Field 1** (`Suhu`) dan **Field 2** (`Kelembapan`), lalu simpan. Dari tab **API Keys**, ambil **Write API Key** untuk channel ini. Salin `include/secrets.example.h` menjadi `include/secrets.h` di folder proyek dan isi `THINGSPEAK_WRITE_KEY` di salinan lokal. Simpan API key di komputer sendiri. Jika belum mempunyai channel, simpan bukti dua tahap pertama.
+4. **Kirim POST.** Jalankan `Copy-Item versi/99_lengkap.cpp src/main.cpp`. Program memberi jeda minimal sekitar 20 detik antarkiriman. Tunggu sampai Serial Monitor menunjukkan HTTP 200 **dan** entry ID lebih dari nol. Setelah itu, buka **Private View** pada channel yang sama dan periksa perubahan grafik setelah nilai DHT22 diubah. Respons berisi `0` berarti catatan belum ditulis. Periksa key dan interval kirim.
 
-99_lengkap.cpp cocok dengan src/main.cpp bawaan. Pembentukan payload dan rute dipetakan ke fungsi lengkap; penulisan cloud menunggu akun sendiri.
+## Pengayaan B. Buka server HTTP pada ESP32
 
-Simpan hasil setiap tahap. Perintah harus dijalankan dari folder yang disebut, bukan dari folder ZIP yang belum diekstrak. Pada proyek ESP32, versi CPP disimpan di luar src; satu main.cpp aktif pada setiap build. Simpan perubahan sendiri sebelum menyalin versi lain. Hentikan proses/simulasi versi sebelumnya sebelum mengganti tahap.
+Buka folder `04_server` di VS Code. Saat simulator berjalan, browser laptop membuka [http://localhost:8180](http://localhost:8180). `wokwi.toml` meneruskan port 8180 laptop ke port 80 ESP32.
+
+1. **Tambahkan halaman teks.** Salin `versi/01_teks.cpp` ke `src/main.cpp`, kompilasi, lalu mulai simulasi. Buka halaman utama. Respons teks membuktikan bahwa permintaan browser sampai ke ESP32.
+2. **Tambahkan data sensor.** Gunakan `versi/02_sensor.cpp` dengan cara yang sama. Buka [http://localhost:8180/sensor](http://localhost:8180/sensor). Tunggu pembacaan pertama bila muncul HTTP 503. Ubah DHT22 dan muat ulang halaman untuk melihat JSON baru.
+3. **Tambahkan kendali LED.** Gunakan `versi/99_lengkap.cpp`. Buka halaman utama, lalu pilih tombol untuk menyalakan atau mematikan LED. Setiap tombol mengirim `POST /led`; server membalas 303 dan browser membuka kembali halaman utama. Periksa LED virtual.
+
+![Halaman Kendali LED ESP32 dengan tombol Nyalakan LED dan Matikan LED](bukti/browser-kendali-led.jpg)
+
+4. Ulangi dari terminal VS Code pada folder `04_server` dengan `python uji_http.py`. Buka `uji_http.py` dan ubah `NILAI_LED` dari `"on"` ke `"off"`, lalu ke `"salah"`. Jalankan skrip tiap kali setelah menyimpan. Masukan `"salah"` menghasilkan HTTP 400 dan LED tetap pada keadaan sebelumnya. Pulihkan nilai `"off"`.

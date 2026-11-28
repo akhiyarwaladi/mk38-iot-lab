@@ -1,6 +1,6 @@
 # Smart Parking dari sensor hingga QRIS
 
-Kita mulai dari satu petak parkir di Wokwi. Coba sensor, tombol, servo, dan OLED satu per satu, lalu pakai semuanya dalam satu siklus parkir. Setelah palang bekerja, sambungkan ESP32 ke Laravel dan coba buka palang dengan pembayaran di Midtrans Sandbox.
+Mulai dari satu petak parkir di Wokwi. Uji sensor, tombol, servo, dan OLED satu per satu sebelum menjalankan satu siklus parkir. Setelah itu, hubungkan ESP32 ke Laravel. Pada versi QRIS, dua sensor menghitung petak kosong dan satu sensor mengawasi palang bersama.
 
 Ekstrak ZIP praktikum atau gunakan salinan repo yang sudah diunduh. Struktur yang dipakai modul dimulai dari folder `smart-parking`. Di dalamnya ada `docs` untuk PDF dan `praktik` untuk ketiga proyek. Rangkaian ESP32 diadaptasi dari Bab 7 buku *Hands-on ESP32 with Arduino IDE* karya Asim Zulfiqar.
 
@@ -288,8 +288,9 @@ Selanjutnya ESP32 mengirim permintaan ke Laravel. Urutannya tetap sama: buat ses
 | Halaman sesi di browser laptop | `localhost:8765/p/ID` | `localhost:8000/p/ID` |
 | Siapa yang mencatat `paid` | Tombol **Tandai lunas (simulasi)** memanggil server Python. | Laravel mencocokkan tagihan dengan status `settlement` dari Midtrans Sandbox. |
 | Tempat data sesi | SQLite pada folder server Python | Tabel `parking_sessions` di MySQL atau MariaDB |
+| Rangkaian dan penutupan palang | Satu sensor. Tekan tombol lagi saat mobil berada di area sensor untuk menutup palang masuk. | Dua sensor petak dan satu sensor palang. Saat kendaraan melintas, palang menutup otomatis setelah area di bawahnya kosong. |
 
-Rangkaian dan cara menggerakkan palang tetap sama. Proyek QRIS sudah memakai alamat Laravel di `include/config.h`. QR pada OLED mengantar ke halaman sesi. Di halaman itulah QRIS untuk pembayaran ditampilkan.
+Proyek QRIS sudah memakai alamat Laravel di `include/config.h`. QR di OLED berisi alamat halaman tiket di laptop. Buka halaman itu untuk membuat QRIS pembayaran.
 
 Buka **praktik/laravel-qris** lewat **File > Open Folder**. Buat terminal PowerShell untuk Laravel di jendela ini. Label terminal di bawah berlaku mulai langkah 11. Gunakan **File > New Window** saat membuka firmware QRIS di langkah 19 agar terminal Laravel tetap berjalan.
 
@@ -320,7 +321,7 @@ php -m
 
 Cek apakah `php -v` menampilkan nomor versi. Dari hasil `php -m`, cari `curl`, `mbstring`, `openssl`, `pdo_mysql`, dan `fileinfo`. Ubah jalur pada baris pertama jika XAMPP dipasang di folder lain.
 
-Dari Terminal C, cek `composer --version`. Jika Composer belum terpasang, pakai installer resmi atau skrip pada kotak kedua di bawah. Jika versi Composer sudah tampil, jalankan kotak pertama untuk memasang dependensi Laravel. [Unduh Composer](https://getcomposer.org/download/).
+Di Terminal C, jalankan `composer --version`. Jika nomor versi tampil, lanjutkan dengan `composer install`. Jika PowerShell tidak mengenali perintah itu, pasang Composer dengan installer resmi dan buka kembali terminal. Pilihan Composer lokal dijelaskan setelah kotak perintah. [Unduh Composer](https://getcomposer.org/download/).
 
 ```powershell
 composer install
@@ -347,7 +348,7 @@ Jika kebijakan komputer menolak skrip, gunakan installer global dari situs Compo
 
 Di praktikum ini, gunakan database bawaan XAMPP. Pada instalasi yang diuji, tombol **MySQL** menyalakan MariaDB. Laravel tetap memakai `DB_CONNECTION=mysql`. phpMyAdmin adalah halaman web untuk membuat database dan mengatur penggunanya. Port database biasanya 3306. Catat port yang tampil di XAMPP untuk diisikan ke `.env`.
 
-Buat database dan pengguna melalui menu phpMyAdmin dengan enam langkah berikut. Jika memilih SQL, lewati langkah menu 3 sampai 6 dan pakai kotak SQL setelah daftar.
+Nyalakan Apache dan MySQL dari XAMPP, lalu buka phpMyAdmin di browser. Setelah itu, pilih salah satu cara membuat database dan pengguna. Ikuti langkah 3 sampai 6 untuk memakai menu atau jalankan perintah pada tab **SQL** di halaman utama phpMyAdmin.
 
 1. Buka XAMPP Control Panel. Nyalakan **Apache** dan **MySQL**. Jika port bentrok, periksa informasi port sebelum mengubah konfigurasi.
 2. Buka `http://localhost/phpmyadmin` di browser. Pastikan server yang dipilih merupakan server untuk praktikum.
@@ -355,6 +356,8 @@ Buat database dan pengguna melalui menu phpMyAdmin dengan enam langkah berikut. 
 4. Pilih kolasi `utf8mb4_unicode_ci`, lalu klik **Create/Buat**.
 5. Buka **User accounts/Akun pengguna**, pilih **Add user account/Tambahkan akun pengguna**. Buat pengguna `parking_app` dengan host **Local/localhost** dan password yang dipilih sendiri.
 6. Beri pengguna itu hak pada database `smart_parking_qris` saja. Jangan memilih seluruh hak global. Jika menu penambahan pengguna hanya menawarkan database dengan nama yang sama, simpan pengguna dahulu, lalu gunakan **Edit privileges > Database** untuk memilih `smart_parking_qris`.
+
+![Di halaman Databases, isi smart_parking_qris dan pilih kolasi utf8mb4_unicode_ci sebelum mengeklik Create.](screenshots/33-phpmyadmin-buat-database.png)
 
 Label menu dapat berubah menurut bahasa dan versi phpMyAdmin. Target pemeriksaannya tetap sama: database `smart_parking_qris` tersedia dan pengguna `parking_app` dapat mengakses database tersebut.
 
@@ -533,7 +536,7 @@ Buka Dashboard Sandbox langsung dari tautan berikut, lalu masuk dengan akun Midt
 1. Pastikan alamat browser memakai `dashboard.sandbox.midtrans.com`.
 2. Buka **Settings > Access Keys**, lalu pilih tab **Payment**.
 3. Pilih **Generate server key**, beri nama, lalu pilih izin **Core API > Write**.
-4. Salin nilai yang diawali `SB-Mid-server-` ke `MIDTRANS_SERVER_KEY` pada `.env` di folder backend. Jika sudah mengunduh berkas `.txt` dari dashboard, ambil nilai Server Key dari berkas tersebut. Simpan `.env` dengan Ctrl+S.
+4. Buka `praktik/laravel-qris/.env` di VS Code. Salin nilai Server Key Sandbox yang diawali `SB-Mid-server-` saat dashboard menampilkannya atau ambil dari berkas `.txt` yang sudah diunduh. Tempel nilainya setelah `MIDTRANS_SERVER_KEY=` dan simpan dengan Ctrl+S. Variabel `APP_KEY` dibuat oleh Laravel pada langkah 14.
 
 Buka `.env` di `praktik/laravel-qris`. Tabel ini menunjukkan nama variabel yang dipakai Laravel.
 
@@ -607,16 +610,16 @@ Pakai sesi uji dari Terminal C yang sudah dibuatkan tagihan di langkah 17. Biark
 
 Di browser, ikuti urutan ini.
 
-1. Di browser laptop, buka halaman sesi Laravel. Cocokkan nomor sesi dan tarif Rp1.000. Gulir ke kolom **URL gambar QRIS** di bawah gambar, lalu salin seluruh isinya.
+1. Di browser laptop, buka halaman sesi Laravel. Cocokkan nomor sesi dan tarif Rp1.000. Gulir ke kolom **URL gambar QRIS** di bawah gambar, lalu salin alamat HTTPS lengkap yang diawali `https://api.sandbox.midtrans.com/`.
 2. Buka [simulator QRIS Midtrans Sandbox](https://simulator.sandbox.midtrans.com/v2/qris/index). Tempel URL tadi ke **QR Code Image Url**, lalu klik **Scan QR**.
 3. Pada halaman berikutnya, pilih **GoPay** di **Issuer** dan klik **Pay**. Tunggu sampai status **PAID** tampil.
 4. Kembali ke halaman sesi Laravel dan tunggu status **Lunas**. Selama halaman terbuka, Laravel memeriksa status Midtrans setiap 10 detik.
 
 **Jika memakai HP.** Halaman Laravel praktikum dibuka di laptop yang menjalankan server. Salin URL gambar QRIS dari halaman itu ke browser HP, lalu tempel di kolom **QR Code Image Url** pada situs simulator. Tombol **Scan QR** membaca gambar dari URL tanpa membuka kamera. Bayar di simulator. Midtrans memperingatkan agar QRIS Sandbox tidak dibayar lewat aplikasi bank atau dompet digital karena dana bisa masuk ke lingkungan transaksi sungguhan. [Panduan pembayaran Sandbox](https://docs.midtrans.com/docs/testing-payment-on-sandbox).
 
-Untuk memindai QRIS dengan aplikasi bank atau dompet digital dan membayar dari saldo sungguhan, tagihan harus dibuat di Midtrans **Production** dengan QRIS yang aktif. Seluruh tagihan pada modul ini dibuat di Sandbox. [Integrasi QRIS untuk pembayaran sungguhan](https://docs.midtrans.com/docs/coreapi-e-money-integration).
+![Tempel URL gambar QRIS dari halaman Laravel ke kolom QR Code Image Url, lalu klik Scan QR.](screenshots/29-qris-scan-url.png)
 
-Untuk memeriksa status dari Terminal C, gunakan perintah berikut. `$idUji` adalah variabel dari langkah 15. Jika membuka terminal baru, siapkan kembali PHP seperti langkah 12 dan masukkan nomor sesi sebagai argumen, misalnya `php artisan parking:sync 1` untuk sesi 1.
+Pemeriksaan di Terminal C bersifat opsional. Gunakan perintah berikut jika ingin memeriksa ulang status langsung dari Laravel. `$idUji` adalah variabel dari langkah 15. Jika membuka terminal baru, siapkan kembali PHP seperti langkah 12 dan masukkan nomor sesi sebagai argumen, misalnya `php artisan parking:sync 1` untuk sesi 1.
 
 ```powershell
 php artisan parking:sync $idUji
@@ -626,7 +629,7 @@ php artisan parking:sync $idUji
 
 Terminal menampilkan `paid`, `Midtrans: settlement`, dan `amount: 1000` setelah verifikasi berhasil. Jika baru saja memeriksa tagihan, tunggu 10 detik sebelum mencoba lagi. Saat pemeriksaan otomatis gagal atau JavaScript dimatikan, klik **Periksa ke Midtrans** pada halaman tagihan.
 
-Kalau ada beberapa sesi yang perlu dipantau, jalankan `parking:watch` di Terminal B. Program ini membuat tagihan yang belum ada dan mengecek status setiap 10 detik. Untuk satu sesi, cukup jalankan `parking:sync`. Tekan Ctrl+C untuk menghentikan `parking:watch`.
+Kalau ada beberapa sesi yang perlu dipantau, jalankan `parking:watch` di Terminal B. Program ini membuat tagihan yang belum ada dan mengecek status setiap 10 detik. Untuk satu sesi, halaman tagihan sudah menjalankan pemeriksaan berkala. Tekan Ctrl+C untuk menghentikan `parking:watch`.
 
 ```powershell
 php artisan parking:watch
@@ -699,7 +702,19 @@ Tekan F1 lalu pilih **PlatformIO: Build**. Sambil menunggu kompilasi, buka `src/
 | `checkPayment()` | ID sesi yang berhasil dibuat | ID, perangkat, boot, status `paid`, nominal integer 1000, dan IDR harus cocok |
 | `closeSession()` | Sesi yang sudah selesai dilewati kendaraan | HTTP 200; permintaan diulang jika server terputus |
 
-`parking_logic.h` mengatur kapan palang bergerak. Setelah tombol **MASUK** ditekan, palang membuka untuk kendaraan masuk. Saat sensor membaca jarak sampai 15 cm selama satu detik, palang menutup dan ESP32 mulai memeriksa tagihan. Palang keluar membuka ketika `checkPayment()` menerima status lunas untuk sesi aktif.
+`parking_logic.h` mengatur kapan palang bergerak. Palang menutup setelah sensor di pintu mendeteksi kendaraan, lalu mendapat dua bacaan kosong berturut-turut. Bacaan gagal menghentikan hitungan. Aturan ini berlaku saat masuk dan keluar. Palang keluar membuka setelah `checkPayment()` menerima status lunas untuk sesi aktif.
+
+Ada tiga HC-SR04. Klik sensor yang sesuai sebelum menggeser **Distance** di Wokwi.
+
+| Label pada diagram | TRIG / ECHO | Fungsi |
+|---|---|---|
+| **SENSOR PALANG** | 13 / 12 | Mendeteksi mobil yang mendekati dan melewati pintu |
+| **PETAK 1** | 26 / 25 | Menghitung ketersediaan petak pertama |
+| **PETAK 2** | 33 / 32 | Menghitung ketersediaan petak kedua |
+
+Atur **10 cm** untuk mewakili mobil dekat sensor dan **100 cm** untuk area kosong. Bacaan sampai 15 cm dianggap terisi. Bacaan minimal 20 cm dianggap kosong. Pada 16–19 cm, pembacaan mempertahankan keadaan terakhir. OLED menampilkan jumlah petak kosong dari kedua sensor petak, termasuk ketika tiket QR tampil. Tanda `?` muncul jika ada petak yang belum mendapat bacaan pasti.
+
+![Rangkaian aktif di Wokwi dengan sensor palang, dua sensor petak, tombol MASUK, dan batang palang tertutup.](screenshots/25-qris-tiga-sensor.png)
 
 Perhatikan batang merah-putih bertanda **PALANG PARKIR**. Posisi tutup mendatar dan posisi buka tegak. Di `include/gate_servo.h`, program mengubah sudut 2° setiap 30 milidetik, sehingga gerakan penuh berlangsung sekitar 1,4 detik. Model palang Wokwi membaca PWM pada GPIO 14. Komponen model dan berkas WASM sudah tersedia dalam proyek.
 
@@ -707,24 +722,36 @@ Perhatikan batang merah-putih bertanda **PALANG PARKIR**. Posisi tutup mendatar 
 
 Setelah build selesai, mulai Wokwi. Catat nomor baru dari baris `SESI id=...` saat kendaraan masuk. Seluruh tindakan pada langkah 20 memakai sesi dari ESP32 ini. Nomor sesi uji dari Terminal C pada langkah 15 hanya digunakan untuk latihan pembayaran sebelumnya.
 
+**Masuk dan parkir.**
+
 | Langkah | Tindakan | Hasil yang harus terlihat |
 |---|---|---|
-| 1 | Atur sensor pada 100 cm. Tunggu keadaan `KOSONG`. | Palang tertutup, belum ada sesi baru |
-| 2 | Tekan tombol masuk sekitar setengah detik, lalu lepas. | Serial mencetak ID sesi baru; keadaan `MASUK`; palang membuka |
-| 3 | Setelah palang terbuka penuh, atur **Distance** ke 10 cm. | Setelah sensor membaca 10 cm selama satu detik, palang mulai menutup dan OLED menampilkan halaman sesi. |
+| 1 | Atur ketiga sensor ke 100 cm. | Palang tertutup dan OLED menampilkan `Slot kosong: 2/2`. |
+| 2 | Atur **SENSOR PALANG** ke 10 cm. Tekan **MASUK** sekitar setengah detik, lalu lepas. | Serial mencetak ID sesi baru dan palang membuka. |
+| 3 | Setelah palang terbuka penuh, kembalikan **SENSOR PALANG** ke 100 cm. | Palang menutup otomatis dan OLED menampilkan tiket parkir. |
+| 4 | Atur **PETAK 1** ke 10 cm. Uji juga **PETAK 2** pada 10 cm, lalu kembalikan ke 100 cm. | Jumlah petak kosong berubah dari dua ke satu, ke nol, lalu kembali ke satu. |
 
-Setelah palang menutup, gunakan ID sesi tadi untuk membuka tagihan dan menyelesaikan pembayaran.
+![Saat GPIO 5 menerima sinyal masuk dan sensor membaca 10 cm, palang membuka. Serial Monitor menampilkan URL sesi.](screenshots/27-qris-masuk.png)
+
+![Tiket di OLED dan log sesi yang sama. Saat kendaraan telah lewat, palang menutup dan status pembayaran masih pending.](screenshots/28-qris-tiket.png)
+
+![Dua cuplikan Serial Monitor saat kapasitas berubah dari 2/2 menjadi 1/2, lalu 0/2.](screenshots/26-qris-petak.png)
+
+**Bayar dan keluar.** Gunakan ID sesi dari Serial Monitor untuk membuka tagihan di browser laptop. Biarkan Terminal A menjalankan Laravel. Tidak perlu menekan tombol **MASUK** untuk keluar.
 
 | Urutan | Tindakan | Hasil yang terlihat |
 |---|---|---|
-| 4 | Buka tautan `http://localhost:8000/p/...` dari Serial Monitor di browser laptop. Klik **Buat tagihan QRIS**. | Halaman menampilkan QRIS untuk sesi ESP32 senilai Rp1.000 |
-| 5 | Bayar di simulator seperti langkah 18, lalu kembali ke halaman tagihan di laptop. Pertahankan jarak 10 cm. | Halaman menampilkan **Lunas** dan status Midtrans `settlement` |
-| 6 | Tunggu Serial Monitor menampilkan `cocok=YA` dan `KELUAR`. | Servo membuka otomatis |
-| 7 | Setelah palang terbuka penuh, ubah **Distance** ke 100 cm. | Setelah dua detik, palang mulai menutup. Saat gerakan selesai, Serial Monitor mencetak `SESI ditutup` dan database mencatat `closed`. |
+| 5 | Kembalikan **PETAK 1** ke 100 cm, lalu atur **SENSOR PALANG** ke 10 cm. | Mobil meninggalkan petak dan tiba di pintu. OLED menampilkan dua petak kosong. |
+| 6 | Buka tautan sesi dari Serial Monitor, klik **Buat tagihan QRIS**, lalu bayar di simulator seperti langkah 18. Kembali ke halaman tagihan. | Laravel menampilkan **Lunas** dan Serial mencetak `cocok=YA`. Palang membuka otomatis. |
+| 7 | Setelah palang terbuka penuh, kembalikan **SENSOR PALANG** ke 100 cm. | Palang menutup otomatis. Setelah gerakan selesai, Laravel mencatat `closed`. |
 
-Jika klik singkat belum terbaca, klik area kosong diagram lalu tahan tombol **B** di keyboard sekitar setengah detik.
+Jika klik singkat belum terbaca saat masuk, klik area kosong diagram, lalu tahan tombol **B** di keyboard sekitar setengah detik.
+
+![Serial Monitor mencatat cocok=YA untuk sesi 14. Palang terbuka saat firmware masuk ke keadaan KELUAR.](screenshots/30-qris-keluar.png)
 
 Jika simulator Midtrans menampilkan **PAID** tetapi palang masih tertutup, cocokkan nomor pada halaman tagihan dengan `BAYAR id=...` di Serial Monitor. Buka kembali halaman dengan ID dari Serial Monitor dan periksa status pembayaran di situ.
+
+![Wokwi mencatat KELUAR → KOSONG dan sesi ditutup setelah area kembali kosong.](screenshots/31-qris-sesi-ditutup.png)
 
 Setelah Serial Monitor menampilkan `SESI ditutup`, buka `http://localhost/phpmyadmin` di laptop. Pilih database `smart_parking_qris` lalu buka tab **SQL**. Jalankan perintah berikut dan cari baris dengan ID dari ESP32.
 
@@ -739,19 +766,11 @@ ORDER BY id DESC LIMIT 10;
 
 Sesi ESP32 yang baru diuji harus `closed`, `amount = 1000`, `currency = IDR`, dan `payment_status = settlement`. Cocokkan order dengan dashboard Midtrans. Query ini hanya membaca data.
 
-Gambar berikut merekam sesi 3 dari versi awal. Sakelar kecil di samping tombol biru adalah alat uji yang sudah dilepas. Gunakan satu tombol **MASUK** pada diagram saat ini.
-
-![Saat masuk, Serial Monitor menampilkan ID sesi ESP32 dan tautan pada port 8000. Buka tagihan untuk ID yang tercetak saat praktik.](screenshots/18-qris-kendaraan-masuk.png)
-
-![Pada jarak 10 cm, ESP32 masuk ke TUNGGU_BAYAR. Servo berada pada sudut 180 derajat dan status sesi masih pending.](screenshots/19-qris-menunggu-bayar.png)
-
-![Pada versi awal, Serial Monitor mencatat transisi TUNGGU_BAYAR ke KELUAR dan perintah servo 0 derajat.](screenshots/20-qris-palang-keluar.png)
-
-![Sesudah jarak kembali ke 100 cm, Serial Monitor mencatat servo 180° dan konfirmasi bahwa Laravel menerima penutupan sesi.](screenshots/21-qris-sesi-ditutup.png)
+Tangkapan layar phpMyAdmin memakai contoh sesi 3 untuk menunjukkan letak kolom pada hasil query. Saat praktik, cari ID yang tampil pada Serial Monitor Anda.
 
 ![Setelah sensor membaca area kosong, sesi 3 tercatat closed di XAMPP dengan amount 1000, mata uang IDR, dan status Midtrans settlement.](screenshots/22-phpmyadmin-sesi-closed.png)
 
-![Muat ulang halaman sesi. Contoh ini menampilkan Selesai, settlement, dan Rp1.000 terverifikasi untuk sesi yang sama.](screenshots/23-laravel-sesi-selesai.png)
+![Halaman tagihan sesi 14 menampilkan Selesai, settlement, dan nominal Rp1.000 yang sudah terverifikasi.](screenshots/32-laravel-selesai.png)
 
 ### 21. Kumpulkan bukti dari kedua percobaan
 
@@ -1119,9 +1138,11 @@ Untuk membuktikan webhook, catat notifikasi yang benar-benar mencapai URL publik
 
 ### C3. Hasil pengujian penyusun
 
-Pada 28 November 2026, ESP32 di Wokwi membuat sesi 7. Sensor membaca 10 cm dan palang menutup otomatis. Simulator Midtrans menampilkan **PAID** untuk Rp1.000. Halaman tagihan menyelaraskan status dengan Midtrans, lalu ESP32 mencetak `status=paid cocok=YA` dan lengan servo terlihat membuka. Saat jarak dinaikkan menjadi 98 cm, lengan kembali menutup dan MariaDB mencatat `closed`.
+Pada uji sesi 13, sensor palang membaca 10 cm saat mobil mendekat. Palang masuk menutup saat jarak kembali ke 98 cm. Setelah tagihan Rp1.000 terverifikasi, palang keluar membuka dan menunggu mobil mendekat. Palang menutup lagi setelah jarak berubah dari 10 cm ke 98 cm. MariaDB mencatat `closed` dan `settlement`.
 
-Uji ini memakai sakelar sementara untuk menahan satu sinyal masuk pada GPIO 5 selama debounce. Setelah pengujian, rangkaian dikembalikan ke satu tombol **MASUK**. Webhook publik belum diuji.
+Pada uji sesi 14, di Wokwi terlihat `paid` dan `cocok=YA` sebelum palang membuka. Setelah sensor palang membaca area kosong, Serial Monitor mencatat `SESI ditutup` dan API Laravel mengembalikan `closed`, `settlement`, 1000, serta IDR untuk sesi yang sama. Pada uji kapasitas, jumlah petak kosong turun dari dua menjadi satu dan nol saat kedua petak diisi.
+
+Uji sesi 13 memakai sakelar sementara untuk menahan sinyal masuk pada GPIO 5 selama debounce. Diagram praktikum memakai tombol **MASUK**. Laravel memperoleh hasil pembayaran melalui pemeriksaan dari halaman tagihan.
 
 | Pemeriksaan | Hasil |
 |---|---|
@@ -1134,8 +1155,7 @@ Uji ini memakai sakelar sementara untuk menahan satu sinyal masuk pada GPIO 5 se
 Pada pengujian Sandbox, Laravel mencatat `pending`, `settlement`, dan `closed` untuk sesi yang sama. Bandingkan status pada Serial Monitor, phpMyAdmin, dan halaman sesi di langkah 20.
 
 Pengujian demo mencatat dua siklus parkir sampai `closed`, termasuk pemulihan saat server kembali aktif.
-Pada kedua percobaan, perangkat menerima
-masukan masuk dan tutup melalui sakelar GPIO 5 saat pengujian penyusun. Diagram praktikum memakai tombol tekan.
+Sakelar uji GPIO 5 dipakai untuk menahan sinyal tombol. Pada versi QRIS, penutupan palang dipicu oleh sensor palang. Diagram yang dibagikan menggunakan satu tombol tekan.
 
 ## Lampiran D. Hubungan dengan Bab 7 dan rujukan
 

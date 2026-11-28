@@ -8,7 +8,7 @@
     "source": "generated course navigation"
   },
   "README.md": {
-    "sha256": "14aca1e3cf52b07820b0639d9459bc144353187c875899a61aaa952d999d0329",
+    "sha256": "553e5a6e9a4b598a904c8d5e4e8955ec27696005d2940748aa6bd1fad81d6e7e",
     "source": "generated course navigation"
   },
   "pertemuan09/01_wifi/.gitignore": {
@@ -160,7 +160,7 @@
     "source": "modul_mk38/api_sensor/PENGEMBANGAN_PROYEK.md"
   },
   "pertemuan09/05_api_laravel/README.md": {
-    "sha256": "13aae97e4db110b57bf4d9017c46ff3174ce2b58fa85983f89323dcc23a4b61e",
+    "sha256": "50cce37869bed7647716c15f37885262f55b5baba0e114ac2df6f20331586fe2",
     "source": "modul_mk38/api_sensor/README.md"
   },
   "pertemuan09/05_api_laravel/VERIFIKASI.md": {
@@ -868,12 +868,28 @@
     "source": "modul_mk38/api_sensor/tests/verify_live.py"
   },
   "pertemuan09/README.md": {
-    "sha256": "d6a32aef1b4ee35883d8e54fad38891a144c1c99222accf25377c2598d80d8fc",
+    "sha256": "f4279aff2bab9948d153c03bea330c05befb4d48dd1a42fc1f3bde3abb667765",
     "source": "modul_mk38/source/weekly_modules/pertemuan09/praktik/README.md"
   },
   "pertemuan09/TAHAPAN.md": {
-    "sha256": "dffd659ebedad621fded20edf94c5898a46721279b7a1d1e885f72eb265cf7d4",
+    "sha256": "ffb33a61e1d23c4a6f32330416768cdb1c5a52240a3036176d27bd361dbbfd7f",
     "source": "modul_mk38/source/weekly_modules/pertemuan09/praktik/TAHAPAN.md"
+  },
+  "pertemuan09/bukti/browser-kendali-led.jpg": {
+    "sha256": "ea0e67d084254737926cd208ece24ec6f5309a2aa9cfda70b9c4adb996ac1ece",
+    "source": "Tangkapan layar atau cuplikan hasil uji yang ditautkan dari panduan publik"
+  },
+  "pertemuan09/bukti/phpmyadmin-create-database.png": {
+    "sha256": "ae271d7d473bd5c0c6b816821da2e032fb4dbe88915f96870c08348f2b74a592",
+    "source": "Tangkapan layar atau cuplikan hasil uji yang ditautkan dari panduan publik"
+  },
+  "pertemuan09/bukti/wokwi-penggeser-dht22.jpg": {
+    "sha256": "5a5b41a0911ca539c5cfd9ec1cd59c1c0e83bb3acc76892bcf43a43c59da0b96",
+    "source": "Tangkapan layar atau cuplikan hasil uji yang ditautkan dari panduan publik"
+  },
+  "pertemuan09/bukti/wokwi-start-simulator.jpg": {
+    "sha256": "7a4d2336f5aeaab3d7c2a1b4d124c132eda59e976142fb3feaf406672d491ce9",
+    "source": "Tangkapan layar atau cuplikan hasil uji yang ditautkan dari panduan publik"
   },
   "pertemuan09/cuplikan/aktuator-01.txt": {
     "sha256": "70f8eec875d62844a000593b64f807fd1fda19dc2ddf4e8e2b07c7e0e90e8104",
@@ -1059,6 +1075,10 @@
     "sha256": "a357123152a9c732f5ecdebe49d63cbb487601892681127e476ec9293016e844",
     "source": "modul_mk38/source/weekly_modules/pertemuan09/latex/tahapan.tex"
   },
+  "pertemuan09/modul.pdf": {
+    "sha256": "fd5c4412fe22140cbb874258538a89c8518f0fd937c9020ccce4cf676f26e24a",
+    "source": "modul_mk38/source/weekly_modules/pertemuan09/latex/main.tex"
+  },
   "pertemuan09/proyek/kontrak_data.csv": {
     "sha256": "8b52cb232acb6b25fdcf4557817073041682a4c247390d3ee7d86f41e6532787",
     "source": "modul_mk38/source/weekly_modules/pertemuan09/praktik/proyek/kontrak_data.csv"
@@ -1136,12 +1156,20 @@
     "source": "modul_mk38/source/weekly_modules/pertemuan10/praktik/03_kendali/wokwi.toml"
   },
   "pertemuan10/README.md": {
-    "sha256": "162e274d55c5e397b72e4e8b9dc7927d07b8846bd1953413754323f2fa79d6ef",
+    "sha256": "24c67ecaaf59c46302c46815faf996aadac6e6620525e9c01b2a8422e5f04121",
     "source": "modul_mk38/source/weekly_modules/pertemuan10/praktik/README.md"
   },
   "pertemuan10/TAHAPAN.md": {
-    "sha256": "299bc0ed368542860e185fb2d37f0527cf206dfb786bf317a6993425d007ffb8",
+    "sha256": "50f465e84fbbdeb502f956d5f98a299095819df9e8f3268bcdc4811bd9123c8e",
     "source": "modul_mk38/source/weekly_modules/pertemuan10/praktik/TAHAPAN.md"
+  },
+  "pertemuan10/bukti/nodered-dashboard-led-on.jpg": {
+    "sha256": "660ad49a37dba339031531b68e03497f66be7933caba4771a9e151b1777f48e8",
+    "source": "Tangkapan layar atau cuplikan hasil uji yang ditautkan dari panduan publik"
+  },
+  "pertemuan10/bukti/nodered-tahap-1-debug.jpg": {
+    "sha256": "7cab2473c0c263caebffabce7cb3975cb7f23a2dd70ffbe48abb3bc58c6e2fd5",
+    "source": "Tangkapan layar atau cuplikan hasil uji yang ditautkan dari panduan publik"
   },
   "pertemuan10/cuplikan/contents-01.txt": {
     "sha256": "32c682ca4aa054c46c2491cfcccf7decfb9341d053a3f498f175d49d57a24395",
@@ -1186,6 +1214,10 @@
   "pertemuan10/cuplikan/proyek_akhir-01.txt": {
     "sha256": "33baf4b9c664d110367ea2fc17b95ee1531b540601610a73c9bde5c4b321e662",
     "source": "modul_mk38/source/weekly_modules/pertemuan10/latex/proyek_akhir.tex"
+  },
+  "pertemuan10/modul.pdf": {
+    "sha256": "2556c71a6315397c55b0450c2a278a4cf05f1875cb942d5d1cfc1f01d75471f1",
+    "source": "modul_mk38/source/weekly_modules/pertemuan10/latex/main.tex"
   },
   "pertemuan10/node_red/.gitignore": {
     "sha256": "29f6d7e150d0a806feab0fca58e648e2852567b01a2aca4b78d6fd4da4521589",
@@ -1244,12 +1276,24 @@
     "source": "modul_mk38/source/weekly_modules/pertemuan10/praktik/proyek/jejak_perintah.csv"
   },
   "pertemuan11/README.md": {
-    "sha256": "d6958d233b5fabb851dbf153ddd06cbbe326c325ac644949bee77090d2df2284",
+    "sha256": "da1f29e9a89866bd710cb1624a73d623c7f27d73770ab46113dbbfdaf6537c42",
     "source": "modul_mk38/source/weekly_modules/pertemuan11/praktik/README.md"
   },
   "pertemuan11/TAHAPAN.md": {
-    "sha256": "b4ab5773e5fe5e4969594975dfa41eeac8bfb4736ba334a769f165b1dc68a650",
+    "sha256": "15ad7c412d30ba8fb1c749c9df647452fb79785c8e34438ec2ff27d4a6d965f2",
     "source": "modul_mk38/source/weekly_modules/pertemuan11/praktik/TAHAPAN.md"
+  },
+  "pertemuan11/bukti/01-https-get-wokwi.jpg": {
+    "sha256": "ddc0df63ad5d9019e345b3aacc7dd5baa7a62bd0e8da24d79726a193648e84be",
+    "source": "Tangkapan layar atau cuplikan hasil uji yang ditautkan dari panduan publik"
+  },
+  "pertemuan11/bukti/02-dashboard-baca-publik.png": {
+    "sha256": "5fabcf39fb26526f5cf7248adb60e4436b81259b9efe4aa8a0962962990dd25a",
+    "source": "Tangkapan layar atau cuplikan hasil uji yang ditautkan dari panduan publik"
+  },
+  "pertemuan11/bukti/03-dashboard-tulis-thingspeak.jpg": {
+    "sha256": "2d42076f1677e2401e215c7ea0dda60e0f16175fbecf0d3314f62506d4334a5f",
+    "source": "Tangkapan layar atau cuplikan hasil uji yang ditautkan dari panduan publik"
   },
   "pertemuan11/cuplikan/channel_demo-01.txt": {
     "sha256": "28bc0127ff8cc50e6617bf6e84ff38bc86022b88ca4747f7453691a5bd5991ef",
@@ -1363,6 +1407,10 @@
     "sha256": "08ce7fc6753cc65ee2eb22c614f8f6451c35b1abe4fd7921c2e8bcb854e7d2c1",
     "source": "modul_mk38/source/weekly_modules/pertemuan11/praktik/laporan_tugas3.md"
   },
+  "pertemuan11/modul.pdf": {
+    "sha256": "712168d293f9267787e05d9fcc4fa111c7bb111d51c337025a49039701b4e192",
+    "source": "modul_mk38/source/weekly_modules/pertemuan11/latex/main.tex"
+  },
   "pertemuan11/node_red/.gitignore": {
     "sha256": "29f6d7e150d0a806feab0fca58e648e2852567b01a2aca4b78d6fd4da4521589",
     "source": "modul_mk38/source/weekly_modules/pertemuan11/praktik/node_red/.gitignore"
@@ -1424,12 +1472,20 @@
     "source": "modul_mk38/source/weekly_modules/pertemuan11/praktik/proyek/cakupan_fitur.csv"
   },
   "pertemuan12/README.md": {
-    "sha256": "65530b1798ad6a36e5cee90c530081ff64c5d6ecaf7ecf22c5f04a9bba30315c",
+    "sha256": "98012960e6f08d1b2fb8fd1d797cd0a4e2ec0be276b6ebe6a143d6ebbfb23c42",
     "source": "modul_mk38/source/weekly_modules/pertemuan12/praktik/README.md"
   },
   "pertemuan12/TAHAPAN.md": {
-    "sha256": "226be384285f925ef927285dfd7706702e51946a5900933d81b65069df97a852",
+    "sha256": "4aa00d66e502dfea3809b3550027103f0eee2dbd7dec138b5bc5353c27991864",
     "source": "modul_mk38/source/weekly_modules/pertemuan12/praktik/TAHAPAN.md"
+  },
+  "pertemuan12/bukti/01-fritzing-schematic.jpg": {
+    "sha256": "1c0e7aa5d1cf8fc9e731963924ab2675cbbb92c135dff462e78b770158bae8a2",
+    "source": "Tangkapan layar atau cuplikan hasil uji yang ditautkan dari panduan publik"
+  },
+  "pertemuan12/bukti/02-openscad-bukaan-usb.jpg": {
+    "sha256": "a99970b3c14fa8a42fb628e28639044d07367c945b179aaa1e9f65731bf869cf",
+    "source": "Tangkapan layar atau cuplikan hasil uji yang ditautkan dari panduan publik"
   },
   "pertemuan12/cek_desain.py": {
     "sha256": "fb19029927624e0738e34f7ab413b2d353c37d81f703ee165f9e116989712b13",
@@ -1495,6 +1551,10 @@
     "sha256": "1c372940b18e74d753ceed633ef2bdd9bc8b851068ce89ef0149bd1e316eab6f",
     "source": "modul_mk38/source/weekly_modules/pertemuan12/praktik/enclosure/tahapan/03_usb.scad"
   },
+  "pertemuan12/modul.pdf": {
+    "sha256": "87edccdce6d9a98f685006dede5d35dc7f5bc4b7b7d8b84983de6f015cde73a6",
+    "source": "modul_mk38/source/weekly_modules/pertemuan12/latex/main.tex"
+  },
   "pertemuan12/proyek/transisi_keadaan.csv": {
     "sha256": "433f374bfe9814bd20903354e36cad563f12ff128a2ca63268e9e77362a75265",
     "source": "modul_mk38/source/weekly_modules/pertemuan12/praktik/proyek/transisi_keadaan.csv"
@@ -1528,16 +1588,32 @@
     "source": "modul_mk38/source/weekly_modules/pertemuan12/praktik/template/ukuran_komponen.csv"
   },
   "pertemuan13/README.md": {
-    "sha256": "e82e63ceb62a7f3ec5c60f31e1e65f4c3deccfff49fd4eb364cf2a548ef98429",
+    "sha256": "fe712cd3cefa67f79e8380709602eb6c286bf41e5a106a08e820e55170e08cda",
     "source": "modul_mk38/source/weekly_modules/pertemuan13/praktik/README.md"
   },
   "pertemuan13/TAHAPAN.md": {
-    "sha256": "de289a6a17811897d25c1f87f7d386136c2a3179fff94cf9c35695430bfc43ab",
+    "sha256": "bff264d19759bdb092f6e7a0d1c0447f32e331284b65a3f3eebdf5d43175c7e4",
     "source": "modul_mk38/source/weekly_modules/pertemuan13/praktik/TAHAPAN.md"
   },
   "pertemuan13/amazon-root-ca1.pem": {
     "sha256": "2c43952ee9e000ff2acc4e2ed0897c0a72ad5fa72c3d934e81741cbd54f05bd1",
     "source": "modul_mk38/source/weekly_modules/pertemuan13/praktik/amazon-root-ca1.pem"
+  },
+  "pertemuan13/bukti/01-wokwi-mqtt-tls.png": {
+    "sha256": "186a688e91076b9126a6ffd701b7aa7ed89df841bb890ec2b41eb923d1295e95",
+    "source": "Tangkapan layar atau cuplikan hasil uji yang ditautkan dari panduan publik"
+  },
+  "pertemuan13/bukti/02-uji-tls-lokal.jpg": {
+    "sha256": "afa416eedc5130e3d838ffb5cb5a5dd160259d0507be8c1b782e5ae96885a213",
+    "source": "Tangkapan layar atau cuplikan hasil uji yang ditautkan dari panduan publik"
+  },
+  "pertemuan13/bukti/03-led-tetap-nyala-29.png": {
+    "sha256": "ffcf89fc06ec6b3d7726ba8214f427189a58cebdba8fa98a099b9c37ca360f95",
+    "source": "Tangkapan layar atau cuplikan hasil uji yang ditautkan dari panduan publik"
+  },
+  "pertemuan13/bukti/04-led-mati-28.png": {
+    "sha256": "9560250c08657ef8b790e14f1768ea26f65bc0d7e5c7d1a2ff30e8da5f63b6f6",
+    "source": "Tangkapan layar atau cuplikan hasil uji yang ditautkan dari panduan publik"
   },
   "pertemuan13/cuplikan/contents-01.txt": {
     "sha256": "0083c7557fe18adfb52fd04505fd3a859c8583b928db37e94d8f6cccc9d69c88",
@@ -1628,7 +1704,7 @@
     "source": "modul_mk38/source/weekly_modules/pertemuan13/praktik/kendali_lokal/.gitignore"
   },
   "pertemuan13/kendali_lokal/README.md": {
-    "sha256": "15ea308d555eb0012dce49d8610f80cf3520b8f91b3b25aefc62eab11d85c1e2",
+    "sha256": "899c5db23ba17547673741aab26918984a539934f0e7cbbbef3e5bf892a0e364",
     "source": "modul_mk38/source/weekly_modules/pertemuan13/praktik/kendali_lokal/README.md"
   },
   "pertemuan13/kendali_lokal/diagram.json": {
@@ -1655,6 +1731,10 @@
     "sha256": "a928ff9a0c0b60942c6c8f92b808c959bff731db807c4df92d9af95f9ef8d496",
     "source": "modul_mk38/source/weekly_modules/pertemuan13/praktik/kendali_lokal/wokwi.toml"
   },
+  "pertemuan13/modul.pdf": {
+    "sha256": "a3b35c9ddef67ecc4619942bd721dd15e80fba00c7425ed8c0e622df877ed66b",
+    "source": "modul_mk38/source/weekly_modules/pertemuan13/latex/main.tex"
+  },
   "pertemuan13/requirements.txt": {
     "sha256": "f25fd7e6bc5f969a6d58986dab6d8eb1ea85dadf5f4d44a3d521db941709ab6c",
     "source": "modul_mk38/source/weekly_modules/pertemuan13/praktik/requirements.txt"
@@ -1680,11 +1760,11 @@
     "source": "modul_mk38/source/weekly_modules/pertemuan14/praktik/.gitignore"
   },
   "pertemuan14/README.md": {
-    "sha256": "cc6f8ea05ede3f533e6a52fbbbd4724d3c53c1944f349b9ee2dde31c1a80c212",
+    "sha256": "47b9ea0be32edfa5e1c0b00c748a628e3c8e7e279ecc71558f07cbf015d900f7",
     "source": "modul_mk38/source/weekly_modules/pertemuan14/praktik/README.md"
   },
   "pertemuan14/TAHAPAN.md": {
-    "sha256": "bf8b1d2bc2d61269dca644737ba3a176ffc20d59333c8dea8113b098fca08499",
+    "sha256": "b14afee137b8c849ae208dbeefeec7a99c9f1c5866a5e799765aff2729bee3fb",
     "source": "modul_mk38/source/weekly_modules/pertemuan14/praktik/TAHAPAN.md"
   },
   "pertemuan14/compose.yaml": {
@@ -1799,12 +1879,16 @@
     "sha256": "92ee52a5e8785d758803da76ff17b434d444f0a81ba8fd089878b1214548c6e4",
     "source": "modul_mk38/source/weekly_modules/pertemuan14/praktik/lihat_data.py"
   },
+  "pertemuan14/modul.pdf": {
+    "sha256": "7179c0aca8cf52c132444df6f44a6176e7cad7e378b04fa7500a7a9ff3f9991a",
+    "source": "modul_mk38/source/weekly_modules/pertemuan14/latex/main.tex"
+  },
   "pertemuan14/proyek/BACA_KODE.md": {
     "sha256": "99452191d6225f09c313b7e603d81baf37fe80283d79bcfaa467fb352454bd45",
     "source": "modul_mk38/source/weekly_modules/pertemuan14/praktik/proyek/BACA_KODE.md"
   },
   "pertemuan14/proyek/README.md": {
-    "sha256": "c588ae923fd30be01d6d5457d27c55daf91e42069b8f0dedb1bed8ea005ce3c6",
+    "sha256": "8222ce0f1d19e3ed8681741abee8d00f1f7a2cb6c8e1cf93bbabce7f82f8d3f5",
     "source": "modul_mk38/source/weekly_modules/pertemuan14/praktik/proyek/README.md"
   },
   "pertemuan14/proyek/contoh_sintetis/klasifikasi.csv": {
@@ -1830,6 +1914,14 @@
   "pertemuan14/requirements.txt": {
     "sha256": "f25fd7e6bc5f969a6d58986dab6d8eb1ea85dadf5f4d44a3d521db941709ab6c",
     "source": "modul_mk38/source/weekly_modules/pertemuan14/praktik/requirements.txt"
+  },
+  "pertemuan14/screenshots/antrean-pulih.png": {
+    "sha256": "c74e692fa99a518ac73f3b65d549ff8cbf3dd521e3604c6fed6450749e14951b",
+    "source": "Tangkapan layar atau cuplikan hasil uji yang ditautkan dari panduan publik"
+  },
+  "pertemuan14/screenshots/log-gateway.jpg": {
+    "sha256": "aeefa6a150a6b0180ea3ccdda40220b9e029ecdf6a64d94ad50876ef3d19518a",
+    "source": "Tangkapan layar atau cuplikan hasil uji yang ditautkan dari panduan publik"
   },
   "pertemuan14/siapkan_lab.py": {
     "sha256": "81c1ca98d8a3b172dceb4b5ecdf0d8f3ca7a4cd1bb81c027e1046649028d5b9f",
@@ -1860,11 +1952,11 @@
     "source": "modul_mk38/source/weekly_modules/pertemuan14/praktik/templates/hasil_integrasi.csv"
   },
   "pertemuan15/README.md": {
-    "sha256": "44a76847b4547741131da6e5d185b5dd562f98dd2999187c2b108888340f4171",
+    "sha256": "d47b0db47e0ef1aa296799e1cca6bececd0e86b240551c7687582c2cd025eac1",
     "source": "modul_mk38/source/weekly_modules/pertemuan15/praktik/README.md"
   },
   "pertemuan15/TAHAPAN.md": {
-    "sha256": "aa029e8f73d9397f35e6a5ae3100af997cc89bb7066dac64b45ee0f46d914fa3",
+    "sha256": "50485aa98827e13e83234578a8a0ebccfcf265edeca5bdbf39e8d9c92a6bd9a6",
     "source": "modul_mk38/source/weekly_modules/pertemuan15/praktik/TAHAPAN.md"
   },
   "pertemuan15/cek_pengumpulan.py": {
@@ -1899,9 +1991,21 @@
     "sha256": "cd37c97934a33e6fa4b67f94fc47c60a85d648599dcba3b173e4b13fde6f55ba",
     "source": "modul_mk38/source/weekly_modules/pertemuan15/latex/tahapan.tex"
   },
+  "pertemuan15/modul.pdf": {
+    "sha256": "1f1e6b42103af9ee1cff4f0c0fa209da26788fee0203d5f6fea66b8d4b5ab2e3",
+    "source": "modul_mk38/source/weekly_modules/pertemuan15/latex/main.tex"
+  },
   "pertemuan15/proyek/cakupan_demo.csv": {
     "sha256": "09ccc49ab9ce14feab4d3fd538b40598b855cb545385c4791808e9388c90dc02",
     "source": "modul_mk38/source/weekly_modules/pertemuan15/praktik/proyek/cakupan_demo.csv"
+  },
+  "pertemuan15/screenshots/metadata-kelompok.jpg": {
+    "sha256": "4574e4ef4d2ebff4d1bafafb16151a09104c85bfc3744af885895a42eeb147eb",
+    "source": "Tangkapan layar atau cuplikan hasil uji yang ditautkan dari panduan publik"
+  },
+  "pertemuan15/screenshots/pemeriksaan-paket.png": {
+    "sha256": "39c69ac7fcf91152f9808ddf2715d763a9a6b2bbaee368ba57eac383258d257e",
+    "source": "Tangkapan layar atau cuplikan hasil uji yang ditautkan dari panduan publik"
   },
   "pertemuan15/tahapan/01_struktur.py": {
     "sha256": "43879e5a59e8a50459ca34d96a624f004fd304059d7cb8f2e57370d22b236b1f",

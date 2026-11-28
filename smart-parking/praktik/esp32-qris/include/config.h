@@ -13,6 +13,8 @@
 #define PARKING_QR_BASE "http://localhost:8000/p/"
 #endif
 constexpr int TRIG_PIN = 13, ECHO_PIN = 12;
+constexpr int SLOT1_TRIG_PIN = 26, SLOT1_ECHO_PIN = 25;
+constexpr int SLOT2_TRIG_PIN = 33, SLOT2_ECHO_PIN = 32;
 constexpr int RED_PIN = 4, GREEN_PIN = 2, BLUE_PIN = 15;
 constexpr int BUTTON_PIN = 5, SERVO_PIN = 14;
 constexpr int SDA_PIN = 21, SCL_PIN = 22;

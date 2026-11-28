@@ -1,31 +1,52 @@
-# Urutan latihan pertemuan 11
+# Tahapan firmware pertemuan 11
 
-01_https.cpp → 02_parse.cpp → 03_task.cpp → 04_worker.cpp → 99_lengkap.cpp. Lakukan versi kecil sebelum kelas, integrasi dan demo saat sesi.
+Siapkan VS Code, ekstensi PlatformIO dan Wokwi, serta koneksi internet. Buka folder `esp32_cloud` yang berisi `platformio.ini`. Gunakan PowerShell di **Terminal > New Terminal**. Jalankan `pio run` dari terminal PlatformIO atau pilih **PlatformIO: Build** lewat F1.
 
-Baca bagian pengembangan kode bertahap pada PDF pertemuan ini sebelum menjalankan kode lengkap.
+Hentikan Wokwi sebelum mengganti tahap. Simpan perubahan sendiri di luar folder `src` sebelum menyalin versi latihan. Setiap tahap memakai satu `src/main.cpp`. Biarkan `src/cloud.cpp`, `src/cloud_worker.cpp`, dan folder `include` di tempatnya. Setelah muncul `SUCCESS`, tekan F1 dan pilih **Wokwi: Start Simulator**. Baca keluaran pada panel **Wokwi Terminal**.
 
-## Prasyarat dan berkas pembuka
+## 1. Lihat satu respons HTTPS
 
-Proyek MQTT pertemuan 10; Wi-Fi/NTP/CA; peta main.cpp, cloud.h, cloud.cpp, dan cloud_worker.cpp.
+```powershell
+Copy-Item versi/01_https.cpp src/main.cpp
+pio run
+```
 
-## Titik awal yang kecil
+Firmware menyambungkan Wi-Fi, menunggu jam dari NTP, lalu meminta entri terakhir channel publik 9 setiap sekitar 20 detik waktu simulasi. Cari `HTTPS GET status=200` dan JSON berisi `entry_id`. Buka `versi/01_https.cpp` dan telusuri `setCACert()`, `http.GET()`, lalu `http.end()`.
 
-Versi 01_https.cpp mencetak respons GET mentah; belum ada MQTT, sensor, atau penulisan channel.
+![Tangkapan layar Wokwi dari uji GET channel publik 9](bukti/01-https-get-wokwi.jpg)
 
-## Perubahan antarversi
+## 2. Pisahkan hasil HTTP dan hasil penguraian JSON
 
-HTTPS mentah, hasil respons dalam CloudResult, task tanpa jaringan, worker/antrean, kemudian integrasi MQTT lengkap.
+```powershell
+Copy-Item versi/02_parse.cpp src/main.cpp
+pio run
+```
 
-## Cara menjalankan
+Mulai Wokwi setelah build. Buka `include/cloud.h` untuk melihat struktur `CloudResult` dan `src/cloud.cpp` untuk mengikuti permintaan dari awal sampai JSON dibaca. Lanjutkan saat Serial menampilkan `http=200`, `read_ok=1`, dan `public_entry_id` positif. Angka itu berasal dari channel publik.
 
-Dari esp32_cloud, ganti hanya src/main.cpp melalui Copy-Item versi/<nama>.cpp src/main.cpp, lalu pio run dan unggah BIN baru.
+## 3. Amati task yang berjalan terpisah dari loop utama
 
-## Bukti sebelum lanjut
+```powershell
+Copy-Item versi/03_task.cpp src/main.cpp
+pio run
+```
 
-Status HTTP dan isi respons, read_ok dan ID publik, keluaran TASK/MAIN, loop tetap berjalan ketika pekerjaan REST diantrekan, lalu MQTT dan LED.
+Mulai Wokwi setelah build. Amati selang keluaran `TASK pengingat` sekitar satu detik dan `MAIN loop` sekitar dua detik. Baca `xTaskCreatePinnedToCore()` untuk melihat pembuatan task dan `vTaskDelay()` untuk melihat kapan task memberi waktu kepada pekerjaan lain. Kode tahap ini dapat diuji tanpa Wi-Fi.
 
-## Hubungan ke versi lengkap dan batas
+## 4. Jalankan HTTPS melalui antrean
 
-Enam langkah menjelaskan konstruksi worker. Peta memisahkan deklarasi header, implementasi, pemanggil, dan hasil; GET publik tetap berbeda dari POST sensor.
+```powershell
+Copy-Item versi/04_worker.cpp src/main.cpp
+pio run
+```
 
-Simpan hasil setiap tahap. Perintah harus dijalankan dari folder yang disebut, bukan dari folder ZIP yang belum diekstrak. Pada proyek ESP32, versi CPP disimpan di luar src; satu main.cpp aktif pada setiap build. Simpan perubahan sendiri sebelum menyalin versi lain. Hentikan proses/simulasi versi sebelumnya sebelum mengganti tahap.
+Mulai Wokwi setelah build. Setelah `Worker siap`, amati `Baca publik masuk antrean`, keluaran hasil HTTPS, dan `Loop tetap berjalan`. Buka `src/cloud_worker.cpp`. Ikuti pekerjaan dari `antreCloud()` sampai hasil dibaca dengan `ambilHasilCloud()`. Antrean satu slot menyimpan pekerjaan terbaru saat ada pengiriman baru.
+
+## 5. Gabungkan MQTT, DHT22, LED, dan HTTPS
+
+```powershell
+Copy-Item versi/99_lengkap.cpp src/main.cpp
+pio run
+```
+
+Mulai Wokwi setelah build. Periksa `MQTT connected; command subscription aktif.` dan amati perubahan suhu DHT22. Cocokkan data pada topik `/sensor`, konfirmasi `/led/state`, dan hasil `/cloud/status` menggunakan `TOPIC_ROOT` yang sama. Lanjutkan dengan [dashboard dan channel kelompok](README.md#buka-dashboard-dan-uji-kendali).

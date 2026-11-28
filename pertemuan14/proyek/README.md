@@ -4,7 +4,15 @@ Ikuti [urutan membaca kode](BACA_KODE.md) untuk memahami pembacaan CSV, validasi
 
 Isi rencana metrik dengan target dari brief topik. Catat metode, versi, lingkungan, dan lokasi data mentah sebelum mulai. Folder `contoh_sintetis` berisi angka buatan untuk latihan hitung, bukan hasil simulator, perangkat fisik, atau proyek mahasiswa.
 
-Dari folder `praktik`, coba tiga perintah pada modul. Hasil yang diharapkan:
+Buka terminal PowerShell di folder `proyek` yang berisi `hitung_metrik.py`. Jalankan tiga perintah berikut dengan Python yang sudah dipasang untuk praktik gateway.
+
+```powershell
+python hitung_metrik.py klasifikasi contoh_sintetis/klasifikasi.csv
+python hitung_metrik.py latensi contoh_sintetis/latensi.csv --batas-ms 1000
+python hitung_metrik.py perbandingan contoh_sintetis/perbandingan.csv
+```
+
+Bandingkan keluaran dengan angka berikut.
 
 - Klasifikasi: 3 dari 4 label cocok, akurasi 75%.
 - Latensi: 2 respons berhasil dan 1 timeout; rata-rata respons 600 ms, maksimum/p95 1100 ms; hanya 1 dari 3 percobaan berhasil dalam batas 1000 ms.

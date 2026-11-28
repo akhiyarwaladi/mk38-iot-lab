@@ -1,31 +1,46 @@
-# Urutan latihan pertemuan 13
+# Tahapan firmware MQTTS pertemuan 13
 
-01_teks.cpp → 02_sensor.cpp → 99_lengkap.cpp; sesudah itu uji CA/password/hak akses dengan prosedur modul.
+Buka folder `esp32_tls` di VS Code. Jika belum ada `include/secrets.h`, buka PowerShell di folder itu lalu jalankan `Copy-Item include/secrets.example.h include/secrets.h`. Ubah `TOPIC_ROOT` menjadi identitas kelompok, misalnya `unja/mk38/p13/kelompok-01`. Untuk latihan publik, gunakan host `broker.hivemq.com`, port `8883`, dan username serta password kosong.
 
-Baca bagian pengembangan kode bertahap pada PDF pertemuan ini sebelum menjalankan kode lengkap.
+Buka client seperti MQTT Explorer. Isi host dan port yang sama, aktifkan TLS serta pemeriksaan sertifikat, lalu gunakan CA `amazon-root-ca1.pem` dari folder `pertemuan13` jika client meminta berkas CA. Pilih topik lengkap dari kelompok, misalnya `unja/mk38/p13/kelompok-01/pesan`.
 
-## Prasyarat dan berkas pembuka
+Hentikan Wokwi setiap kali pindah tahap. Simpan perubahan sendiri di luar folder `src` sebelum menyalin versi lain.
 
-MQTT biasa pertemuan 10; CA/NTP/hostname dari HTTPS; config dan topic root; satu versi aktif di src.
+## 1. Kirim teks melalui TLS
 
-## Titik awal yang kecil
+```powershell
+Copy-Item versi/01_teks.cpp src/main.cpp
+pio run
+```
 
-esp32_tls/versi/01_teks.cpp mengirim Halo melalui TLS, tanpa DHT22 atau callback LED.
+Jalankan dari terminal PlatformIO di `esp32_tls`. Jika `pio` tidak muncul, pilih F1 lalu **PlatformIO: Build**. Setelah `SUCCESS`, tekan F1 dan pilih **Wokwi: Start Simulator**. Lihat keluaran di **Wokwi Terminal**. Pada client MQTT, berlangganan `<TOPIC_ROOT>/pesan` dan pastikan pesan **Halo melalui TLS** diterima.
 
-## Perubahan antarversi
+Telusuri `WiFiClientSecure`, `configTime()`, dan `setCACert()`. Firmware menunggu Wi-Fi dan waktu NTP sebelum memulai koneksi TLS.
 
-WiFiClientSecure + CA/waktu, pesan teks, JSON DHT22, callback/subscribe LED, lalu konfirmasi retained.
+## 2. Ganti teks dengan pembacaan DHT22
 
-## Cara menjalankan
+```powershell
+Copy-Item versi/02_sensor.cpp src/main.cpp
+pio run
+```
 
-Copy-Item versi/01_teks.cpp atau 02_sensor.cpp ke src/main.cpp, pio run; samakan konfigurasi subscriber TLS.
+Setelah build, mulai Wokwi lagi. Berlangganan `<TOPIC_ROOT>/sensor`. Klik DHT22 di Wokwi, ubah suhu atau kelembapan, dan cek angka baru di JSON. Pada tahap ini, `led` masih bernilai tetap `false`. Baca fungsi pengisi JSON untuk mengetahui asal setiap nilai.
 
-## Bukti sebelum lanjut
+## 3. Tambahkan kendali LED dan konfirmasi
 
-Subscriber menerima teks; JSON berubah sesuai sensor; on/off/salah diuji pada versi lengkap. Field led=false tahap sensor diberi batas jelas.
+```powershell
+Copy-Item versi/99_lengkap.cpp src/main.cpp
+pio run
+```
 
-## Hubungan ke versi lengkap dan batas
+Setelah build, mulai Wokwi lagi. Tunggu `MQTTS connected; command subscription aktif.` Berlangganan `<TOPIC_ROOT>/led/state`. Kirim tiga payload teks berikut secara berurutan pada `<TOPIC_ROOT>/led/set` dengan opsi **Retain** dimatikan.
 
-99_lengkap.cpp menggabungkan ketiga tahap. Broker publik, broker lokal autentikasi, dan akun privat dijelaskan sebagai lingkungan yang berbeda.
+| Payload | Hasil di Wokwi | Hasil yang dilihat di client |
+|---|---|---|
+| `on` | LED menyala dan Serial menampilkan `LED=on PIN=1`. | `/led/state` berisi `on`. |
+| `off` | LED padam dan Serial menampilkan `LED=off PIN=0`. | `/led/state` berisi `off`. |
+| `toggle` | Serial menampilkan `Perintah ditolak: gunakan on atau off.` dan LED tetap padam. | Tidak ada perubahan status. |
 
-Simpan hasil setiap tahap. Perintah harus dijalankan dari folder yang disebut, bukan dari folder ZIP yang belum diekstrak. Pada proyek ESP32, versi CPP disimpan di luar src; satu main.cpp aktif pada setiap build. Simpan perubahan sendiri sebelum menyalin versi lain. Hentikan proses/simulasi versi sebelumnya sebelum mengganti tahap.
+![Wokwi di browser saat versi lengkap menampilkan pembacaan DHT22 dan keluaran JSON melalui MQTTS](bukti/01-wokwi-mqtt-tls.png)
+
+Buka `onMessage()` untuk melihat pemeriksaan topik dan isi pesan. Telusuri `pendingState` sampai firmware mengirim konfirmasi pada putaran loop berikutnya. Setelah tahap ini berhasil, lanjutkan [uji CA, password, dan izin topik](README.md#1-periksa-tls-dari-laptop).

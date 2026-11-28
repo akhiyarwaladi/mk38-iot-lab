@@ -1,84 +1,40 @@
-# Praktik MQTT pertemuan 10
+# Pertemuan 10 — MQTT dan Node-RED
 
-Gunakan Visual Studio Code, PlatformIO, Wokwi, dan Node.js 24 LTS.
-Rangkaian: ESP32, DHT22 GPIO 15, serta LED GPIO 23 melalui resistor 220 ohm.
-`diagram.json` sudah tersedia pada ketiga proyek ESP32.
+[Unduh modul PDF](modul.pdf).
 
-## Urutan
+Kirim satu pesan teks dari ESP32, ubah pesan menjadi JSON sensor, lalu tambahkan kendali LED. Setelah pertukaran MQTT terbukti, gunakan Node-RED untuk memeriksa pesan, menyimpannya ke SQLite, dan menampilkannya di dashboard.
 
-1. Buka `01_publish`, ubah `include/config.h`, build, dan jalankan Wokwi.
-2. Pantau topic `/pesan` dengan MQTT Explorer atau client terminal di bawah.
-3. Hentikan simulator. Buka `02_sensor`; ubah konfigurasi ke topic root yang sama.
-4. Build, jalankan, lalu cocokkan penggeser DHT22 dengan JSON `/sensor`.
-5. Hentikan simulator. Buka `03_kendali` dan ulangi konfigurasi serta build.
-6. Kirim teks `on` atau `off` ke `/led/set`, QoS 1, retain tidak aktif.
-7. Periksa LED, keluaran pin pada Serial Monitor, dan pesan `/led/state`.
+## Tempat setiap layanan berjalan
 
-Contoh topic root: `unja/mk38/p10/kelompok-01-nim-anda`. Ganti bagian
-identitas; satu topic root dipakai satu kelompok. Hentikan proyek tahap
-sebelumnya agar koneksi dengan ID yang sama tidak saling menggantikan.
+| Bagian | Alamat | Peran |
+|---|---|---|
+| Broker MQTT publik HiveMQ | `broker.hivemq.com:1883` | Meneruskan pesan antara ESP32, klien uji, dan Node-RED. Praktikum ini memakai layanan publik tanpa akun HiveMQ dan tanpa pemasangan broker di laptop. |
+| Node-RED | `http://localhost:1880/` | Editor dan server untuk dashboard. Dijalankan di laptop melalui terminal VS Code. Konfigurasi praktikum membatasi akses ke laptop dan tidak meminta akun Node-RED. |
+| SQLite | `node_red/data/sensor.sqlite` | Berkas database yang dibuat Node-RED pada tahap 3. |
+| ESP32 | Simulator Wokwi di VS Code | Mengirim data sensor, menerima perintah, lalu melaporkan keadaan LED. |
 
-## Node-RED dan client terminal
+Broker memakai koneksi TCP publik. Gunakan topik milik kelompok dan kirim data simulasi saja. [Dokumentasi broker publik HiveMQ.](https://www.hivemq.com/mqtt/public-mqtt-broker/)
 
-Buka terminal pada folder `node_red`, samakan `topicRoot` dalam
-`config.json` dengan ESP32, lalu jalankan:
+## Siapkan proyek
 
-```powershell
-node --version
-npm.cmd ci
-npm.cmd start
-```
+1. Siapkan VS Code dengan ekstensi PlatformIO IDE dan Wokwi. Buka satu folder yang memuat `platformio.ini`. Pilih **PlatformIO: Build**, tunggu `SUCCESS`, lalu pilih **Wokwi: Start Simulator** dari F1. [Panduan aktivasi Wokwi.](https://docs.wokwi.com/vscode/getting-started)
+2. Siapkan Node.js 22 atau lebih baru. Di VS Code, pilih **Terminal > New Terminal**, pilih profil PowerShell pada Windows, lalu masuk ke folder `pertemuan10/node_red`. Jalankan perintah berikut sekali saat menyiapkan paket:
 
-Biarkan terminal tersebut tetap berjalan. Buka:
+   ```powershell
+   node --version
+   npm.cmd ci
+   ```
 
-- Editor: `http://localhost:1880/`
-- dashboard: `http://localhost:1880/dashboard/ruangan`
-- Riwayat JSON: `http://localhost:1880/api/riwayat`
+   Pada macOS/Linux jalankan `npm ci`. Jika Windows menolak eksekusi `npm.ps1`, gunakan `npm.cmd` seperti pada contoh.
+3. Tentukan satu akar topik yang unik, misalnya `unja/mk38/p10/kelompok-01-4827`. Ganti bagian akhir dengan kode kelompok yang ditetapkan pengajar. Samakan `TOPIC_ROOT` di tiga berkas `include/config.h` dan `topicRoot` di `node_red/config.json`. Gunakan huruf kecil yang sama, tanpa garis miring di akhir. Modul menggunakan akar itu untuk membentuk empat topik berikut:
 
-Pada terminal kedua, dari folder `node_red`:
+| Akhiran | Isi pesan | Arah |
+|---|---|---|
+| `/pesan` | Teks `Halo dari ESP32` | ESP32 → broker |
+| `/sensor` | JSON suhu, kelembapan, dan keadaan LED pada tahap kendali | ESP32 → broker → Node-RED |
+| `/led/set` | Teks `on` atau `off` | Klien uji atau Node-RED → broker → ESP32 |
+| `/led/state` | Teks keadaan aktual `on` atau `off` | ESP32 → broker → klien uji atau Node-RED |
 
-```powershell
-node mqtt_cli.js watch
-```
+Contohnya, akar topik `unja/mk38/p10/kelompok-01-4827` menghasilkan topik sensor `unja/mk38/p10/kelompok-01-4827/sensor`. DHT22 terhubung ke GPIO 15 dan LED ke GPIO 23 melalui resistor 220 Ω. Sambungannya sudah tersedia di setiap `diagram.json`.
 
-Pada terminal ketiga:
-
-```powershell
-node mqtt_cli.js send on
-node mqtt_cli.js send off
-node mqtt_cli.js send salah
-```
-
-Hentikan pemantau dan Node-RED dengan Ctrl+C. Setelah ESP32 dihentikan,
-bersihkan retained state kelompok sendiri:
-
-```powershell
-node mqtt_cli.js clear
-```
-
-## Mengubah alur
-
-`npm.cmd start` menyusun ulang `flow.runtime.json` dari `flow.template.json`
-dan konfigurasi. Perubahan melalui editor Node-RED perlu diekspor sebelum
-Node-RED dimulai ulang. Untuk menyimpan perubahan sebagai sumber paket,
-edit `flow.template.json` atau berkas pada `functions/`, sesuai bagian
-yang diubah. Simpan hasil ekspor tugas dalam berkas JSON terpisah.
-
-SQLite membuat tabel otomatis pada `data/sensor.sqlite`. Jalankan proyek
-dari folder yang sama agar riwayat tetap terbaca. Grafik dashboard menyimpan
-sesi tampilan; periksa API untuk membuktikan penyimpanan setelah restart.
-Saat baru mulai dan belum menerima sensor, angka awal widget belum
-merupakan bacaan sensor baru.
-
-## Bila ekstensi Wokwi belum aktif
-
-Build tetap dilakukan dengan PlatformIO. Pada Wokwi web, masukkan
-`diagram.json`, tekan F1 di editor, pilih Upload Firmware and Start Simulation,
-kemudian pilih `.pio/build/esp32dev/firmware.bin` dari proyek yang sama.
-Pengujian modul memakai cara ini untuk mengeksekusi hasil kompilasi lokal.
-
-## Pembelajaran bertahap
-
-ESP32: 01_publish → 02_sensor → 03_kendali. Node-RED: tahap 1 → 2 → 3 → 4. Ekspor perubahan editor sebelum mengganti tahap.
-
-Mulai dari [panduan tahapan](TAHAPAN.md). Kode lengkap dipakai setelah bukti tiap tahap diperiksa; lihat PDF untuk penjelasan konstruksi dan posisi setiap tambahan.
+Lanjutkan dengan [langkah ESP32 dan Node-RED](TAHAPAN.md).
