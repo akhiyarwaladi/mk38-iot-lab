@@ -3,7 +3,6 @@
 #include "parking_logic.h"
 
 Button button;
-bool open = false;
 
 void tulisServo(int angle) {
   unsigned long us = map(angle, 0, 180, 600, 2400);
@@ -14,15 +13,17 @@ void tulisServo(int angle) {
 void setup() {
   Serial.begin(115200);
   pinMode(BUTTON_PIN, INPUT_PULLUP);
-  ledcSetup(0, 50, 12); ledcAttachPin(SERVO_PIN, 0);
+  ledcSetup(0, 50, 12);
+  ledcAttachPin(SERVO_PIN, 0);
   tulisServo(CLOSED_ANGLE);
   Serial.println("TAHAP 2: satu tekan, satu perubahan.");
 }
 
 void loop() {
+  static bool palangTerbuka = false;
   if (button.pressed(millis(), digitalRead(BUTTON_PIN) == LOW)) {
-    open = !open;
-    tulisServo(open ? OPEN_ANGLE : CLOSED_ANGLE);
+    palangTerbuka = !palangTerbuka;
+    tulisServo(palangTerbuka ? OPEN_ANGLE : CLOSED_ANGLE);
   }
   delay(2);
 }

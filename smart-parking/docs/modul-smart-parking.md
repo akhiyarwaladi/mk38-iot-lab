@@ -70,6 +70,10 @@ Buka `diagram.json` untuk melihat rangkaian yang sudah disiapkan. Cocokkan pin p
 
 Tombol memiliki dua pasang kaki yang tersambung internal. Hubungkan satu kaki dari kontak 1 dan satu kaki dari kontak 2. Pada demo bagian A, servo menerima perintah 180° untuk menutup dan 0° untuk membuka.
 
+Pada rangkaian demo, HC-SR04 dan servo berada di kiri ESP32. OLED, LED RGB, dan tombol biru berada di kanan. Ikuti kabel hingga ke pin yang tercantum di tabel. Satu `diagram.json` ini dipakai pada tahap 1 sampai 5. Saat berganti tahap, cukup ganti program dan lakukan build ulang.
+
+![Rangkaian demo di Wokwi. Kabel sensor dan servo masuk dari kiri ESP32, sedangkan kabel OLED, LED RGB, dan tombol masuk dari kanan.](screenshots/00-rangkaian-demo.png)
+
 Diagram ditujukan untuk Wokwi. Pada perangkat fisik, sesuaikan level ECHO 5 V ke input ESP32 3,3 V, siapkan suplai servo dengan GND bersama, dan perhatikan fungsi GPIO 2/5/12/15 saat boot. [HC-SR04](https://docs.wokwi.com/parts/wokwi-hc-sr04) · [Tombol](https://docs.wokwi.com/parts/wokwi-pushbutton) · [OLED](https://docs.wokwi.com/parts/board-ssd1306).
 
 ### 4. Tahap 1 · Ukur jarak dan baca LED RGB
@@ -100,7 +104,7 @@ Saat `cm` bernilai `-1`, `valid` menjadi `false`. Dengan demikian, `occupied` ju
 
 `setup()` menyiapkan pin. Setelah itu `loop()` membaca jarak, membandingkannya dengan 15 cm, lalu memperbarui LED dan Serial Monitor. Build dan mulai Wokwi. Klik HC-SR04 dan coba **100 cm**, **10 cm**, lalu **25 cm**. Tunggu satu baris baru setiap kali menggeser **Distance**.
 
-![Klik HC-SR04 dan geser Distance ke 10 cm. Biarkan simulator berjalan untuk melihat perubahan pada Serial Monitor.](screenshots/01-atur-jarak.png)
+![Klik sensor berlabel SENSOR JARAK. Atur penggeser Distance ke 10 cm dan lihat perubahan pada Serial Monitor.](screenshots/01-atur-jarak.png)
 
 | Distance | Hasil normal |
 |---|---|
@@ -129,20 +133,21 @@ Fungsi `tulisServo()` mengubah perintah sudut 0 sampai 180° menjadi lebar pulsa
 
 Buka kelas `Button` di `include/parking_logic.h`. `raw` menyimpan nilai pin terakhir dan `changed` mencatat kapan nilainya berubah. Kode menunggu 40 ms sebelum menganggap nilai baru stabil. Jeda ini disebut *debounce*. `pressed()` mengembalikan `true` sekali saat tombol berubah dari lepas menjadi ditekan.
 
-Di `loop()`, gunakan kejadian tombol yang sudah stabil untuk membalik `open`, lalu kirim sudut baru ke servo. `open` dimulai dari `false` pada program lengkap.
+Di `loop()`, simpan posisi palang pada `palangTerbuka`. Kata `static` membuat nilainya bertahan setiap kali `loop()` dijalankan. Mulai dari `false`, lalu balik nilainya saat `pressed()` melaporkan satu tekanan baru.
 
 ```cpp
+static bool palangTerbuka = false;
 if (button.pressed(millis(), digitalRead(BUTTON_PIN) == LOW)) {
-  open = !open;
-  tulisServo(open ? OPEN_ANGLE : CLOSED_ANGLE);
+  palangTerbuka = !palangTerbuka;
+  tulisServo(palangTerbuka ? OPEN_ANGLE : CLOSED_ANGLE);
 }
 ```
 
-[Kode online](https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/dasar/03-cpp.txt)
+[Kode dalam paket](../cuplikan/dasar/03-cpp.txt)
 
-Tahan tombol biru **MASUK/TUTUP** sekitar setengah detik, lalu lepas. Serial Monitor menampilkan `SERVO angle=0`. Ulangi untuk melihat `angle=180`. Untuk menahan tombol tanpa terus menekan mouse, tahan Ctrl saat mengeklik (Cmd di Mac), tunggu satu detik, lalu klik biasa untuk melepasnya. Periksa bahwa servo hanya bergerak sekali selama tombol ditahan. Dua gambar di bawah memakai sakelar uji GPIO 5 untuk memberi masukan yang sama.
+Tahan tombol biru **MASUK/TUTUP** sekitar setengah detik, lalu lepas. Serial Monitor menampilkan `SERVO angle=0`. Ulangi untuk melihat `angle=180`. Untuk menahan tombol tanpa terus menekan mouse, tahan Ctrl saat mengeklik (Cmd di Mac), tunggu satu detik, lalu klik biasa untuk melepasnya. Periksa bahwa servo hanya bergerak sekali selama tombol ditahan. Cocokkan dua hasilnya dengan cuplikan Serial Monitor di bawah.
 
-![Pada tangkapan layar awal, sakelar uji menahan GPIO 5 pada LOW dan Serial Monitor mencatat perintah servo 0°.](screenshots/04-servo-terbuka.png)
+![Serial Monitor mencatat perintah servo 0° setelah masukan pertama.](screenshots/04-servo-terbuka.png)
 
 ![Setelah masukan dilepas dan diberikan lagi, Serial Monitor mencatat sudut 180°. Dua penekanan menghasilkan dua perubahan.](screenshots/05-servo-tertutup.png)
 
@@ -241,7 +246,7 @@ Kedua ambang berasal dari `OCCUPIED_CM` dan `CLEAR_CM` pada `include/config.h`. 
 6. Ubah Distance menjadi **100 cm**. Setelah pembacaan kosong stabil selama dua detik, palang menutup dan keadaan kembali KOSONG. Halaman sesi menjadi closed setelah penutupan diterima server; muat ulang halaman.
 7. Ulangi siklus. ID sesi kedua harus berbeda. Status paid sesi lama tidak boleh membayar sesi baru.
 
-Pada tangkapan layar uji, sakelar sementara menahan GPIO 5 pada LOW. Untuk praktik, gunakan tombol bawaan diagram. Cara penyiapan sakelar uji tersedia di `tests/README.md`.
+Gunakan tombol biru **MASUK/TUTUP** pada diagram demo. Jika klik singkat tidak terbaca, tahan tombol sekitar setengah detik.
 
 ![Pada keadaan MASUK, Serial Monitor mencetak ID sesi dan URL lokal pada port 8765. Simpan ID ini untuk memeriksa penyimpanan SQLite.](screenshots/08-demo-kendaraan-masuk.png)
 
@@ -249,7 +254,7 @@ Pada tangkapan layar uji, sakelar sementara menahan GPIO 5 pada LOW. Untuk prakt
 
 ![Pembayaran demo terverifikasi untuk sesi aktif: cocok=YA, keadaan KELUAR, dan servo 0 derajat.](screenshots/10-demo-palang-keluar.png)
 
-![Jarak kembali ke 100 cm. Serial Monitor mencatat servo 180° dan konfirmasi server bahwa sesi demo ditutup.](screenshots/11-demo-sesi-ditutup.png)
+![Setelah area kosong, Serial Monitor mencatat servo kembali ke 180° dan server mengonfirmasi sesi ditutup.](screenshots/11-demo-sesi-ditutup.png)
 
 QR di OLED berisi tautan sesi pada `localhost:8765`. Jika dipindai dengan kamera HP, `localhost` menunjuk ke HP itu sendiri. Untuk demo ini, buka tautan yang dicetak Serial Monitor di browser laptop.
 
@@ -1140,9 +1145,9 @@ Untuk membuktikan webhook, catat notifikasi yang benar-benar mencapai URL publik
 
 Pada uji sesi 13, sensor palang membaca 10 cm saat mobil mendekat. Palang masuk menutup saat jarak kembali ke 98 cm. Setelah tagihan Rp1.000 terverifikasi, palang keluar membuka dan menunggu mobil mendekat. Palang menutup lagi setelah jarak berubah dari 10 cm ke 98 cm. MariaDB mencatat `closed` dan `settlement`.
 
-Pada uji sesi 14, di Wokwi terlihat `paid` dan `cocok=YA` sebelum palang membuka. Setelah sensor palang membaca area kosong, Serial Monitor mencatat `SESI ditutup` dan API Laravel mengembalikan `closed`, `settlement`, 1000, serta IDR untuk sesi yang sama. Pada uji kapasitas, jumlah petak kosong turun dari dua menjadi satu dan nol saat kedua petak diisi.
+Pada uji QRIS sesi 14, di Wokwi terlihat `paid` dan `cocok=YA` sebelum palang membuka. Setelah sensor palang membaca area kosong, Serial Monitor mencatat `SESI ditutup` dan API Laravel mengembalikan `closed`, `settlement`, 1000, serta IDR untuk sesi yang sama. Pada uji kapasitas, jumlah petak kosong turun dari dua menjadi satu dan nol saat kedua petak diisi.
 
-Uji sesi 13 memakai sakelar sementara untuk menahan sinyal masuk pada GPIO 5 selama debounce. Diagram praktikum memakai tombol **MASUK**. Laravel memperoleh hasil pembayaran melalui pemeriksaan dari halaman tagihan.
+Beberapa uji memakai sakelar sementara pada GPIO 5 untuk menahan sinyal tombol. Gunakan tombol biru **MASUK** pada diagram QRIS. Laravel memperoleh hasil pembayaran melalui pemeriksaan dari halaman tagihan.
 
 | Pemeriksaan | Hasil |
 |---|---|
@@ -1154,8 +1159,7 @@ Uji sesi 13 memakai sakelar sementara untuk menahan sinyal masuk pada GPIO 5 sel
 
 Pada pengujian Sandbox, Laravel mencatat `pending`, `settlement`, dan `closed` untuk sesi yang sama. Bandingkan status pada Serial Monitor, phpMyAdmin, dan halaman sesi di langkah 20.
 
-Pengujian demo mencatat dua siklus parkir sampai `closed`, termasuk pemulihan saat server kembali aktif.
-Sakelar uji GPIO 5 dipakai untuk menahan sinyal tombol. Pada versi QRIS, penutupan palang dipicu oleh sensor palang. Diagram yang dibagikan menggunakan satu tombol tekan.
+Pada uji ulang dengan rangkaian demo ini, LED berubah mengikuti sensor. Servo tahap 2 bergerak 180° → 0° → 180°, tahap 3 menampilkan QR, dan tahap 4 mendapat HTTP 200. Tahap 5 menyelesaikan satu sesi dari masuk hingga server SQLite mencatat `closed`.
 
 ## Lampiran D. Hubungan dengan Bab 7 dan rujukan
 

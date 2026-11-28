@@ -1,4 +1,5 @@
+static bool palangTerbuka = false;
 if (button.pressed(millis(), digitalRead(BUTTON_PIN) == LOW)) {
-  open = !open;
-  tulisServo(open ? OPEN_ANGLE : CLOSED_ANGLE);
+  palangTerbuka = !palangTerbuka;
+  tulisServo(palangTerbuka ? OPEN_ANGLE : CLOSED_ANGLE);
 }

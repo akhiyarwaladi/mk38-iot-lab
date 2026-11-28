@@ -4,4 +4,4 @@ Dari terminal di akar proyek, jalankan `python -m unittest discover -s tests -p 
 
 Untuk menguji kelas `Parking` dan `Button`, jalankan `python pilih_tahap.py uji-logika`, kompilasi dengan PlatformIO, lalu mulai simulator Wokwi. Cari `LOGIC_SELFTEST` dengan `failures=0` pada Serial Monitor. Setelah selesai, pilih kembali program utama dengan `python pilih_tahap.py 5` dan kompilasi ulang.
 
-Pengujian GPIO dengan sakelar memakai [diagram uji](diagram-uji-gpio5.json). Simpan salinan `diagram.json`, hentikan simulator, lalu salin diagram uji ke `diagram.json`. Pilih tahap 2 dan kompilasi ulang. Tarik sakelar ke kiri untuk memberi masukan LOW dan periksa servo hanya bergerak sekali selama ditahan. Geser ke kanan untuk melepas. Pulihkan diagram dan program utama setelah uji.
+Uji servo dengan rangkaian utama. Jalankan tahap 2, tahan tombol biru **MASUK / TUTUP** sekitar setengah detik, lalu lepas. Periksa bahwa Serial Monitor mencetak `SERVO angle=0` sekali. Ulangi tekanan. Keluaran berikutnya harus `SERVO angle=180`.

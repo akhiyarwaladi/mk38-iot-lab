@@ -3,219 +3,41 @@
   "author": "Adaptasi praktikum Bab 7",
   "editor": "wokwi",
   "parts": [
-    {
-      "type": "wokwi-esp32-devkit-v1",
-      "id": "esp",
-      "top": 30,
-      "left": 0,
-      "attrs": {}
-    },
-    {
-      "type": "wokwi-hc-sr04",
-      "id": "sonar",
-      "top": -95,
-      "left": 210,
-      "attrs": {
-        "distance": "100"
-      }
-    },
-    {
-      "type": "wokwi-servo",
-      "id": "servo",
-      "top": 180,
-      "left": 230,
-      "attrs": {}
-    },
-    {
-      "type": "wokwi-pushbutton",
-      "id": "button",
-      "top": 280,
-      "left": 20,
-      "attrs": {
-        "color": "blue",
-        "label": "MASUK / TUTUP",
-        "key": "B"
-      }
-    },
-    {
-      "type": "board-ssd1306",
-      "id": "oled",
-      "top": 25,
-      "left": 230,
-      "attrs": {
-        "i2cAddress": "0x3c"
-      }
-    },
-    {
-      "type": "wokwi-rgb-led",
-      "id": "rgb",
-      "top": -80,
-      "left": 25,
-      "attrs": {
-        "common": "cathode"
-      }
-    },
-    {
-      "type": "wokwi-resistor",
-      "id": "rR",
-      "top": -25,
-      "left": 80,
-      "attrs": {
-        "value": "220"
-      }
-    },
-    {
-      "type": "wokwi-resistor",
-      "id": "rG",
-      "top": -25,
-      "left": 105,
-      "attrs": {
-        "value": "220"
-      }
-    },
-    {
-      "type": "wokwi-resistor",
-      "id": "rB",
-      "top": -25,
-      "left": 130,
-      "attrs": {
-        "value": "220"
-      }
-    }
+    {"type": "wokwi-esp32-devkit-v1", "id": "esp", "top": 62, "left": 0, "attrs": {}},
+    {"type": "wokwi-hc-sr04", "id": "sonar", "top": -105, "left": -285, "attrs": {"distance": "100"}},
+    {"type": "wokwi-text", "id": "sonarLabel", "top": -131, "left": -285, "attrs": {"text": "SENSOR JARAK"}},
+    {"type": "wokwi-servo", "id": "servo", "top": 219, "left": -253, "attrs": {}, "rotate": 180},
+    {"type": "wokwi-text", "id": "servoLabel", "top": 195, "left": -250, "attrs": {"text": "SERVO PALANG"}},
+    {"type": "board-ssd1306", "id": "oled", "top": -5, "left": 260, "attrs": {"i2cAddress": "0x3c"}},
+    {"type": "wokwi-rgb-led", "id": "rgb", "top": 140, "left": 312, "attrs": {"common": "cathode"}},
+    {"type": "wokwi-resistor", "id": "rR", "top": 198, "left": 240, "attrs": {"value": "220"}, "rotate": 180},
+    {"type": "wokwi-resistor", "id": "rG", "top": 220, "left": 240, "attrs": {"value": "220"}, "rotate": 180},
+    {"type": "wokwi-resistor", "id": "rB", "top": 242, "left": 240, "attrs": {"value": "220"}, "rotate": 180},
+    {"type": "wokwi-pushbutton", "id": "button", "top": 303, "left": 252, "attrs": {"color": "blue", "label": "MASUK / TUTUP (B)", "key": "B"}}
   ],
   "connections": [
-    [
-      "esp:TX0",
-      "$serialMonitor:RX",
-      "",
-      []
-    ],
-    [
-      "esp:RX0",
-      "$serialMonitor:TX",
-      "",
-      []
-    ],
-    [
-      "sonar:VCC",
-      "esp:VIN",
-      "red",
-      []
-    ],
-    [
-      "sonar:GND",
-      "esp:GND.1",
-      "black",
-      []
-    ],
-    [
-      "sonar:TRIG",
-      "esp:D13",
-      "green",
-      []
-    ],
-    [
-      "sonar:ECHO",
-      "esp:D12",
-      "blue",
-      []
-    ],
-    [
-      "servo:V+",
-      "esp:VIN",
-      "red",
-      []
-    ],
-    [
-      "servo:GND",
-      "esp:GND.1",
-      "black",
-      []
-    ],
-    [
-      "servo:PWM",
-      "esp:D14",
-      "orange",
-      []
-    ],
-    [
-      "button:1.l",
-      "esp:D5",
-      "blue",
-      []
-    ],
-    [
-      "button:2.l",
-      "esp:GND.2",
-      "black",
-      []
-    ],
-    [
-      "oled:VCC",
-      "esp:3V3",
-      "red",
-      []
-    ],
-    [
-      "oled:GND",
-      "esp:GND.2",
-      "black",
-      []
-    ],
-    [
-      "oled:SDA",
-      "esp:D21",
-      "green",
-      []
-    ],
-    [
-      "oled:SCL",
-      "esp:D22",
-      "blue",
-      []
-    ],
-    [
-      "rgb:COM",
-      "esp:GND.2",
-      "black",
-      []
-    ],
-    [
-      "rgb:R",
-      "rR:1",
-      "red",
-      []
-    ],
-    [
-      "rR:2",
-      "esp:D4",
-      "red",
-      []
-    ],
-    [
-      "rgb:G",
-      "rG:1",
-      "green",
-      []
-    ],
-    [
-      "rG:2",
-      "esp:D2",
-      "green",
-      []
-    ],
-    [
-      "rgb:B",
-      "rB:1",
-      "blue",
-      []
-    ],
-    [
-      "rB:2",
-      "esp:D15",
-      "blue",
-      []
-    ]
+    ["esp:TX0", "$serialMonitor:RX", "", []],
+    ["esp:RX0", "$serialMonitor:TX", "", []],
+    ["esp:VIN", "sonar:VCC", "red", ["h-89", "v-236", "*", "v16"]],
+    ["esp:GND.2", "sonar:GND", "black", ["h-75", "v-215", "*", "v27"]],
+    ["esp:D13", "sonar:TRIG", "#8a521c", ["h-61", "v-194", "*", "v38"]],
+    ["esp:D12", "sonar:ECHO", "#6f3996", ["h-47", "v-167", "*", "v49"]],
+    ["esp:VIN", "servo:V+", "red", ["h-22", "*", "h18"]],
+    ["esp:GND.2", "servo:GND", "black", ["h-33", "*", "h32"]],
+    ["esp:D14", "servo:PWM", "orange", ["h-44", "*", "h46"]],
+    ["esp:3V3", "oled:VCC", "red", ["h36", "*", "v-46"]],
+    ["esp:GND.1", "oled:GND", "black", ["h51", "*", "v-34"]],
+    ["esp:D21", "oled:SDA", "#008477", ["h66", "*", "v-22"]],
+    ["esp:D22", "oled:SCL", "#275bb5", ["h81", "*", "v-10"]],
+    ["esp:D4", "rR:2", "#ae2547", ["h99"]],
+    ["esp:D2", "rG:2", "green", ["h110"]],
+    ["esp:D15", "rB:2", "blue", ["h121"]],
+    ["rR:1", "rgb:R", "#ae2547", ["h13", "*", "v13"]],
+    ["rG:1", "rgb:G", "green", ["h25", "*", "v25"]],
+    ["rB:1", "rgb:B", "blue", ["h36", "*", "v37"]],
+    ["esp:GND.1", "rgb:COM", "black", ["h156", "*", "v41"]],
+    ["esp:D5", "button:1.l", "#8a521c", ["h21", "v130", "*", "h-17"]],
+    ["esp:GND.1", "button:2.l", "black", ["h13", "v78", "*", "h-25"]]
   ],
   "dependencies": {}
 }
