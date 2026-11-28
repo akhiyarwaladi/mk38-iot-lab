@@ -1,0 +1,1735 @@
+% Article layout based on the first JICEST deforestation manuscript.
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[indonesian]{babel}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs,array,calc}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{placeins}
+\usepackage[expansion=false]{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\input glyphtounicode
+\pdfgentounicode=1
+\pdfimageresolution=72
+
+\DeclareUnicodeCharacter{2264}{\ensuremath{\leq}}
+\DeclareUnicodeCharacter{2265}{\ensuremath{\geq}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\rightarrow}}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\DeclareUnicodeCharacter{00D7}{\ensuremath{\times}}
+\DeclareUnicodeCharacter{00B7}{\textperiodcentered}
+
+\hypersetup{pdftitle={Smart Parking dari sensor hingga QRIS},
+            pdfsubject={Praktikum Internet of Things}}
+\setcounter{secnumdepth}{0}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{6}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.80}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.93}
+\setlength{\textfloatsep}{13pt plus 3pt minus 3pt}
+\setlength{\intextsep}{12pt plus 3pt minus 3pt}
+\setlength{\floatsep}{9pt plus 3pt minus 2pt}
+\setlength{\parskip}{1.5pt}
+\setlength{\emergencystretch}{3em}
+\raggedbottom
+\captionsetup{font=small,labelfont=bf,labelsep=period,
+              justification=raggedright,singlelinecheck=false,skip=6pt}
+\addto\captionsindonesian{\renewcommand{\figurename}{Gambar}}
+
+\lstset{basicstyle=\small\ttfamily,columns=fullflexible,keepspaces=true,
+        showstringspaces=false,breaklines=true,breakatwhitespace=false,
+        upquote=true,xleftmargin=1.3em,aboveskip=6pt,belowskip=2pt,
+        tabsize=2}
+\providecommand{\tightlist}{\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}}
+
+\begin{document}
+\begin{center}
+{\LARGE Smart Parking dari sensor hingga QRIS\par}
+\vspace{.6em}
+{\normalsize Praktikum Internet of Things\par}
+\end{center}
+\vspace{.45em}
+
+Kita mulai dari satu petak parkir di Wokwi. Coba sensor, tombol, servo, dan OLED satu per satu, lalu pakai semuanya dalam satu siklus parkir. Setelah palang bekerja, sambungkan ESP32 ke Laravel dan coba buka palang dengan pembayaran di Midtrans Sandbox.
+
+Kalau memakai \texttt{praktikum-\allowbreak{}smart-\allowbreak{}parking.\allowbreak{}zip}, ekstrak dulu. Buka folder \texttt{praktik} untuk menemukan tiga proyek yang dipakai bergantian. Rangkaian ESP32 diadaptasi dari Bab 7 buku \emph{Hands-on ESP32 with Arduino IDE} karya Asim Zulfiqar.
+
+\begin{center}
+\small\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.34}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.66}}@{}}
+\toprule
+Bagian & Yang harus berhasil sebelum lanjut \\
+\midrule
+\protect\hyperlink{a-prototipe-parkir-di-wokwi}{A. Prototipe di Wokwi} & Sesi demo tersimpan sebagai \texttt{closed} di SQLite. \\
+\protect\hyperlink{b-pindahkan-api-ke-laravel}{B. API Laravel} & Laravel menyimpan dan membaca sesi \texttt{pending} dari MySQL atau MariaDB. \\
+\protect\hyperlink{c-hubungkan-pembayaran-ke-palang}{C. Palang dengan QRIS Sandbox} & ESP32 membuka palang setelah Laravel memverifikasi pembayaran, lalu sesi tersimpan sebagai \texttt{closed}. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Mulai dengan VS Code, PlatformIO IDE, Wokwi Simulator, dan Python. Saat masuk ke Laravel, siapkan PHP, Composer, XAMPP dengan phpMyAdmin, serta akun Midtrans Sandbox. Tarif latihan Rp1.000. Bayar melalui simulator Midtrans.
+
+Gunakan \textbf{Kode online \textgreater{} Copy raw file} di GitHub untuk menyalin cuplikan. Unduhan ZIP sudah memuat berkas utuh, termasuk lima versi firmware yang bisa dipilih bergantian.
+
+\FloatBarrier
+
+\hypertarget{a-prototipe-parkir-di-wokwi}{%
+\section{A. Prototipe parkir di Wokwi}\label{a-prototipe-parkir-di-wokwi}}
+
+\hypertarget{1-buka-proyek-di-vs-code}{%
+\subsection{1. Buka proyek di VS Code}\label{1-buka-proyek-di-vs-code}}
+
+Di VS Code, pilih \textbf{File \textgreater{} Open Folder} dan buka \textbf{praktik/esp32-demo}. Pastikan Explorer menampilkan \texttt{platformio.\allowbreak{}ini}, \texttt{diagram.\allowbreak{}json}, dan \texttt{wokwi.\allowbreak{}toml}.
+
+\begin{center}
+\small\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.34}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.66}}@{}}
+\toprule
+Berkas/folder & Tugas \\
+\midrule
+\texttt{platformio.\allowbreak{}ini} & Board, Arduino framework, platform, dan versi pustaka \\
+\texttt{src/\allowbreak{}main.\allowbreak{}cpp} & Satu program aktif yang dikompilasi PlatformIO \\
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/tree/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/smart_parking/versi}{Lima berkas dalam folder versi} & Lima program utuh yang dipakai bergantian \\
+\texttt{diagram.\allowbreak{}json} & Komponen dan sambungan simulator \\
+\texttt{server/\allowbreak{}server\_\allowbreak{}demo.\allowbreak{}py} & API serta halaman pembayaran simulasi pada laptop \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+PlatformIO membaca program dari \texttt{src/\allowbreak{}main.\allowbreak{}cpp}. Paket berisi program lengkap tahap 5. Di langkah 4, skrip pemilih akan menggantinya dengan program tahap 1. Cukup simpan satu program aktif di folder \texttt{src}.
+
+\hypertarget{2-persiapan-dan-tempat-menjalankan-perintah}{%
+\subsection{2. Persiapan dan tempat menjalankan perintah}\label{2-persiapan-dan-tempat-menjalankan-perintah}}
+
+Siapkan VS Code, ekstensi \textbf{PlatformIO IDE}, \textbf{Wokwi Simulator}, Python 3.10 atau lebih baru, serta internet untuk pemasangan pustaka dan layanan simulator. Platform ESP32 dikunci pada \texttt{espressif32@6.\allowbreak{}12.\allowbreak{}0} dengan Arduino ESP32 2.0.17. Pertahankan versi ini; API PWM pada Arduino ESP32 3.x berbeda.
+
+\begin{center}
+\small\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.34}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.66}}@{}}
+\toprule
+Tindakan & Aplikasi dan tempat \\
+\midrule
+Menyunting C++, Python, atau konfigurasi & Editor VS Code pada berkas yang disebutkan \\
+Memilih versi dengan Python & VS Code \textgreater{} Terminal \textgreater{} New Terminal, dari akar \texttt{esp32-\allowbreak{}demo} \\
+Menjalankan server demo & Terminal A VS Code, dari akar \texttt{esp32-\allowbreak{}demo}; biarkan proses hidup \\
+Memilih tahap dan menjalankan uji lain & Terminal B VS Code, dari akar yang sama \\
+Menjalankan \texttt{pio\allowbreak\ run} & \textbf{PlatformIO: New Terminal}, dari akar \texttt{esp32-\allowbreak{}demo} \\
+Memulai simulasi & F1 \textgreater{} \textbf{Wokwi: Start Simulator}, sesudah Build berhasil \\
+Mengubah jarak & Klik HC-SR04 di panel Wokwi, ubah kontrol \textbf{Distance} \\
+Menandai lunas & Browser laptop, halaman server demo port 8765 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Pada Windows, profil terminal boleh PowerShell. Pada Linux/macOS, shell bawaan dapat dipakai; perintah Python di bawah tidak memakai sintaks PowerShell. Periksa \texttt{python\allowbreak\ -\allowbreak{}-\allowbreak{}version}; jika namanya berbeda, gunakan \texttt{python3} atau \texttt{py\allowbreak\ -\allowbreak{}3} secara konsisten. Tidak ada paket pip yang diperlukan untuk server atau pemilih tahap.
+
+Untuk build dari VS Code, tekan F1 dan pilih \textbf{PlatformIO: Build}. Kalau terbiasa memakai terminal PlatformIO, jalankan \texttt{pio\allowbreak\ run}. Setiap kali mengganti program, hentikan Wokwi, simpan, build, lalu mulai simulator lagi.
+
+Wokwi VS Code memerlukan aktivasi lisensi ekstensi. Jalankan F1 \textgreater{} \textbf{Wokwi: Request a new License}, ikuti halaman resmi yang dibuka, lalu kembali ke VS Code. Sesi login Wokwi web dan aktivasi ekstensi merupakan langkah berbeda. Jika VS Code menampilkan Restricted Mode, tinjau kode dan gunakan Workspace Trust untuk folder proyek yang akan dijalankan. Jangan mengubah kepercayaan seluruh folder Documents hanya untuk proyek ini.
+
+Tahap 1 sampai 3 berjalan di simulator tanpa permintaan jaringan dari ESP32. Untuk tahap 4 dan 5, gunakan Wokwi di VS Code agar firmware dapat menghubungi API lokal melalui gateway ekstensi. Akses ini teruji pada ekstensi versi 4.1.0 dengan lisensi Community.
+
+Jika diagram tampak kecil, klik area kosong pada rangkaian lalu tekan \textbf{F}. Seret batas atas panel Terminal ke bawah jika rangkaian tertutup log. \href{https://docs.wokwi.com/vscode/getting-started}{Pemasangan Wokwi for VS Code} · \href{https://docs.wokwi.com/vscode/project-config}{Konfigurasi proyek}.
+
+\hypertarget{3-periksa-rangkaian}{%
+\subsection{3. Periksa rangkaian}\label{3-periksa-rangkaian}}
+
+Buka \texttt{diagram.\allowbreak{}json} untuk melihat rangkaian yang sudah disiapkan. Cocokkan pin pada tabel dengan diagram saat mencari masalah sambungan.
+
+\begin{center}
+\small\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.34}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.66}}@{}}
+\toprule
+Komponen & Sambungan ESP32 \\
+\midrule
+HC-SR04 TRIG/ECHO & GPIO 13 / GPIO 12 \\
+HC-SR04 VCC/GND & VIN 5 V / GND pada rangkaian Wokwi \\
+RGB merah/hijau/biru & GPIO 4 / 2 / 15, masing-masing melalui resistor 220 ohm \\
+RGB common cathode & GND \\
+Push button & Kontak 1 ke GPIO 5, kontak 2 ke GND; INPUT\_PULLUP \\
+Servo PWM/V+/GND & GPIO 14 / VIN 5 V / GND \\
+OLED SDA/SCL/VCC/GND & GPIO 21 / 22 / 3V3 / GND; alamat I2C 0x3C \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Tombol memiliki dua pasang kaki yang tersambung internal. Gunakan kontak 1 dan 2, bukan dua kaki dari kontak yang sama. Servo 180° berarti tutup dan 0° berarti buka pada latihan ini; orientasi gambar servo tidak sama dengan kalibrasi palang fisik.
+
+Diagram ditujukan untuk Wokwi. Pada perangkat fisik, sesuaikan level ECHO 5 V ke input ESP32 3,3 V, siapkan suplai servo dengan GND bersama, dan perhatikan fungsi GPIO 2/5/12/15 saat boot. \href{https://docs.wokwi.com/parts/wokwi-hc-sr04}{HC-SR04} · \href{https://docs.wokwi.com/parts/wokwi-pushbutton}{Tombol} · \href{https://docs.wokwi.com/parts/board-ssd1306}{OLED}.
+
+\hypertarget{4-tahap-1--ukur-jarak-dan-baca-led-rgb}{%
+\subsection{4. Tahap 1 · Ukur jarak dan baca LED RGB}\label{4-tahap-1--ukur-jarak-dan-baca-led-rgb}}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/smart_parking/versi/01_jarak.cpp}{Buka program tahap 1}.
+
+Di Terminal B yang berada di folder \texttt{esp32-\allowbreak{}demo}, aktifkan tahap 1.
+
+\begin{samepage}
+\begin{lstlisting}
+python pilih_tahap.py 1
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/dasar/01-text.txt}{Kode online}
+
+\end{samepage}
+
+Skrip menyalin \texttt{versi/\allowbreak{}01\_\allowbreak{}jarak.\allowbreak{}cpp} ke \texttt{src/\allowbreak{}main.\allowbreak{}cpp}. Buka berkas aktif dan baca \texttt{bacaJarak()} dahulu: TRIG diberi pulsa 10 mikrodetik, \texttt{pulseIn} membaca lebar ECHO, lalu durasi dibagi 58,2 untuk pendekatan sentimeter. Timeout 30.000 mikrodetik menghasilkan \texttt{-\allowbreak{}1}, sehingga kegagalan tidak dianggap jarak nol.
+
+Coba baca tiga baris awal dalam \texttt{loop()}. Baris pertama menghasilkan jarak. Baris kedua menyaring hasil timeout. Baris ketiga baru menentukan apakah slot terisi.
+
+\begin{samepage}
+\begin{lstlisting}
+int cm = bacaJarak();
+bool valid = cm > 0;
+bool occupied = valid && cm <= OCCUPIED_CM;
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/dasar/02-cpp.txt}{Kode online}
+
+\end{samepage}
+
+Saat \texttt{cm} bernilai \texttt{-\allowbreak{}1}, \texttt{valid} menjadi \texttt{false}. Dengan demikian, \texttt{occupied} juga \texttt{false} meskipun \texttt{-\allowbreak{}1} lebih kecil dari ambang.
+
+\texttt{setup()} menyiapkan pin. Setelah itu \texttt{loop()} membaca jarak, membandingkannya dengan 15 cm, lalu memperbarui LED dan Serial Monitor. Build dan mulai Wokwi. Klik HC-SR04 dan coba \textbf{100 cm}, \textbf{10 cm}, lalu \textbf{25 cm}. Tunggu satu baris baru setiap kali menggeser \textbf{Distance}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[viewport=264.75bp 189.75bp 890.25bp 500.25bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/01-atur-jarak.png}
+\caption{Klik HC-SR04 dan geser Distance ke 10 cm. Biarkan simulator berjalan untuk melihat perubahan pada Serial Monitor.}
+\label{fig:01-atur-jarak}
+\end{figure}
+
+\begin{center}
+\small\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.34}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.66}}@{}}
+\toprule
+Distance & Hasil normal \\
+\midrule
+100 cm & Serial KOSONG, RGB hijau \\
+10 cm & Serial TERISI, RGB merah \\
+25 cm & Kembali KOSONG dan hijau \\
+Timeout & Nilai -1, status GALAT dan biru \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Perhatikan baris \texttt{JARAK\allowbreak\ cm=\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}\allowbreak\ status=\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}} sambil menggeser \textbf{Distance}. Nilainya langsung diperbarui saat simulator berjalan.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[viewport=268.50bp 21.75bp 686.25bp 419.25bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/02-slot-terisi.png}
+\caption{Jarak 10 cm menghasilkan TERISI dan LED merah.}
+\label{fig:02-slot-terisi}
+\end{figure}
+
+Kalau pembacaan jarak sudah benar, coba putuskan ECHO. Salin dulu \texttt{diagram.\allowbreak{}json} agar bisa dipulihkan. Hentikan simulator dan tutup tab Wokwi. Di \texttt{diagram.\allowbreak{}json}, hapus sementara entri sambungan \texttt{sonar:\allowbreak{}ECHO} ke \texttt{esp:\allowbreak{}D12} beserta koma pemisahnya. Simpan lalu buka lagi lewat \textbf{Wokwi: Start Simulator}. Serial Monitor akan menunjukkan \texttt{-\allowbreak{}1} dan LED menjadi biru. Setelah itu pulihkan diagram dan buka tab simulator baru.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[viewport=268.50bp 23.25bp 680.25bp 419.25bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/03-sensor-timeout.png}
+\caption{Uji langsung saat ECHO terputus: nilai -1, status GALAT, dan LED biru.}
+\label{fig:03-sensor-timeout}
+\end{figure}
+
+Pada uji pemulihan, masukan 100 cm terbaca sekitar 101 cm dan kembali berstatus KOSONG dengan LED hijau. Selisih kecil dari nilai kontrol dapat terjadi akibat pendekatan konversi durasi; periksa status dan ambang, bukan kesamaan angka sampai sentimeter terakhir.
+
+\hypertarget{5-tahap-2--gerakkan-servo-dengan-tombol}{%
+\subsection{5. Tahap 2 · Gerakkan servo dengan tombol}\label{5-tahap-2--gerakkan-servo-dengan-tombol}}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/smart_parking/versi/02_tombol_servo.cpp}{Buka program tahap 2}.
+
+Hentikan Wokwi. Dari akar proyek, jalankan \texttt{python\allowbreak\ pilih\_\allowbreak{}tahap.\allowbreak{}py\allowbreak\ 2}, kemudian Build dan Start Simulator. Baca \texttt{02\_\allowbreak{}tombol\_\allowbreak{}servo.\allowbreak{}cpp}: \texttt{ledcSetup(0,\allowbreak\ 50,\allowbreak\ 16)} membuat PWM 50 Hz, GPIO 14 dihubungkan ke kanal 0, lalu posisi awal ditetapkan ke 180°.
+
+Fungsi \texttt{tulisServo()} memetakan 0--180° menjadi pulsa 500--2500 mikrodetik. PWM 50 Hz mempunyai periode 20.000 mikrodetik; rumus duty memakai rentang 16 bit sampai 65.535. Ini mengendalikan sinyal, bukan membaca posisi mekanis servo.
+
+Sebelum memahami \texttt{loop()}, buka kelas \texttt{Button} pada \texttt{include/\allowbreak{}parking\_\allowbreak{}logic.\allowbreak{}h}. Nilai \texttt{raw} mengikuti pin, \texttt{changed} mencatat saat perubahan, dan \texttt{stable} baru berubah setelah 40 ms. Fungsi hanya mengembalikan true ketika keadaan stabil berubah menjadi ditekan. Karena itu, menahan tombol tidak menghasilkan penekanan kedua.
+
+Di \texttt{loop()}, gunakan kejadian tombol yang sudah stabil untuk membalik \texttt{open}, lalu kirim sudut baru ke servo. \texttt{open} dimulai dari \texttt{false} pada program lengkap.
+
+\begin{samepage}
+\begin{lstlisting}
+if (button.pressed(millis(), digitalRead(BUTTON_PIN) == LOW)) {
+  open = !open;
+  tulisServo(open ? OPEN_ANGLE : CLOSED_ANGLE);
+}
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/dasar/03-cpp.txt}{Kode online}
+
+\end{samepage}
+
+Tekan tombol sekitar setengah detik, lalu lepas: Serial mencetak \texttt{SERVO\allowbreak\ angle=\allowbreak{}0}. Tekan dan lepas lagi: \texttt{angle=\allowbreak{}180}. Tekanan yang lebih singkat daripada debounce 40 ms memang diabaikan. Untuk menahan tombol di Wokwi, tahan Ctrl sambil mengeklik tombol, lalu lepaskan Ctrl; pada macOS gunakan Cmd. Tombol tetap ditekan sampai diklik kembali. Tunggu lebih dari satu detik: servo harus berubah sekali selama ditahan. Klik untuk melepas, lalu tekan lagi untuk perubahan berikutnya. Tahap ini belum memakai sensor untuk menentukan gerakan palang.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[viewport=270.00bp 21.75bp 684.00bp 168.75bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/04-servo-terbuka.png}
+\caption{Sakelar uji menahan GPIO 5 pada LOW. Servo bergerak ke 0° satu kali.}
+\label{fig:04-servo-terbuka}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[viewport=270.00bp 21.75bp 684.00bp 168.75bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/05-servo-tertutup.png}
+\caption{Setelah masukan dilepas dan diberikan lagi, Serial Monitor mencatat sudut 180°. Dua penekanan menghasilkan dua perubahan.}
+\label{fig:05-servo-tertutup}
+\end{figure}
+
+\hypertarget{6-tahap-3--tampilkan-qr-pada-oled}{%
+\subsection{6. Tahap 3 · Tampilkan QR pada OLED}\label{6-tahap-3--tampilkan-qr-pada-oled}}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/smart_parking/versi/03_oled_qr.cpp}{Buka program tahap 3}.
+
+Hentikan simulator. Pada Terminal B dari akar proyek, jalankan \texttt{python\allowbreak\ pilih\_\allowbreak{}tahap.\allowbreak{}py\allowbreak\ 3}, lalu Build dan mulai kembali. Pada \texttt{03\_\allowbreak{}oled\_\allowbreak{}qr.\allowbreak{}cpp}, \texttt{Wire.\allowbreak{}begin(21,\allowbreak\ 22)} menyiapkan I2C dan \texttt{display.\allowbreak{}begin(.\allowbreak{}.\allowbreak{}.\allowbreak{},\allowbreak\ 0x3C)} mengaktifkan OLED. Jika gagal, periksa pin, alamat, serta sambungan daya sebelum mempelajari QR.
+
+URL contoh adalah \texttt{https:\allowbreak{}/\allowbreak{}/\allowbreak{}example.\allowbreak{}com/\allowbreak{}parkir}. Buka \texttt{showQr()} pada \texttt{include/\allowbreak{}hardware.\allowbreak{}h}: library membuat QR versi 3 berukuran 29×29 modul. Fungsi menyediakan bidang putih 37×37 piksel, lalu menggambar modul hitam mulai offset 4 piksel. Margin empat modul di sekeliling QR dibiarkan kosong. Skala 1 dipakai agar QR beserta marginnya muat pada tinggi layar 64 piksel.
+
+Setelah \texttt{display.\allowbreak{}begin()} berhasil, dua baris ini menyiapkan isi QR dan mengirimkannya ke layar. Serial kemudian mencetak hasil dari \texttt{ok}.
+
+\begin{samepage}
+\begin{lstlisting}
+String url = "https://example.com/parkir";
+bool ok = showQr(display, url);
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/dasar/04-cpp.txt}{Kode online}
+
+\end{samepage}
+
+Cari \texttt{QR=\allowbreak{}OK} di Serial Monitor. Layar OLED akan menampilkan QR dan URL. Arahkan kursor ke OLED, lalu gulir roda mouse untuk memperbesar layar. Sisakan margin putih di sekeliling QR sebelum mengambil tangkapan layar. Tekan \textbf{F} untuk melihat seluruh rangkaian kembali.
+
+OpenCV membaca \texttt{https:\allowbreak{}/\allowbreak{}/\allowbreak{}example.\allowbreak{}com/\allowbreak{}parkir} dari tangkapan layar OLED yang diperbesar. Jaga margin QR bebas dari teks. Pada tahap 5, firmware mengisi QR dengan alamat sesi lokal. \href{https://docs.wokwi.com/guides/diagram-editor}{Zoom diagram Wokwi} · \href{https://github.com/ricmoo/QRCode}{Pustaka QRCode}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[viewport=591.00bp 307.50bp 899.25bp 522.00bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/06-qr-di-oled.png}
+\caption{OLED diperbesar hingga QR dan margin putihnya terlihat.}
+\label{fig:06-qr-di-oled}
+\end{figure}
+
+\hypertarget{7-tahap-4--hubungkan-esp32-ke-api-lokal}{%
+\subsection{7. Tahap 4 · Hubungkan ESP32 ke API lokal}\label{7-tahap-4--hubungkan-esp32-ke-api-lokal}}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/smart_parking/versi/04_http.cpp}{Buka program tahap 4}.
+
+Tahap ini memeriksa koneksi ESP32 ke server demo lokal. Gunakan gateway yang disertakan ekstensi Wokwi for VS Code. Jalur ini sudah menghasilkan health 200 valid=YA pada lingkungan uji Community. Pastikan lisensi ekstensi sudah aktif dan server pada Terminal A berjalan.
+
+Jalankan server dari Terminal A di folder \texttt{esp32-\allowbreak{}demo}. \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/smart_parking/server/server_demo.py}{Buka kode server demo}.
+
+\begin{samepage}
+\begin{lstlisting}
+python server/server_demo.py
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/dasar/05-text.txt}{Kode online}
+
+\end{samepage}
+
+Biarkan terminal ini berjalan. Buka \texttt{http:\allowbreak{}/\allowbreak{}/\allowbreak{}localhost:\allowbreak{}8765/\allowbreak{}health} di browser laptop. Respons normal memuat \texttt{status:\allowbreak{}\allowbreak\ ok} dan \texttt{mode:\allowbreak{}\allowbreak\ demo\_\allowbreak{}local}. Jika port sudah dipakai aplikasi lain, hentikan proses demo lama milik latihan; jangan menghentikan layanan yang belum dikenali. Port dapat diubah dengan \texttt{-\allowbreak{}-\allowbreak{}port}, tetapi \texttt{API\_\allowbreak{}BASE} dan \texttt{QR\_\allowbreak{}BASE} harus disamakan.
+
+Pada Terminal B dari akar proyek, jalankan \texttt{python\allowbreak\ pilih\_\allowbreak{}tahap.\allowbreak{}py\allowbreak\ 4}, Build, lalu jalankan Wokwi. Firmware mengakses \texttt{http:\allowbreak{}/\allowbreak{}/\allowbreak{}host.\allowbreak{}wokwi.\allowbreak{}internal:\allowbreak{}8765/\allowbreak{}health}; browser laptop tetap memakai \texttt{localhost}. Koneksi ini membutuhkan integrasi jaringan Wokwi di VS Code yang dapat mengakses host. Wokwi web dengan Public Gateway tidak dapat menggantikan akses localhost laptop ini.
+
+Baca \texttt{04\_\allowbreak{}http.\allowbreak{}cpp} berurutan: Wi-Fi mulai pada \texttt{setup()}, \texttt{startApiClock()} menyiapkan waktu jika memakai HTTPS, dan \texttt{millis()} menjadwalkan GET tiap tiga detik. Buka \texttt{requestApi()} pada \texttt{include/\allowbreak{}api\_\allowbreak{}client.\allowbreak{}h}: jalur HTTP lokal memakai batas waktu koneksi/baca 1,5 detik, body dibaca, lalu \texttt{http.\allowbreak{}end()} menutup koneksi. ArduinoJson memeriksa status JSON setelah HTTP 200. Status 200 yang mengembalikan HTML tidak memenuhi pemeriksaan JSON.
+
+Di dalam blok yang berjalan per tiga detik, \texttt{requestApi()} mengisi \texttt{body}. Baris terakhir baru memberi nilai benar saat kode HTTP, format JSON, dan nilai \texttt{status} semuanya sesuai.
+
+\begin{samepage}
+\begin{lstlisting}
+String body;
+int code = requestApi("/health", "", body);
+JsonDocument json;
+bool ok = code == 200 && !deserializeJson(json, body) && json["status"] == "ok";
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/dasar/06-cpp.txt}{Kode online}
+
+\end{samepage}
+
+Hasil normal adalah \texttt{HEALTH\allowbreak\ http=\allowbreak{}200\allowbreak\ valid=\allowbreak{}YA}. Jika status negatif, periksa dahulu \texttt{http:\allowbreak{}/\allowbreak{}/\allowbreak{}localhost:\allowbreak{}8765/\allowbreak{}health} pada browser laptop, lalu cocokkan host dan port firmware. Pertahankan \texttt{host.\allowbreak{}wokwi.\allowbreak{}internal} di firmware dan \texttt{localhost} di browser. Jika ada konfigurasi include/secrets.h dari percobaan lain, periksa alamatnya sebelum Build. Jika mendapat 404, periksa path. Jangan melanjutkan ke pembayaran sebelum health lulus.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[viewport=267.75bp 21.75bp 846.00bp 177.00bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/07-api-demo-terhubung.png}
+\caption{ESP32 mendapat HTTP 200 dan JSON valid dari API laptop pada Wokwi for VS Code.}
+\label{fig:07-api-demo-terhubung}
+\end{figure}
+
+Jika belum memiliki jalur jaringan, jalankan uji API di \protect\hyperlink{lampiran-a-uji-api-demo-dari-powershell}{Lampiran A} untuk mempelajari pembuatan sesi, pembayaran demo, dan penyimpanan SQLite dari komputer. Hasil itu memeriksa server; hasilnya tidak menggantikan \texttt{HEALTH\allowbreak\ http=\allowbreak{}200\allowbreak\ valid=\allowbreak{}YA} pada Serial ESP32.
+
+\hypertarget{8-tahap-5--gabungkan-sensor-api-dan-palang}{%
+\subsection{8. Tahap 5 · Gabungkan sensor, API, dan palang}\label{8-tahap-5--gabungkan-sensor-api-dan-palang}}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/smart_parking/versi/05_lengkap.cpp}{Buka program tahap 5}.
+
+Setelah tahap 4 menampilkan HTTP 200, hentikan Wokwi. Pilih program lengkap dengan \texttt{python\allowbreak\ pilih\_\allowbreak{}tahap.\allowbreak{}py\allowbreak\ 5} di Terminal B, lalu build. Buka \texttt{05\_\allowbreak{}lengkap.\allowbreak{}cpp} dan telusuri apa yang terjadi mulai dari tombol ditekan sampai sesi ditutup.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \texttt{Parking} menyimpan keadaan. \texttt{Button} tetap menghasilkan satu kejadian per tekanan. \texttt{cm} menyimpan pembacaan terakhir.
+\item
+  \texttt{api()} menggunakan pola HTTP dari tahap 4, dengan body kosong untuk GET dan body JSON untuk POST.
+\item
+  \texttt{createSession()} menyusun \texttt{device\_\allowbreak{}id} serta \texttt{boot\_\allowbreak{}id}. Server mengembalikan ID numerik dan status pending; gagal membuat sesi berarti palang tetap tertutup.
+\item
+  \texttt{checkPayment()} meminta sesi dengan ID tersebut. Status paid harus cocok dengan ID sesi, perangkat, boot, integer 1000, dan mata uang IDR.
+\item
+  \texttt{Parking:\allowbreak{}:\allowbreak{}update()} pada header menentukan perpindahan keadaan. Tabel di bawah adalah acuan membaca kondisi if/else-nya.
+\item
+  \texttt{paint()} menerapkan sudut servo dan isi OLED saat keadaan berubah atau penutupan sesi selesai. Keadaan menunggu pembayaran menampilkan QR yang menunjuk sesi aktif.
+\item
+  \texttt{closeSession()} melaporkan akhir sesi. Jika server sementara tidak tersedia, firmware mencoba ulang dan menahan pembuatan sesi berikutnya sampai penutupan dikonfirmasi. OLED menampilkan \texttt{Tutup\allowbreak\ sesi\allowbreak\ tertunda}, lalu kembali mengajak menekan tombol setelah server menerima penutupan.
+\end{enumerate}
+
+\begin{center}
+\small\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.23}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.36}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.41}}@{}}
+\toprule
+Keadaan & Palang & Kejadian berikutnya \\
+\midrule
+KOSONG & 180°, tertutup & Tekan tombol; sesi API harus berhasil dibuat \\
+MASUK & 0°, terbuka & Jarak valid ≤15 cm, lalu tekan tombol untuk menutup \\
+TUNGGU\_BAYAR & 180°, tertutup & API menyatakan sesi aktif paid dengan data yang cocok \\
+KELUAR & 0°, terbuka & Jarak ≥20 cm terus-menerus selama dua detik \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Ambang 15 cm dan 20 cm berbeda agar batas masuk/keluar tidak mudah bolak-balik. Timeout sensor tidak dihitung sebagai kendaraan sudah keluar. Pemeriksaan ini masih satu slot, bukan sensor keselamatan jalur palang. Pemanggilan HTTP tetap dapat menunggu hingga timeout; sistem ini bukan pengendali dengan jaminan waktu nyata.
+
+Kedua ambang berasal dari \texttt{OCCUPIED\_\allowbreak{}CM} dan \texttt{CLEAR\_\allowbreak{}CM} pada \texttt{include/\allowbreak{}config.\allowbreak{}h}. Pada tahap 5, RGB merah menyala sampai 15 cm, hijau mulai 20 cm, dan keduanya padam pada rentang di antaranya. Biru menunjukkan pembacaan tidak valid. Jika mengubah ambang, pertahankan \texttt{CLEAR\_\allowbreak{}CM} lebih besar daripada \texttt{OCCUPIED\_\allowbreak{}CM}, lalu Build ulang.
+
+\hypertarget{9-jalankan-satu-siklus-parkir}{%
+\subsection{9. Jalankan satu siklus parkir}\label{9-jalankan-satu-siklus-parkir}}
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Pastikan Terminal A masih menjalankan server. Pada Terminal B pilih tahap 5, Build, dan Start Simulator. OLED menampilkan KOSONG; servo berada di 180°.
+\item
+  Tekan tombol sekitar setengah detik, lalu lepas dengan cara yang dipelajari pada tahap 2. Firmware membuat sesi API lalu membuka palang. Catat \texttt{SESI\allowbreak\ id=\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}\allowbreak\ URL=\allowbreak{}http:\allowbreak{}/\allowbreak{}/\allowbreak{}localhost:\allowbreak{}8765/\allowbreak{}p/\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}} pada Serial.
+\item
+  Ubah Distance HC-SR04 menjadi \textbf{10 cm} untuk mewakili mobil yang sudah di slot. Tekan dan lepas tombol lagi. Palang menutup; OLED menampilkan QR dan status menunggu pembayaran.
+\item
+  Buka URL sesi yang dicetak Serial pada browser \textbf{komputer yang menjalankan server}. Klik \textbf{Tandai lunas (simulasi)} dan pastikan halaman menunjukkan \texttt{paid}.
+\item
+  Tunggu polling sekitar dua detik ditambah waktu jaringan simulator. Serial harus menunjukkan kecocokan pembayaran dan transisi TUNGGU\_BAYAR ke KELUAR. Servo membuka ke 0°.
+\item
+  Ubah Distance menjadi \textbf{100 cm}. Setelah pembacaan kosong stabil selama dua detik, palang menutup dan keadaan kembali KOSONG. Halaman sesi menjadi closed setelah penutupan diterima server; muat ulang halaman.
+\item
+  Ulangi siklus. ID sesi kedua harus berbeda. Status paid sesi lama tidak boleh membayar sesi baru.
+\end{enumerate}
+
+Pada tangkapan layar uji, sakelar sementara menahan GPIO 5 pada LOW. Untuk praktik, gunakan tombol bawaan diagram. Cara penyiapan sakelar uji tersedia di \texttt{tests/\allowbreak{}README.\allowbreak{}md}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[viewport=268.50bp 30.00bp 663.00bp 132.00bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/08-demo-kendaraan-masuk.png}
+\caption{Pada keadaan MASUK, Serial Monitor mencetak ID sesi dan URL lokal pada port 8765. Simpan ID ini untuk memeriksa penyimpanan SQLite.}
+\label{fig:08-demo-kendaraan-masuk}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[viewport=268.50bp 30.00bp 552.75bp 142.50bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/09-demo-menunggu-bayar.png}
+\caption{Sesi pertama menunggu pembayaran: jarak 10 cm, palang 180 derajat, dan API masih pending.}
+\label{fig:09-demo-menunggu-bayar}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[viewport=268.50bp 42.00bp 547.50bp 100.50bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/10-demo-palang-keluar.png}
+\caption{Pembayaran demo terverifikasi untuk sesi aktif: cocok=YA, keadaan KELUAR, dan servo 0 derajat.}
+\label{fig:10-demo-palang-keluar}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[viewport=268.50bp 27.75bp 564.75bp 126.75bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/11-demo-sesi-ditutup.png}
+\caption{Jarak kembali ke 100 cm. Serial Monitor mencatat servo 180° dan konfirmasi server bahwa sesi demo ditutup.}
+\label{fig:11-demo-sesi-ditutup}
+\end{figure}
+
+QR lokal mengandung localhost. Jika dipindai dengan ponsel, localhost menunjuk ponsel itu sendiri, sehingga halaman laptop tidak terbuka. Untuk latihan ini gunakan URL di browser laptop; akses lintas perangkat memerlukan penyiapan alamat jaringan dan pengamanan tersendiri.
+
+\hypertarget{10-periksa-penyimpanan-dan-kasus-gagal}{%
+\subsection{10. Periksa penyimpanan dan kasus gagal}\label{10-periksa-penyimpanan-dan-kasus-gagal}}
+
+Server menggunakan \textbf{SQLite}, tanpa MySQL, Laravel, atau phpMyAdmin. Berkas \texttt{server/\allowbreak{}demo.\allowbreak{}sqlite} menyimpan tabel sessions dan events. Satu penandaan lunas menghasilkan satu event pay; pengulangan tidak menambah pembayaran kedua. Satu penutupan menghasilkan event close. Pada browser, buka \texttt{/\allowbreak{}} untuk memilih 20 sesi terbaru.
+
+Catat ID sesi yang selesai. Hentikan server dengan Ctrl+C pada Terminal A, jalankan perintah server yang sama, lalu buka kembali \texttt{/\allowbreak{}api/\allowbreak{}sessions/\allowbreak{}ID} dengan ID tersebut. Data tetap terbaca karena tersimpan pada SQLite. Jangan menghapus database untuk membuktikan persistensi.
+
+\begin{center}
+\small\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.34}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.66}}@{}}
+\toprule
+Percobaan & Hasil yang harus diperiksa \\
+\midrule
+Tahan tombol pada tahap 2 & Hanya satu perubahan sampai dilepas dan ditekan lagi \\
+Tekan tutup ketika jarak 100 cm pada tahap 5 & Tetap MASUK; slot belum mendeteksi kendaraan \\
+Server mati sebelum masuk & Sesi gagal; palang tidak membuka \\
+Server mati saat menunggu bayar & Tetap menunggu; tidak dianggap lunas \\
+Jarak berubah sebentar ke 100 cm lalu kembali 10 cm saat KELUAR & Timer kosong diulang; palang belum menutup \\
+Jarak tidak valid saat KELUAR & Tidak dianggap kosong \\
+Membuka sesi lama yang sudah closed & Tombol lunas tidak tersedia; API menolak pembayaran ulang \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Sesi demo \texttt{pending} kedaluwarsa setelah sepuluh menit. Untuk mengulang, atur area kosong dan mulai ulang simulator. ESP32 menutup palang dan kembali ke \texttt{KOSONG}. Riwayat sesi tetap tersimpan pada server.
+
+Jika simulator macet pada koneksi lama, hentikan simulasi, tutup tab Wokwi, jalankan \textbf{Developer: Reload Window}, lalu \textbf{Wokwi: Start Simulator}. Pastikan firmware yang dijalankan berasal dari Build terbaru dan baris tahap yang dicetak sesuai versi pilihan.
+
+\FloatBarrier
+
+\hypertarget{b-pindahkan-api-ke-laravel}{%
+\section{B. Pindahkan API ke Laravel}\label{b-pindahkan-api-ke-laravel}}
+
+\hypertarget{11-beralih-dari-server-demo-ke-laravel}{%
+\subsection{11. Beralih dari server demo ke Laravel}\label{11-beralih-dari-server-demo-ke-laravel}}
+
+Cek satu sesi demo sekali lagi setelah server Python dimulai ulang. Jika masih \texttt{closed}, simpan ID sesi dan tangkapan layarnya. Hentikan Wokwi lalu tekan \textbf{Ctrl+C} di Terminal A untuk menutup server demo.
+
+Selanjutnya ESP32 mengirim permintaan ke Laravel. Urutannya tetap sama: buat sesi, cek hasil pembayaran, lalu tutup sesi. Laravel menyimpan sesi baru di MySQL atau MariaDB. Riwayat demo ada di \texttt{server/\allowbreak{}demo.\allowbreak{}sqlite} pada proyek ESP32 demo.
+
+\begin{center}
+\small\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.23}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.36}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.41}}@{}}
+\toprule
+Yang dipakai & Percobaan demo & Percobaan QRIS \\
+\midrule
+Folder firmware & \texttt{esp32-\allowbreak{}demo} & \texttt{esp32-\allowbreak{}qris} \\
+Alamat API dari ESP32 & \texttt{host.\allowbreak{}wokwi.\allowbreak{}internal:\allowbreak{}8765} & \texttt{host.\allowbreak{}wokwi.\allowbreak{}internal:\allowbreak{}8000} \\
+Halaman sesi di browser laptop & \texttt{localhost:\allowbreak{}8765/\allowbreak{}p/\allowbreak{}ID} & \texttt{localhost:\allowbreak{}8000/\allowbreak{}p/\allowbreak{}ID} \\
+Siapa yang mencatat \texttt{paid} & Tombol \textbf{Tandai lunas (simulasi)} memanggil server Python. & Laravel mencocokkan tagihan dengan status \texttt{settlement} dari Midtrans Sandbox. \\
+Tempat data sesi & SQLite pada folder server Python & Tabel \texttt{parking\_\allowbreak{}sessions} di MySQL atau MariaDB \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Rangkaian dan cara menggerakkan palang tetap sama. Proyek QRIS sudah memakai alamat Laravel di \texttt{include/\allowbreak{}config.\allowbreak{}h}. QR pada OLED mengantar ke halaman sesi. Di halaman itulah QRIS untuk pembayaran ditampilkan.
+
+Buka \textbf{praktik/laravel-qris} lewat \textbf{File \textgreater{} Open Folder}. Pilih \textbf{Terminal \textgreater{} New Terminal}, lalu gunakan profil PowerShell. Jalankan \texttt{Get-\allowbreak{}Location} untuk memastikan terminal berada di folder Laravel. Proyek \textbf{praktik/esp32-qris} dibuka pada langkah 19.
+
+\begin{center}
+\small\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.34}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.66}}@{}}
+\toprule
+Tempat & Tugas \\
+\midrule
+Terminal A · \texttt{laravel-\allowbreak{}qris} & Nyalakan server Laravel pada langkah 15 dan biarkan aktif. \\
+Terminal C · \texttt{laravel-\allowbreak{}qris} & Instal dependensi, jalankan migrasi, dan uji API. Pertahankan terminal ini agar variabel seperti \texttt{\$idUji} tetap tersedia. \\
+Terminal B · \texttt{laravel-\allowbreak{}qris} & Opsional, untuk \texttt{parking:\allowbreak{}watch} pada langkah 18. \\
+Terminal D · \texttt{esp32-\allowbreak{}qris} & Buka pada langkah 19 untuk memilih firmware dan menjalankan kompilasi PlatformIO. \\
+Browser · phpMyAdmin & Kelola database, jalankan SQL, dan lihat tabel. \\
+Browser · Laravel dan Midtrans & Buka halaman tagihan dan simulator QRIS. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Lanjutkan dari Terminal C setelah \texttt{Get-\allowbreak{}Location} menunjukkan folder \texttt{laravel-\allowbreak{}qris}.
+
+\hypertarget{12-siapkan-php-dan-composer}{%
+\subsection{12. Siapkan PHP dan Composer}\label{12-siapkan-php-dan-composer}}
+
+Siapkan PHP 8.2 atau versi yang didukung Laravel 12. Praktikum diuji dengan PHP 8.2.12 dari XAMPP. \href{https://laravel.com/docs/12.x/releases}{Persyaratan dan masa dukungan Laravel 12}.
+
+Supaya PowerShell menemukan PHP dari XAMPP, jalankan tiga baris ini di setiap terminal baru yang memakai PHP.
+
+\begin{samepage}
+\begin{lstlisting}
+$env:Path = 'C:\xampp\php;' + $env:Path
+php -v
+php -m
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/01-powershell.txt}{Kode online}
+
+\end{samepage}
+
+Cek apakah \texttt{php\allowbreak\ -\allowbreak{}v} menampilkan nomor versi. Dari hasil \texttt{php\allowbreak\ -\allowbreak{}m}, cari \texttt{curl}, \texttt{mbstring}, \texttt{openssl}, \texttt{pdo\_\allowbreak{}mysql}, dan \texttt{fileinfo}. Ubah jalur pada baris pertama jika XAMPP dipasang di folder lain.
+
+Pasang Composer melalui \href{https://getcomposer.org/download/}{situs resmi Composer}. Jika \texttt{composer\allowbreak\ -\allowbreak{}-\allowbreak{}version} sudah berhasil, jalankan pada Terminal C:
+
+\begin{samepage}
+\begin{lstlisting}
+composer install
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/02-powershell.txt}{Kode online}
+
+\end{samepage}
+
+\texttt{composer\allowbreak\ install} membaca versi dependensi dari \texttt{composer.\allowbreak{}lock}. Setelah selesai, jalankan \texttt{php\allowbreak\ artisan\allowbreak\ -\allowbreak{}-\allowbreak{}version} di folder Laravel.
+
+Jika Composer belum tersedia secara global, jalankan skrip berikut jika kebijakan PowerShell komputer mengizinkan:
+
+\begin{samepage}
+\begin{lstlisting}
+.\tools\setup_composer.ps1
+php tools/.runtime/composer.phar install
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/03-powershell.txt}{Kode online}
+
+\end{samepage}
+
+Skrip mengunduh installer resmi serta membandingkan SHA384 sebelum menjalankannya. Jangan mematikan verifikasi TLS jika unduhan gagal. Jika muncul pesan CA, periksa \texttt{curl.\allowbreak{}cainfo} dan \texttt{openssl.\allowbreak{}cafile} pada \texttt{php.\allowbreak{}ini} menggunakan berkas CA yang tepercaya.
+
+Jika kebijakan komputer menolak skrip, gunakan installer global dari situs Composer atau minta pengelola komputer memasangnya. Jangan menyalin isi skrip baris demi baris: variabel \texttt{\$PSScriptRoot} di dalamnya hanya tersedia saat skrip dijalankan sebagai berkas.
+
+\hypertarget{13-buat-database-melalui-phpmyadmin}{%
+\subsection{13. Buat database melalui phpMyAdmin}\label{13-buat-database-melalui-phpmyadmin}}
+
+MySQL adalah server database. phpMyAdmin adalah aplikasi browser untuk mengelolanya. XAMPP yang digunakan pada komputer ini menyertakan \textbf{MariaDB}, meskipun tombol pada Control Panel bernama MySQL. Keduanya memakai koneksi \texttt{mysql} pada Laravel, tetapi merupakan produk yang berbeda. Pengujian integrasi backend ini memakai MySQL Community 8.4 terpisah pada port 3307. Langkah praktikum berikut juga dapat diikuti pada server XAMPP, biasanya port 3306; catat server yang dipakai agar \texttt{.\allowbreak{}env} tidak mengarah ke database lain.
+
+Untuk jalur XAMPP:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Buka XAMPP Control Panel. Nyalakan \textbf{Apache} dan \textbf{MySQL}. Jika port bentrok, periksa informasi port sebelum mengubah konfigurasi.
+\item
+  Buka \texttt{http:\allowbreak{}/\allowbreak{}/\allowbreak{}localhost/\allowbreak{}phpmyadmin} di browser. Pastikan server yang dipilih merupakan server untuk praktikum.
+\item
+  Klik \textbf{New/Baru} pada panel kiri. Isi nama database \texttt{smart\_\allowbreak{}parking\_\allowbreak{}qris}.
+\item
+  Pilih kolasi \texttt{utf8mb4\_\allowbreak{}unicode\_\allowbreak{}ci}, lalu klik \textbf{Create/Buat}.
+\item
+  Buka \textbf{User accounts/Akun pengguna}, pilih \textbf{Add user account/Tambahkan akun pengguna}. Buat pengguna \texttt{parking\_\allowbreak{}app} dengan host \textbf{Local/localhost} dan password yang dipilih sendiri.
+\item
+  Beri pengguna itu hak pada database \texttt{smart\_\allowbreak{}parking\_\allowbreak{}qris} saja. Jangan memilih seluruh hak global. Jika menu penambahan pengguna hanya menawarkan database dengan nama yang sama, simpan pengguna dahulu, lalu gunakan \textbf{Edit privileges \textgreater{} Database} untuk memilih \texttt{smart\_\allowbreak{}parking\_\allowbreak{}qris}.
+\end{enumerate}
+
+Label menu dapat berubah menurut bahasa dan versi phpMyAdmin. Target pemeriksaannya tetap sama: database \texttt{smart\_\allowbreak{}parking\_\allowbreak{}qris} tersedia dan pengguna \texttt{parking\_\allowbreak{}app} dapat mengakses database tersebut.
+
+Apabila lebih nyaman memakai SQL, perintah berikut dijalankan pada tab \textbf{SQL di phpMyAdmin}, bukan PowerShell. Ganti password contoh sebelum menjalankannya. Pilih salah satu cara pembuatan pengguna agar tidak membuatnya dua kali:
+
+\begin{samepage}
+\begin{lstlisting}
+CREATE DATABASE IF NOT EXISTS smart_parking_qris
+  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'parking_app'@'localhost'
+  IDENTIFIED BY 'GANTI_DENGAN_PASSWORD_LOKAL_ANDA';
+GRANT ALL PRIVILEGES ON smart_parking_qris.*
+  TO 'parking_app'@'localhost';
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/04-sql.txt}{Kode online}
+
+\end{samepage}
+
+Hak \texttt{ALL} di sini dibatasi satu database karena migrasi perlu membuat tabel. Contoh ini tidak memberikan hak ke database lain.
+
+\textbf{Periksa database.} Database baru masih kosong. Migrasi pada langkah 14 akan membuat tabel parkir.
+
+\hypertarget{14-hubungkan-laravel-dengan-database}{%
+\subsection{14. Hubungkan Laravel dengan database}\label{14-hubungkan-laravel-dengan-database}}
+
+Pada Terminal C di folder backend, salin konfigurasi contoh hanya jika \texttt{.\allowbreak{}env} belum ada:
+
+\begin{samepage}
+\begin{lstlisting}
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/05-powershell.txt}{Kode online}
+
+\end{samepage}
+
+Buka \texttt{.\allowbreak{}env} dengan editor VS Code. Isi bagian database sesuai server pada langkah 13:
+
+\begin{samepage}
+\begin{lstlisting}
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=smart_parking_qris
+DB_USERNAME=parking_app
+DB_PASSWORD="password-lokal-yang-Anda-pilih"
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/06-dotenv.txt}{Kode online}
+
+\end{samepage}
+
+Gunakan port yang tampil di XAMPP. Isikan password milik pengguna \texttt{parking\_\allowbreak{}app} pada \texttt{DB\_\allowbreak{}PASSWORD}. Server Key Midtrans memiliki variabel tersendiri di langkah 16. \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/.env.example}{Buka konfigurasi contoh}.
+
+Jalankan pada Terminal C:
+
+\begin{samepage}
+\begin{lstlisting}
+php artisan key:generate
+php artisan config:clear
+php artisan migrate
+php artisan migrate:status
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/07-powershell.txt}{Kode online}
+
+\end{samepage}
+
+\texttt{key:\allowbreak{}generate} mengisi \texttt{APP\_\allowbreak{}KEY} untuk Laravel. Kunci ini berbeda dari Server Key Midtrans. Jalankan sekali saat menyiapkan salinan aplikasi baru, bukan setiap kali menyalakan server.
+
+\texttt{migrate} membuat tabel berdasarkan berkas pada \texttt{database/\allowbreak{}migrations}. Paket memiliki \texttt{parking\_\allowbreak{}sessions} untuk sesi dan \texttt{payment\_\allowbreak{}events} untuk jejak perubahan terverifikasi. Tabel \texttt{users}, \texttt{sessions}, \texttt{cache}, dan \texttt{jobs} berasal dari kerangka Laravel; fitur login pengguna belum dipakai.
+
+Periksa kolom inti pada \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/database/migrations/2026_11_28_000000_create_parking_tables.php}{berkas migrasi parkir}.
+
+\begin{center}
+\small\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.34}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.66}}@{}}
+\toprule
+Kolom & Alasan disiapkan \\
+\midrule
+\texttt{device\_\allowbreak{}id} dan \texttt{boot\_\allowbreak{}id} & Mengikat sesi pada ESP32 serta penanda boot; pasangan unik mencegah sesi ganda saat permintaan diulang \\
+\texttt{expected\_\allowbreak{}amount} & Tarif yang ditetapkan backend, Rp1.000 \\
+\texttt{amount} & Nominal pembayaran yang sudah terverifikasi; awalnya 0 \\
+\texttt{order\_\allowbreak{}id} & Referensi unik yang dikirim ke Midtrans \\
+\texttt{transaction\_\allowbreak{}id} & Referensi dari Midtrans; disimpan setelah tagihan dikenali \\
+\texttt{status} & Keadaan sesi: \texttt{pending}, \texttt{paid}, \texttt{closed}, atau \texttt{expired} \\
+\texttt{payment\_\allowbreak{}status} & Keadaan penyedia, misalnya \texttt{not\_\allowbreak{}created}, \texttt{pending}, atau \texttt{settlement} \\
+\texttt{verified\_\allowbreak{}at}, \texttt{paid\_\allowbreak{}at}, \texttt{closed\_\allowbreak{}at} & Waktu pemeriksaan dan penyelesaian sesi \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Pada phpMyAdmin, pilih database lalu tabel \texttt{parking\_\allowbreak{}sessions} untuk melihat strukturnya. Jangan mengubah \texttt{status} menjadi \texttt{paid} lewat tab Browse/Edit untuk menguji pembayaran; perubahan itu melewati proses verifikasi.
+
+\textbf{Periksa migrasi.} Semua baris harus berstatus \textbf{Ran}. Jika muncul \texttt{Access\allowbreak\ denied}, cocokkan pengguna dan password database. Jika \texttt{Connection\allowbreak\ refused}, nyalakan server database dan cocokkan port. Jangan menjalankan \texttt{migrate:\allowbreak{}fresh} pada database aplikasi untuk memperbaiki koneksi.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[viewport=39.00bp 39.00bp 887.25bp 522.75bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/12-phpmyadmin-hasil-migrasi.png}
+\caption{Tabel hasil migrasi pada database smart\_parking\_qris di phpMyAdmin XAMPP.}
+\label{fig:12-phpmyadmin-hasil-migrasi}
+\end{figure}
+
+\hypertarget{15-uji-api-lokal-sebelum-menghubungkan-midtrans}{%
+\subsection{15. Uji API lokal sebelum menghubungkan Midtrans}\label{15-uji-api-lokal-sebelum-menghubungkan-midtrans}}
+
+Uji kontrak sesi yang sudah dipakai ESP32 pada bagian A. Alamat server sekarang memakai port 8000. Permintaan POST membuat sesi, GET membaca ID yang sama, dan POST close ditolak selama sesi masih \texttt{pending}.
+
+Siapkan Terminal A pada folder backend, tambahkan PATH PHP seperti langkah 12, lalu jalankan:
+
+\begin{samepage}
+\begin{lstlisting}
+php artisan serve --host=127.0.0.1 --port=8000
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/08-powershell.txt}{Kode online}
+
+\end{samepage}
+
+Biarkan terminal ini berjalan. Laravel hanya mendengarkan koneksi lokal pada contoh ini. Browser laptop memakai \texttt{localhost:\allowbreak{}8000}; gateway Wokwi for VS Code memakai \texttt{host.\allowbreak{}wokwi.\allowbreak{}internal:\allowbreak{}8000}.
+
+Pada Terminal C yang juga berada di folder backend:
+
+\begin{samepage}
+\begin{lstlisting}
+$api = 'http://localhost:8000'
+Invoke-RestMethod "$api/api/health"
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/09-powershell.txt}{Kode online}
+
+\end{samepage}
+
+Respons memuat \texttt{status:\allowbreak{}\allowbreak\ ok}, \texttt{mode:\allowbreak{}\allowbreak\ midtrans\_\allowbreak{}sandbox}, dan versi database. Ini memeriksa koneksi Laravel ke database; belum memanggil Midtrans.
+
+Siapkan identitas uji dan kirim JSON berikut:
+
+\begin{samepage}
+\begin{lstlisting}
+$bootUji = 'terminal-' + [Guid]::NewGuid().ToString('N')
+$body = @{
+  device_id = 'parkir-kelompok-01'
+  boot_id = $bootUji
+} | ConvertTo-Json
+$opsi = @{
+  Method = 'Post'
+  ContentType = 'application/json'
+  Headers = @{ Accept = 'application/json' }
+}
+$sesi = Invoke-RestMethod "$api/api/sessions" @opsi -Body $body
+$idUji = $sesi.id
+$sesi
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/10-powershell.txt}{Kode online}
+
+\end{samepage}
+
+Simpan \texttt{\$idUji}. Hasil awal harus \texttt{status:\allowbreak{}\allowbreak\ pending}, \texttt{amount:\allowbreak{}\allowbreak\ 0}, \texttt{expected\_\allowbreak{}amount:\allowbreak{}\allowbreak\ 1000}, dan \texttt{currency:\allowbreak{}\allowbreak\ IDR}. \texttt{payment\_\allowbreak{}status:\allowbreak{}\allowbreak\ not\_\allowbreak{}created} berarti tagihan Midtrans belum dibuat. ESP32 memakai permintaan yang sama; pembuatan sesi tidak menunggu koneksi ke Midtrans sehingga responsnya tetap cepat.
+
+Baca kembali sesi, lalu kirim payload yang sama sekali lagi:
+
+\begin{samepage}
+\begin{lstlisting}
+Invoke-RestMethod "$api/api/sessions/$idUji"
+Invoke-RestMethod "$api/api/sessions" @opsi -Body $body
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/11-powershell.txt}{Kode online}
+
+\end{samepage}
+
+ID sesi kedua harus sama. Perilaku ini disebut \textbf{idempotensi}: mengulang satu permintaan tidak membuat tagihan parkir baru. Pada tabel \texttt{parking\_\allowbreak{}sessions}, harus ada satu baris untuk pasangan perangkat dan boot tersebut.
+
+Buka \texttt{http:\allowbreak{}/\allowbreak{}/\allowbreak{}localhost:\allowbreak{}8000} pada browser, lalu pilih sesi dengan ID yang sama. Halaman menampilkan tagihan dan pesan QRIS belum tersedia. Belum ada tombol yang dapat menandai sesi lunas secara langsung.
+
+Buka \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/app/Http/Controllers/ParkingController.php}{ParkingController.php} dan cari fungsi \texttt{create()}. Baca fungsi itu dalam urutan berikut.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Validasi \texttt{device\_\allowbreak{}id} dan \texttt{boot\_\allowbreak{}id}. Nominal serta status dari klien ditolak.
+\item
+  Cari pasangan identitas yang sudah ada melalui \texttt{firstOrCreate()}.
+\item
+  Tetapkan \texttt{expected\_\allowbreak{}amount} dari konfigurasi dan buat \texttt{order\_\allowbreak{}id} bila sesi baru.
+\item
+  Kembalikan \texttt{deviceResponse()} dari model. Field yang dibaca firmware tersedia sebagai JSON, tanpa key Midtrans.
+\end{enumerate}
+
+Method \texttt{show()} hanya membaca MySQL. Karena itu, ESP32 yang polling setiap 2 detik tidak mengirim permintaan status ke Midtrans setiap 2 detik.
+
+Buktikan penolakan close sebelum lunas pada Terminal C:
+
+\begin{samepage}
+\begin{lstlisting}
+try {
+  Invoke-RestMethod "$api/api/sessions/$idUji/close" @opsi -Body '{}'
+} catch {
+  [int]$_.Exception.Response.StatusCode
+  $_.ErrorDetails.Message
+}
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/12-powershell.txt}{Kode online}
+
+\end{samepage}
+
+Hasilnya harus HTTP 409 dengan pesan sesi belum lunas. \texttt{boot\_\allowbreak{}id} adalah ID yang membedakan satu percobaan ESP32 dari percobaan lain, dibuat baru setelah perangkat mulai atau sesi selesai. \textbf{Polling} berarti membaca status secara berkala.
+
+Cocokkan ID yang tampil di API, halaman sesi, dan tabel database. Di bagian C, Laravel mengubah status menjadi \texttt{paid} setelah memeriksa transaksi ke Midtrans.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[viewport=285.75bp 66.00bp 883.50bp 467.25bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/13-laravel-daftar-sesi.png}
+\caption{Daftar sesi Laravel dari pengujian lokal. Sesi masih menunggu pembayaran.}
+\label{fig:13-laravel-daftar-sesi}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[viewport=224.25bp 189.75bp 893.25bp 507.75bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/14-phpmyadmin-sesi-pending.png}
+\caption{Buka tabel parking\_sessions melalui phpMyAdmin. Baris hasil POST masih berstatus pending dengan jumlah yang dibayar masih Rp0.}
+\label{fig:14-phpmyadmin-sesi-pending}
+\end{figure}
+
+\FloatBarrier
+
+\hypertarget{c-hubungkan-pembayaran-ke-palang}{%
+\section{C. Hubungkan pembayaran ke palang}\label{c-hubungkan-pembayaran-ke-palang}}
+
+\hypertarget{16-siapkan-akun-midtrans-sandbox}{%
+\subsection{16. Siapkan akun Midtrans Sandbox}\label{16-siapkan-akun-midtrans-sandbox}}
+
+Buka Dashboard Sandbox langsung dari tautan berikut, lalu masuk dengan akun Midtrans. \href{https://dashboard.sandbox.midtrans.com/settings/config_info}{Access Keys di Dashboard Sandbox}.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Pastikan alamat browser memakai \texttt{dashboard.\allowbreak{}sandbox.\allowbreak{}midtrans.\allowbreak{}com}.
+\item
+  Buka \textbf{Settings \textgreater{} Access Keys}, lalu pilih tab \textbf{Payment}.
+\item
+  Pilih \textbf{Generate server key}, beri nama, lalu pilih izin \textbf{Core API \textgreater{} Write}.
+\item
+  Salin nilai yang diawali \texttt{SB-\allowbreak{}Mid-\allowbreak{}server-\allowbreak{}} ke \texttt{MIDTRANS\_\allowbreak{}SERVER\_\allowbreak{}KEY} pada \texttt{.\allowbreak{}env} di folder backend. Jika sudah mengunduh berkas \texttt{.\allowbreak{}txt} dari dashboard, ambil nilai Server Key dari berkas tersebut. Simpan \texttt{.\allowbreak{}env} dengan Ctrl+S.
+\end{enumerate}
+
+Buka \texttt{.\allowbreak{}env} di \texttt{praktik/\allowbreak{}laravel-\allowbreak{}qris}. Tabel ini menunjukkan nama variabel yang dipakai Laravel.
+
+\begin{center}
+\small\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.34}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.66}}@{}}
+\toprule
+Pengaturan & Dipakai di mana? \\
+\midrule
+Server Key Sandbox dengan izin Core API \textbf{Write} & \texttt{MIDTRANS\_\allowbreak{}SERVER\_\allowbreak{}KEY} di \texttt{.\allowbreak{}env}; mengizinkan backend membuat QRIS dan membaca transaksi \\
+Signature Secret Key Sandbox & \texttt{MIDTRANS\_\allowbreak{}SIGNATURE\_\allowbreak{}SECRET}; memverifikasi notifikasi masuk \\
+Merchant ID & \texttt{MIDTRANS\_\allowbreak{}MERCHANT\_\allowbreak{}ID}; memeriksa identitas merchant pada respons \\
+Client Key & Tidak diperlukan karena contoh memakai Core API dari backend, tanpa Snap.js \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Buat atau simpan Server Key ketika dashboard menampilkannya. Simpan nilai lengkap hanya pada \texttt{.\allowbreak{}env} lokal. Untuk alur \texttt{parking:\allowbreak{}sync}, isi Server Key. Tambahkan Signature Secret jika menguji webhook. Isi Merchant ID bila tersedia agar backend ikut mencocokkan identitas merchant. \href{https://docs.midtrans.com/docs/access-keys}{Dokumentasi Access Keys Midtrans}.
+
+Pada Terminal C:
+
+\begin{samepage}
+\begin{lstlisting}
+php artisan config:clear
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/13-powershell.txt}{Kode online}
+
+\end{samepage}
+
+Hentikan dan jalankan ulang \texttt{parking:\allowbreak{}watch} jika sebelumnya sudah berjalan, karena proses yang lama memegang konfigurasi lama. URL API pada \texttt{config/\allowbreak{}parking.\allowbreak{}php} dikunci ke \texttt{https:\allowbreak{}/\allowbreak{}/\allowbreak{}api.\allowbreak{}sandbox.\allowbreak{}midtrans.\allowbreak{}com/\allowbreak{}v2}.
+
+Jika server Laravel dijalankan dengan \texttt{-\allowbreak{}-\allowbreak{}no-\allowbreak{}reload}, hentikan lalu jalankan ulang server juga setelah mengubah \texttt{.\allowbreak{}env}. Untuk mengikuti tutorial, gunakan perintah \texttt{artisan\allowbreak\ serve} pada langkah 15 tanpa opsi tersebut.
+
+Jika akun atau Server Key belum siap, catat pengujian Sandbox sebagai belum dilakukan. Bukti dari bagian A dan B tetap dapat dikumpulkan.
+
+Cek konfigurasi melalui perintah berikut di Terminal C. Hasilnya menyebut apakah Server Key sudah terisi.
+
+\begin{samepage}
+\begin{lstlisting}
+php artisan parking:doctor
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/14-powershell.txt}{Kode online}
+
+\end{samepage}
+
+Hasilnya juga menampilkan versi dan port database. Coba buat tagihan di langkah 17 untuk memastikan key bisa dipakai.
+
+\hypertarget{17-buat-satu-tagihan-qris-dan-pelajari-permintaannya}{%
+\subsection{17. Buat satu tagihan QRIS dan pelajari permintaannya}\label{17-buat-satu-tagihan-qris-dan-pelajari-permintaannya}}
+
+Buka lagi halaman sesi uji yang dibuat pada langkah 15. Klik \textbf{Buat tagihan QRIS}. Laravel mengirim permintaan HTTPS ke Midtrans dengan Basic Auth memakai Server Key. Password Basic Auth dibiarkan kosong; key hanya berada di server.
+
+Buka \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/app/Services/MidtransClient.php}{MidtransClient.php}. Pada \texttt{charge()}, kenali tiga nilai yang dikirim ke API penyedia.
+
+\begin{samepage}
+\begin{lstlisting}
+{
+  "payment_type": "qris",
+  "transaction_details": {
+    "order_id": "referensi-unik-dari-database",
+    "gross_amount": 1000
+  },
+  "qris": { "acquirer": "gopay" }
+}
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/15-json.txt}{Kode online}
+
+\end{samepage}
+
+Contoh ini memperlihatkan bentuk JSON. \texttt{charge()} mengambil \texttt{order\_\allowbreak{}id} dan \texttt{expected\_\allowbreak{}amount} dari sesi yang tersimpan. \texttt{item\_\allowbreak{}details} pada implementasi menjelaskan tarif praktikum. Endpoint pembuatannya adalah \texttt{POST\allowbreak\ /\allowbreak{}v2/\allowbreak{}charge}; endpoint pemeriksaan adalah \texttt{GET\allowbreak\ /\allowbreak{}v2/\allowbreak{}\{order\_\allowbreak{}id\}/\allowbreak{}status}. Rincian keduanya tersedia pada \href{https://docs.midtrans.com/reference/qris}{referensi QRIS} dan \href{https://docs.midtrans.com/reference/get-transaction-status}{Get Transaction Status}.
+
+Setelah permintaan berhasil, backend menyimpan \texttt{transaction\_\allowbreak{}id}, \texttt{payment\_\allowbreak{}status:\allowbreak{}\allowbreak\ pending}, dan URL gambar QRIS dari \texttt{actions} respons Midtrans. Halaman memuat gambar tersebut. \texttt{amount} tetap 0, karena membuat QRIS belum membayar tagihan.
+
+URL gambar dibaca dari respons penyedia, tanpa menebak pola alamatnya. Kode membatasi URL pada HTTPS dan host API Midtrans yang dikenal. Jangan memasukkan \texttt{qr\_\allowbreak{}string} panjang ke OLED: fungsi QR versi 3 pada firmware latihan tidak cukup untuk payload QRIS. OLED menampilkan QR tautan halaman Laravel; \textbf{QR tautan dan QRIS pembayaran adalah dua QR berbeda}.
+
+Jika server kehilangan koneksi saat membuat tagihan, hasilnya bisa belum pasti. \texttt{PaymentService:\allowbreak{}:\allowbreak{}ensureCharge()} menyimpan percobaan serta mempertahankan \texttt{order\_\allowbreak{}id}. Percobaan berikutnya memeriksa order yang sama dahulu. Jika order sudah ada tetapi URL QR tidak tersedia, aplikasi meminta pemeriksaan pada dashboard; aplikasi tidak membuat order lain untuk menutupi timeout.
+
+Di dashboard Sandbox, cocokkan nomor order dengan database. Tagihan Rp1.000 harus masih \texttt{pending}. Jika halaman menampilkan HTTP 503, baca pesannya untuk menentukan apakah Server Key kosong, izin Core API kurang, atau koneksi HTTPS gagal.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[viewport=65.25bp 34.50bp 648.75bp 411.75bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/15-laravel-tagihan-sandbox.png}
+\caption{QRIS dari Midtrans Sandbox tampil pada tagihan sesi 3. Penagihan Rp1.000 sudah dibuat dan status masih pending. Kode pembayaran pada contoh ini disamarkan.}
+\label{fig:15-laravel-tagihan-sandbox}
+\end{figure}
+
+\hypertarget{18-selesaikan-pembayaran-pada-simulator-resmi}{%
+\subsection{18. Selesaikan pembayaran pada simulator resmi}\label{18-selesaikan-pembayaran-pada-simulator-resmi}}
+
+Mulai dari sesi uji yang QRIS-nya baru dibuat pada langkah 17. Biarkan server Laravel berjalan di Terminal A. Setelah simulator menampilkan \textbf{PAID}, periksa status sesi yang sama dari Terminal C.
+
+Pada browser:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Buka \href{https://simulator.sandbox.midtrans.com/v2/qris/index}{simulator QRIS resmi}. Jika akun lama memakai simulator berbeda, gunakan tautan untuk akun lama pada bagian \textbf{QRIS} di \href{https://docs.midtrans.com/docs/testing-payment-on-sandbox}{panduan pengujian Sandbox}.
+\item
+  Kembali ke halaman sesi Laravel. Salin \textbf{URL gambar QRIS}, bukan URL \texttt{localhost:\allowbreak{}8000/\allowbreak{}p/\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}} dan bukan isi QR tautan OLED.
+\item
+  Pastikan nomor sesi dan nominal Rp1.000 di halaman Laravel. Tempel URL gambar itu ke kolom \textbf{QR Code Image Url} di simulator, lalu klik \textbf{Scan QR}.
+\item
+  Simulator menampilkan \textbf{Reference ID} dari penyedia. Pilih \textbf{GoPay} sebagai issuer, klik \textbf{Pay}, lalu tunggu status \textbf{PAID}. Laravel mencocokkan nominal dan \texttt{order\_\allowbreak{}id} aplikasi melalui API Midtrans.
+\item
+  Kembali ke Terminal C dan jalankan pemeriksaan status di bawah.
+\end{enumerate}
+
+Hasil yang dicari adalah Midtrans \texttt{settlement}, sesi Laravel \texttt{paid}, dan \texttt{amount} berupa bilangan bulat 1000. Halaman browser yang menampilkan pesan sukses sendiri tidak cukup untuk membuka palang.
+
+Pada \textbf{Terminal C}, jalankan perintah berikut. \texttt{\$idUji} berisi ID sesi dari langkah 15. Jika terminal sempat ditutup, gunakan nomor sesi pada halaman Laravel sebagai argumen.
+
+\begin{samepage}
+\begin{lstlisting}
+php artisan parking:sync $idUji
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/16-powershell.txt}{Kode online}
+
+\end{samepage}
+
+Perintah ini tetap mematuhi jeda 10 detik. Tombol \textbf{Periksa ke Midtrans} pada halaman menjalankan pemeriksaan yang sama. Halaman otomatis membaca database setiap 5 detik; pembacaan tersebut tidak memanggil Midtrans.
+
+Kalau ada beberapa sesi yang perlu dipantau, jalankan \texttt{parking:\allowbreak{}watch} di Terminal B. Program ini membuat tagihan yang belum ada dan mengecek status setiap 10 detik. Untuk satu sesi, cukup jalankan \texttt{parking:\allowbreak{}sync}. Tekan Ctrl+C untuk menghentikan \texttt{parking:\allowbreak{}watch}.
+
+\begin{samepage}
+\begin{lstlisting}
+php artisan parking:watch
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/17-powershell.txt}{Kode online}
+
+\end{samepage}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[viewport=28.50bp 228.00bp 791.25bp 496.50bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/16-midtrans-pembayaran-berhasil.png}
+\caption{Simulator resmi menampilkan PAID. Laravel kemudian mengambil status settlement untuk tagihan yang sama.}
+\label{fig:16-midtrans-pembayaran-berhasil}
+\end{figure}
+
+Buka \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/app/Services/PaymentService.php}{PaymentService.php} dan ikuti urutan verifikasi berikut.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \texttt{sync()} meminta status dari API Midtrans menggunakan Server Key backend.
+\item
+  \texttt{applyVerified()} mencocokkan order, transaksi, merchant bila dikonfigurasi, jenis \texttt{qris}, mata uang IDR, serta nominal.
+\item
+  Hanya \texttt{settlement} yang mengisi \texttt{amount} dan mengubah sesi menjadi \texttt{paid}. \texttt{pending} tetap menunggu; \texttt{expire}, \texttt{cancel}, \texttt{deny}, dan \texttt{failure} menjadi \texttt{expired} pada sesi.
+\item
+  Perubahan disimpan dalam transaksi database dengan penguncian baris. Catatan per status memiliki kunci unik agar pengulangan tidak menghasilkan jejak ganda.
+\item
+  Sesi \texttt{paid} atau \texttt{closed} tidak diturunkan menjadi \texttt{pending} oleh notifikasi terlambat.
+\end{enumerate}
+
+Simpan nomor order dan hasil GET API untuk sesi uji. Lanjutkan ke Wokwi setelah API Laravel membaca \texttt{paid} dari database.
+
+\hypertarget{19-uji-koneksi-esp32-ke-laravel}{%
+\subsection{19. Uji koneksi ESP32 ke Laravel}\label{19-uji-koneksi-esp32-ke-laravel}}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/smart_parking_qris/versi/04_http.cpp}{Buka program tahap 4 untuk Laravel}.
+
+Biarkan Laravel dan database tetap berjalan. Buka \textbf{praktik/esp32-qris} sebagai proyek VS Code, lalu buka PowerShell di folder itu. Mulai dari uji koneksi tahap 4 untuk melihat apakah ESP32 sudah bisa mencapai Laravel.
+
+\begin{samepage}
+\begin{lstlisting}
+Copy-Item .\versi\04_http.cpp .\src\main.cpp
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/18-powershell.txt}{Kode online}
+
+\end{samepage}
+
+Perintah di atas menyalin program tahap 4 ke \texttt{src/\allowbreak{}main.\allowbreak{}cpp}. Tekan F1 lalu pilih \textbf{PlatformIO: Build}. Perintah \texttt{pio\allowbreak\ run} juga bisa dipakai dari terminal PlatformIO.
+
+Buka \texttt{include/\allowbreak{}config.\allowbreak{}h} dan periksa dua alamat berikut:
+
+\begin{samepage}
+\begin{lstlisting}
+#define PARKING_API_BASE "http://host.wokwi.internal:8000"
+#define PARKING_QR_BASE "http://localhost:8000/p/"
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/19-cpp.txt}{Kode online}
+
+\end{samepage}
+
+ESP32 memakai \texttt{host.\allowbreak{}wokwi.\allowbreak{}internal} untuk menjangkau laptop lewat gateway Wokwi. Browser di laptop membuka \texttt{localhost}. Buka halaman pembayaran dari laptop yang menjalankan Laravel.
+
+Setelah build berhasil, tekan \textbf{Ctrl+Shift+P}, pilih \textbf{Wokwi: Start Simulator}. Tunggu Wi-Fi \texttt{Wokwi-\allowbreak{}GUEST} tersambung. Serial Monitor harus mencetak \texttt{HEALTH\allowbreak\ http=\allowbreak{}200\allowbreak\ valid=\allowbreak{}YA} dengan mode \texttt{midtrans\_\allowbreak{}sandbox}.
+
+Kalau Serial Monitor menunjukkan \texttt{-\allowbreak{}1}, cek apakah Laravel aktif pada port 8000 dan simulator dibuka dari VS Code. Jika HTTP 404, cocokkan alamat dasar di \texttt{include/\allowbreak{}config.\allowbreak{}h}. ESP32 membaca \texttt{/\allowbreak{}health}. Untuk mengecek Laravel beserta database dari Terminal C, gunakan \texttt{/\allowbreak{}api/\allowbreak{}health}.
+
+Setelah Serial Monitor menampilkan HTTP 200, hentikan simulator sebelum mengganti program.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[viewport=267.75bp 22.50bp 798.75bp 178.50bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/17-api-laravel-terhubung.png}
+\caption{ESP32 di Wokwi membaca health HTTP 200 dari Laravel lokal melalui gateway VS Code.}
+\label{fig:17-api-laravel-terhubung}
+\end{figure}
+
+\hypertarget{20-jalankan-palang-dengan-pembayaran-sandbox}{%
+\subsection{20. Jalankan palang dengan pembayaran Sandbox}\label{20-jalankan-palang-dengan-pembayaran-sandbox}}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/smart_parking_qris/versi/05_lengkap.cpp}{Buka program tahap 5 untuk Laravel}.
+
+Pada Terminal D, folder firmware:
+
+\begin{samepage}
+\begin{lstlisting}
+Copy-Item .\versi\05_lengkap.cpp .\src\main.cpp
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/20-powershell.txt}{Kode online}
+
+\end{samepage}
+
+Tekan F1 lalu pilih \textbf{PlatformIO: Build}. Sambil menunggu kompilasi, buka \texttt{src/\allowbreak{}main.\allowbreak{}cpp} dan cari tiga fungsi yang menghubungkan firmware ke Laravel.
+
+\begin{center}
+\small\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.23}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.36}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.41}}@{}}
+\toprule
+Fungsi & Persiapan yang dipakai & Keluaran yang diperiksa \\
+\midrule
+\texttt{createSession()} & Wi-Fi, alamat API, perangkat, dan boot ID & ID sesi serta status \texttt{pending} \\
+\texttt{checkPayment()} & ID sesi yang berhasil dibuat & ID, perangkat, boot, status \texttt{paid}, nominal integer 1000, dan IDR harus cocok \\
+\texttt{closeSession()} & Sesi yang sudah selesai dilewati kendaraan & HTTP 200; permintaan diulang jika server terputus \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\texttt{parking\_\allowbreak{}logic.\allowbreak{}h} mengatur kapan palang bergerak. Palang keluar baru boleh membuka ketika \texttt{checkPayment()} menerima status lunas untuk sesi ESP32 yang sedang aktif.
+
+Setelah build selesai, mulai Wokwi. Coba urutan masuk, tunggu, dan keluar seperti pada demo. Gunakan ID dari Serial Monitor dan bayar tagihannya di simulator Midtrans seperti pada langkah 18.
+
+\begin{center}
+\small\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.23}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.36}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.41}}@{}}
+\toprule
+Langkah & Tindakan & Hasil yang harus terlihat \\
+\midrule
+1 & Atur sensor pada 100 cm. Tunggu keadaan \texttt{KOSONG}. & Palang tertutup, belum ada sesi baru \\
+2 & Tekan tombol masuk sekitar setengah detik, lalu lepas. & Serial mencetak ID sesi baru; keadaan \texttt{MASUK}; palang membuka \\
+3 & Ubah jarak sensor menjadi 10 cm, mewakili mobil menempati area. & Sensor membaca mobil; sesi yang sama tetap aktif \\
+4 & Tekan tombol lagi sekitar setengah detik, lalu lepas. & Keadaan \texttt{TUNGGU\_\allowbreak{}BAYAR}; palang tertutup; OLED menampilkan tautan halaman sesi \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Setelah palang menutup, gunakan ID sesi tadi untuk membuka tagihan dan menyelesaikan pembayaran.
+
+\begin{center}
+\small\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.23}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.36}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.41}}@{}}
+\toprule
+Langkah & Tindakan & Hasil yang harus terlihat \\
+\midrule
+5 & Buka \texttt{http:\allowbreak{}/\allowbreak{}/\allowbreak{}localhost:\allowbreak{}8000}, pilih ID dari ESP32, lalu klik \textbf{Buat tagihan QRIS} jika belum ada tagihan. & QRIS tagihan sesi ESP32 tampil dengan nominal Rp1.000 \\
+6 & Bayar di simulator resmi seperti langkah 18. Jalankan \texttt{php\allowbreak\ artisan\allowbreak\ parking:\allowbreak{}sync\allowbreak\ ID} di terminal backend dengan mengganti \texttt{ID} sesuai Serial Monitor, atau tunggu \texttt{parking:\allowbreak{}watch}. & Midtrans mengembalikan \texttt{settlement} dan Laravel menyimpan \texttt{paid} \\
+7 & Tunggu ESP32 membaca API. Jangan menekan tombol untuk membuka palang keluar. & Serial mencetak \texttt{cocok=\allowbreak{}YA}, keadaan \texttt{KELUAR}, servo membuka otomatis \\
+8 & Ubah sensor menjadi 100 cm dan biarkan stabil sedikitnya 2 detik. & Palang menutup; ESP32 mengirim close; database menjadi \texttt{closed} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Tahan tombol sebentar agar melewati debounce 40 ms. Kalau kesulitan menahan klik, coba Ctrl+klik agar tombol tetap ditekan, lalu klik lagi untuk melepas. Jika latihan memakai sakelar uji GPIO, sebutkan pada laporan.
+
+Klik HC-SR04 dan ubah \textbf{Distance}. Jarak sampai 15 cm berarti petak terisi. Untuk mengakhiri sesi, biarkan jarak minimal 20 cm selama dua detik.
+
+Setelah palang menutup, buka phpMyAdmin lalu jalankan perintah ini di tab \textbf{SQL} untuk melihat hasilnya.
+
+\begin{samepage}
+\begin{lstlisting}
+SELECT id, device_id, boot_id, status, expected_amount,
+       amount, currency, order_id, payment_status, paid_at, closed_at
+FROM parking_sessions
+ORDER BY id DESC LIMIT 10;
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/21-sql.txt}{Kode online}
+
+\end{samepage}
+
+Sesi ESP32 yang baru diuji harus \texttt{closed}, \texttt{amount\allowbreak\ =\allowbreak{}\allowbreak\ 1000}, \texttt{currency\allowbreak\ =\allowbreak{}\allowbreak\ IDR}, dan \texttt{payment\_\allowbreak{}status\allowbreak\ =\allowbreak{}\allowbreak\ settlement}. Cocokkan order dengan dashboard Midtrans. Query ini hanya membaca data.
+
+Pada uji 28 November 2026, Wokwi membuat sesi 3. Setelah \textbf{Pay} di simulator, penyusun menjalankan \texttt{php\allowbreak\ artisan\allowbreak\ parking:\allowbreak{}sync\allowbreak\ 3} satu kali. ESP32 membaca hasilnya dan membuka palang tanpa penekanan tombol keluar. Masukan masuk dan tutup menggunakan sakelar GPIO5 sementara untuk menahan sinyal selama debounce. Diagram utama memakai tombol asli.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[viewport=39.00bp 27.75bp 547.50bp 135.00bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/18-qris-kendaraan-masuk.png}
+\caption{Saat masuk, Serial Monitor menampilkan ID sesi ESP32 dan tautan pada port 8000. Buka tagihan untuk ID yang tercetak saat praktik.}
+\label{fig:18-qris-kendaraan-masuk}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[viewport=39.00bp 28.50bp 465.00bp 129.75bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/19-qris-menunggu-bayar.png}
+\caption{Pada jarak 10 cm, ESP32 masuk ke TUNGGU\_BAYAR. Servo berada pada sudut 180 derajat dan status sesi masih pending.}
+\label{fig:19-qris-menunggu-bayar}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\raisebox{-.5\height}{\includegraphics[viewport=357.75bp 240.75bp 579.75bp 479.25bp,clip,width=.36\linewidth]{screenshots/20-qris-palang-keluar.png}}
+\hfill
+\raisebox{-.5\height}{\includegraphics[viewport=39.00bp 41.25bp 334.50bp 100.50bp,clip,width=.60\linewidth]{screenshots/20-qris-palang-keluar.png}}
+
+\caption{Respons paid yang cocok membuat ESP32 berpindah dari TUNGGU\_BAYAR ke KELUAR dan menggerakkan servo ke sudut 0 derajat.}
+\label{fig:20-qris-palang-keluar}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[viewport=39.00bp 27.75bp 456.00bp 126.00bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/21-qris-sesi-ditutup.png}
+\caption{Sesudah jarak kembali ke 100 cm, Serial Monitor mencatat servo 180° dan konfirmasi bahwa Laravel menerima penutupan sesi.}
+\label{fig:21-qris-sesi-ditutup}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[viewport=216.00bp 201.75bp 882.75bp 488.25bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/22-phpmyadmin-sesi-closed.png}
+\caption{Setelah sensor membaca area kosong, sesi 3 tercatat closed di XAMPP dengan amount 1000, mata uang IDR, dan status Midtrans settlement.}
+\label{fig:22-phpmyadmin-sesi-closed}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[viewport=66.00bp 34.50bp 714.75bp 422.25bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/23-laravel-sesi-selesai.png}
+\caption{Muat ulang halaman sesi. Contoh ini menampilkan Selesai, settlement, dan Rp1.000 terverifikasi untuk sesi yang sama.}
+\label{fig:23-laravel-sesi-selesai}
+\end{figure}
+
+\hypertarget{21-kumpulkan-bukti-dari-kedua-percobaan}{%
+\subsection{21. Kumpulkan bukti dari kedua percobaan}\label{21-kumpulkan-bukti-dari-kedua-percobaan}}
+
+Gunakan satu tabel untuk mencatat hasil demo dan Sandbox. Untuk masing-masing percobaan, simpan ID sesi, tangkapan layar saat \texttt{TUNGGU\_\allowbreak{}BAYAR} dan \texttt{KELUAR}, serta status \texttt{closed}. Sertakan pembacaan 10 cm saat slot terisi, 100 cm saat kosong, dan sudut palang yang terlihat pada Serial Monitor.
+
+Pada baris demo, tunjukkan bahwa sesi masih terbaca dari SQLite setelah server Python dimulai ulang. Pada baris Sandbox, catat order Midtrans, status \texttt{settlement}, nominal Rp1.000, metode pemeriksaan seperti \texttt{parking:\allowbreak{}sync}, dan hasil query MySQL atau MariaDB. Cocokkan ID sesi ESP32 di Serial Monitor, API, dan database. Jika menguji webhook, catat hasilnya sendiri. Hindari menampilkan nilai dari \texttt{.\allowbreak{}env} atau header Authorization pada laporan.
+
+Pilih satu kondisi gagal dari \protect\hyperlink{lampiran-c-pengujian-tambahan-dan-webhook}{Lampiran C}. Catat mengapa palang tetap tertutup dan tindakan yang memulihkan sistem.
+
+\hypertarget{lampiran-a-uji-api-demo-dari-powershell}{%
+\section{Lampiran A. Uji API demo dari PowerShell}\label{lampiran-a-uji-api-demo-dari-powershell}}
+
+Latihan ini memperlihatkan isi permintaan dan perubahan data pada server. Gunakan \textbf{PowerShell di Terminal B VS Code}, dari akar \texttt{esp32-\allowbreak{}demo}. Terminal A tetap menjalankan \texttt{python\allowbreak\ server/\allowbreak{}server\_\allowbreak{}demo.\allowbreak{}py}. Perintah berikut khusus PowerShell; jangan menempelkannya pada Serial Monitor, editor C++, atau phpMyAdmin. Server ini memakai SQLite dan tidak memerlukan phpMyAdmin.
+
+Pertama, simpan alamat server pada variabel dan periksa health:
+
+\begin{samepage}
+\begin{lstlisting}
+$apiLocal = 'http://127.0.0.1:8765'
+Invoke-RestMethod "$apiLocal/health"
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/dasar/07-powershell.txt}{Kode online}
+
+\end{samepage}
+
+Hasilnya memuat status ok dan mode demo\_local. Jika koneksi ditolak, periksa Terminal A sebelum membuat sesi.
+
+Buat ID boot baru untuk percobaan ini. \texttt{ConvertTo-\allowbreak{}Json} mengubah data yang disiapkan di PowerShell menjadi JSON. Simpan pengaturan POST di \texttt{\$opsiPost} agar bisa dipakai lagi.
+
+\begin{samepage}
+\begin{lstlisting}
+$bootUji = [guid]::NewGuid().ToString('N')
+$body = @{device_id='uji-laptop'; boot_id=$bootUji} | ConvertTo-Json
+$opsiPost = @{Method='Post'; ContentType='application/json'}
+$sesi = Invoke-RestMethod "$apiLocal/api/sessions" @opsiPost -Body $body
+$sesi
+$idUji = $sesi.id
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/dasar/08-powershell.txt}{Kode online}
+
+\end{samepage}
+
+Catat id yang dikembalikan. Status awal harus pending, amount 0, dan currency IDR. Field amount pada demo mencatat nominal yang sudah dibayar; tarif latihan tetap Rp1.000. Setelah penandaan lunas berhasil, amount berubah menjadi 1000. Penanda boot baru membuat percobaan ini terpisah dari sesi sebelumnya. Mengirim payload identik sebelum sesi kedaluwarsa mengembalikan sesi yang sama.
+
+Baca sesi tersebut dengan GET. Nomor pada URL berasal dari respons server, bukan angka yang ditebak:
+
+\begin{samepage}
+\begin{lstlisting}
+Invoke-RestMethod "$apiLocal/api/sessions/$idUji"
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/dasar/09-powershell.txt}{Kode online}
+
+\end{samepage}
+
+Tandai lunas dengan POST nominal 1000. Ini hanya mengubah status demo pada database; tidak memindahkan uang:
+
+\begin{samepage}
+\begin{lstlisting}
+$urlBayar = "$apiLocal/api/sessions/$idUji/pay"
+Invoke-RestMethod $urlBayar @opsiPost -Body '{"amount":1000}'
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/dasar/10-powershell.txt}{Kode online}
+
+\end{samepage}
+
+Respons harus berstatus paid. Baca kembali sesi dengan perintah GET sebelumnya untuk memastikan perubahan sudah tersimpan. Halaman \texttt{http:\allowbreak{}/\allowbreak{}/\allowbreak{}localhost:\allowbreak{}8765/\allowbreak{}} juga menampilkan sesi terbaru.
+
+Tutup sesi setelah pembayaran demo. Endpoint ini menolak sesi yang belum lunas:
+
+\begin{samepage}
+\begin{lstlisting}
+$urlTutup = "$apiLocal/api/sessions/$idUji/close"
+Invoke-RestMethod $urlTutup @opsiPost -Body '{}'
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/dasar/11-powershell.txt}{Kode online}
+
+\end{samepage}
+
+Respons harus berstatus closed. Untuk memeriksa persistensi, hentikan server di Terminal A dengan Ctrl+C dan jalankan lagi dengan perintah yang sama. Pada Terminal B yang tetap terbuka, jalankan GET sekali lagi; id dan status closed harus tetap terbaca. Data tersimpan pada \texttt{server/\allowbreak{}demo.\allowbreak{}sqlite} di laptop.
+
+Permintaan pada latihan ini berasal dari PowerShell. Pada tahap 5, \texttt{createSession()}, \texttt{checkPayment()}, dan \texttt{closeSession()} membuat permintaan sejenis dari ESP32. Keberhasilan latihan PowerShell membuktikan server dan penyimpanan bekerja; koneksi simulator diperiksa terpisah pada tahap 4.
+
+Jika dilakukan setelah menyelesaikan bagian C, kembali ke proyek \texttt{esp32-\allowbreak{}demo} dan jalankan server Python pada port 8765. Bandingkan bentuk permintaan POST/GET dengan langkah 15. Kedua server menyimpan sesi pada database masing-masing.
+
+\FloatBarrier
+
+\hypertarget{lampiran-b-telusuri-dan-tulis-ulang-fungsi}{%
+\section{Lampiran B. Telusuri dan tulis ulang fungsi}\label{lampiran-b-telusuri-dan-tulis-ulang-fungsi}}
+
+Ikuti lampiran \textbf{Latihan menulis fungsi} atau buka \texttt{LATIHAN\_\allowbreak{}KODE.\allowbreak{}md}. Ketik ulang fungsi dalam salinan proyek agar kode utama masih dapat dipakai untuk membandingkan hasil. Gunakan tautan di bawah untuk memeriksa setiap bagian.
+
+Paket sudah memuat seluruh implementasi. Jika ingin membangun ulang sambil belajar, siapkan dependensinya dengan urutan ini agar tiap fungsi memiliki bahan yang diperlukan:
+
+\begin{center}
+\small\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.23}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.36}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.41}}@{}}
+\toprule
+Urutan & Berkas & Yang dipahami sebelum lanjut \\
+\midrule
+1 & \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/.env.example}{.env.example}, \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/config/parking.php}{parking.php} & Pemisahan konfigurasi database, key provider, perangkat, dan tarif \\
+2 & \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/database/migrations/2026_11_28_000000_create_parking_tables.php}{Migrasi tabel parkir} & Hubungan identitas sesi dengan order dan catatan pembayaran \\
+3 & \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/app/Models/ParkingSession.php}{ParkingSession.php}, \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/app/Models/PaymentEvent.php}{PaymentEvent.php} & Cast integer, timestamp, relasi event, dan JSON untuk ESP32 \\
+4 & \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/app/Http/Controllers/ParkingController.php}{ParkingController.php}, \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/routes/api.php}{api.php} & Validasi masuk, sesi idempotent, GET database, dan close hanya setelah lunas \\
+5 & \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/app/Services/MidtransClient.php}{MidtransClient.php} & Basic Auth, payload charge, timeout, dan endpoint status Sandbox \\
+6 & \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/app/Services/PaymentService.php}{PaymentService.php} & Charge tidak ganda, pencocokan data, signature, penguncian, dan aturan lunas \\
+7 & \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/app/Http/Controllers/PaymentPageController.php}{PaymentPageController.php}, \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/routes/web.php}{web.php}, \href{https://github.com/akhiyarwaladi/mk38-iot-lab/tree/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/resources/views}{tampilan Blade} & Halaman QRIS, formulir dengan CSRF, pesan galat, dan pembacaan status \\
+8 & \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/app/Console/Commands/ParkingWatch.php}{ParkingWatch.php}, \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/app/Console/Commands/ParkingSync.php}{ParkingSync.php} & Pemeriksaan status provider di backend; tidak dilakukan setiap polling ESP32 \\
+9 & \href{https://github.com/akhiyarwaladi/mk38-iot-lab/tree/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/smart_parking_qris/versi}{Firmware tahap 1--5} & Sensor dahulu, tombol dan servo, OLED, HTTP, lalu gabungan lengkap \\
+10 & \href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/tests/Feature/ParkingPaymentTest.php}{ParkingPaymentTest.php} & Pembuktian aturan pembayaran dan penolakan input yang salah \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Untuk pendalaman firmware tahap 1 sampai 3, lihat langkah 4--6 pada bagian A. Pin pada integrasi ini tetap: TRIG 13, ECHO 12, tombol 5, servo 14, RGB 4/2/15, dan I2C OLED 21/22. Backend baru mengganti sumber pembayaran; pengendali sensor dan palang tetap dipelajari sebelum digabungkan dengan API.
+
+Mulai latihan ini setelah menyelesaikan pengaturan PHP dan database pada langkah 12--14. Jika mengetik ulang, gunakan salinan proyek. Hentikan Laravel utama sebelum menyalakan salinan pada port 8000. Gunakan database latihan terpisah jika ingin mengubah kode dan membuat data uji.
+
+\hypertarget{b1-terima-dua-identitas-sebelum-menyimpan-sesi}{%
+\subsection{B1. Terima dua identitas sebelum menyimpan sesi}\label{b1-terima-dua-identitas-sebelum-menyimpan-sesi}}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/app/Http/Controllers/ParkingController.php}{Buka berkas lengkap}.
+
+Buka \texttt{app/\allowbreak{}Http/\allowbreak{}Controllers/\allowbreak{}ParkingController.\allowbreak{}php}. Controller menerima permintaan HTTP. Laravel memasukkan objek \texttt{Request} ke method \texttt{create()}. Siapkan import berikut di atas class:
+
+\begin{samepage}
+\begin{lstlisting}
+use App\Models\ParkingSession;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/latihan/01-php.txt}{Kode online}
+
+\end{samepage}
+
+\texttt{ParkingSession} mewakili tabel yang sudah dibuat migrasi. \texttt{Str} dipakai untuk membuat order unik. \texttt{Rule} membatasi perangkat yang diizinkan. Import tidak menjalankan fungsi; import membantu PHP menemukan class ketika method dipanggil.
+
+Mulai isi \texttt{create()} dari pemeriksaan input:
+
+\begin{samepage}
+\begin{lstlisting}
+$input = $request->validate([
+    'device_id' => ['required', 'string', Rule::in([config('parking.device_id')])],
+    'boot_id' => ['required', 'string', 'max:64', 'regex:/^[A-Za-z0-9_-]+$/D'],
+    'amount' => 'prohibited',
+    'expected_amount' => 'prohibited',
+    'status' => 'prohibited',
+    'currency' => 'prohibited',
+]);
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/latihan/02-php.txt}{Kode online}
+
+\end{samepage}
+
+\texttt{required} menolak identitas yang kosong. Pola boot hanya menerima huruf, angka, garis bawah, dan tanda hubung. \texttt{prohibited} menolak nominal atau status yang dikirim klien. Tarif diambil dari backend agar permintaan ESP32 tidak dapat memilih harga sendiri.
+
+Saat mencoba kode di salinan proyek, pakai baris ini untuk melihat hasil validasi sebelum data disimpan.
+
+\begin{samepage}
+\begin{lstlisting}
+return response()->json($input);
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/latihan/03-php.txt}{Kode online}
+
+\end{samepage}
+
+Kirim payload langkah 15. Respons sementara hanya memuat identitas yang diterima, \textbf{belum membuat sesi}. Tambahkan \texttt{"status":\allowbreak{}"paid"} pada payload untuk membuktikan HTTP 422. Setelah paham validasi, hapus \texttt{return} sementara sebelum mulai latihan B2 agar baris berikutnya dapat dijalankan.
+
+\hypertarget{b2-tambahkan-penyimpanan-yang-tidak-menggandakan-sesi}{%
+\subsection{B2. Tambahkan penyimpanan yang tidak menggandakan sesi}\label{b2-tambahkan-penyimpanan-yang-tidak-menggandakan-sesi}}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/app/Http/Controllers/ParkingController.php}{Buka berkas lengkap}.
+
+Setelah blok validasi, pilih hanya dua field identitas:
+
+\begin{samepage}
+\begin{lstlisting}
+$identity = array_intersect_key($input, array_flip(['device_id', 'boot_id']));
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/latihan/04-php.txt}{Kode online}
+
+\end{samepage}
+
+Ini membuat parameter pencarian tetap berisi \texttt{device\_\allowbreak{}id} dan \texttt{boot\_\allowbreak{}id}. Tambahkan pencarian atau penyimpanan:
+
+\begin{samepage}
+\begin{lstlisting}
+$session = ParkingSession::query()->firstOrCreate($identity, [
+    'order_id' => 'PARK-'.Str::uuid(),
+    'expected_amount' => config('parking.price'),
+]);
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/latihan/05-php.txt}{Kode online}
+
+\end{samepage}
+
+Argumen pertama adalah identitas yang dicari. Argumen kedua adalah nilai tambahan bila baris baru harus dibuat. Kendala unik pasangan perangkat dan boot pada migrasi melengkapi aturan ini di database, termasuk saat permintaan tiba hampir bersamaan.
+
+Lengkapi akhir method:
+
+\begin{samepage}
+\begin{lstlisting}
+$created = $session->wasRecentlyCreated;
+$session->refresh();
+return response()->json($session->deviceResponse(), $created ? 201 : 200);
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/latihan/06-php.txt}{Kode online}
+
+\end{samepage}
+
+\texttt{refresh()} mengambil nilai awal yang ditetapkan database, termasuk status \texttt{pending} dan nominal 0. HTTP 201 berarti baru dibuat; HTTP 200 berarti sesi yang sama ditemukan. \texttt{deviceResponse()} menentukan field yang boleh keluar sebagai JSON.
+
+Cocokkan method yang sekarang terbentuk dengan \texttt{create()} lengkap pada paket. Pastikan route \texttt{POST\allowbreak\ /\allowbreak{}api/\allowbreak{}sessions} menunjuk controller tersebut, dan \texttt{bootstrap/\allowbreak{}app.\allowbreak{}php} memuat \texttt{routes/\allowbreak{}api.\allowbreak{}php}. Keduanya sudah disiapkan pada paket. Kirim payload yang sama dua kali: ID harus sama dan database hanya menambah satu baris.
+
+\hypertarget{b3-pisahkan-pembacaan-database-dari-pemeriksaan-midtrans}{%
+\subsection{B3. Pisahkan pembacaan database dari pemeriksaan Midtrans}\label{b3-pisahkan-pembacaan-database-dari-pemeriksaan-midtrans}}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/app/Http/Controllers/ParkingController.php}{Buka berkas lengkap}.
+
+Method GET yang dipanggil firmware pendek karena hanya membaca sesi:
+
+\begin{samepage}
+\begin{lstlisting}
+public function show(ParkingSession $session)
+{
+    return response()->json($session->deviceResponse())
+        ->header('Cache-Control', 'no-store');
+}
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/latihan/07-php.txt}{Kode online}
+
+\end{samepage}
+
+Laravel mengisi \texttt{\$session} dari parameter \texttt{\{session\}} pada route melalui model binding. Nomor yang tidak ditemukan menghasilkan HTTP 404. \texttt{no-\allowbreak{}store} meminta klien tidak memakai respons lama sebagai cache pembayaran.
+
+Sebelum menambahkan Midtrans, buktikan tiga hal: POST membuat sesi pending, GET membaca ID yang sama, dan close pending ditolak. Gunakan perintah pada langkah 15. Ketiganya dapat dipelajari tanpa Server Key.
+
+\hypertarget{b4-bentuk-permintaan-tagihan-dari-data-yang-tersimpan}{%
+\subsection{B4. Bentuk permintaan tagihan dari data yang tersimpan}\label{b4-bentuk-permintaan-tagihan-dari-data-yang-tersimpan}}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/app/Services/MidtransClient.php}{Buka berkas lengkap}.
+
+Siapkan Server Key Sandbox dahulu. Buka \texttt{app/\allowbreak{}Services/\allowbreak{}MidtransClient.\allowbreak{}php}. Service ini memusatkan koneksi HTTPS, Basic Auth, timeout, dan pembacaan respons sehingga controller tidak mengulangi pengaturan jaringan.
+
+Data inti untuk satu tagihan:
+
+\begin{samepage}
+\begin{lstlisting}
+'payment_type' => 'qris',
+'transaction_details' => [
+    'order_id' => $session->order_id,
+    'gross_amount' => $session->expected_amount,
+],
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/latihan/08-php.txt}{Kode online}
+
+\end{samepage}
+
+Order berasal dari langkah 2, sementara nominal berasal dari konfigurasi tarif. Keduanya tidak diketik kembali pada halaman pembayaran. Method \texttt{charge()} memasukkan data itu bersama \texttt{item\_\allowbreak{}details} dan acquirer ke helper \texttt{request()}.
+
+Pada helper, baca pengaturan koneksi ini sebelum melihat baris POST:
+
+\begin{samepage}
+\begin{lstlisting}
+$request = Http::acceptJson()->asJson()->withBasicAuth($key, '')
+    ->connectTimeout(3)->timeout(8)->withoutRedirecting();
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/latihan/09-php.txt}{Kode online}
+
+\end{samepage}
+
+\texttt{acceptJson()} meminta respons JSON; \texttt{asJson()} mengirim body JSON. \texttt{withBasicAuth()} menambahkan otorisasi ke Midtrans, dengan password kosong sesuai kontrak API. Batas koneksi dan waktu respons mencegah aplikasi menunggu tanpa akhir. Redirect tidak diikuti agar permintaan berotorisasi tetap menuju endpoint yang ditentukan.
+
+Jalankan pembentukan tagihan melalui tombol halaman atau \texttt{parking:\allowbreak{}watch}, yang sudah memakai \texttt{PaymentService:\allowbreak{}:\allowbreak{}ensureCharge()}. Jangan membuat route baru yang memanggil \texttt{charge()} mentah berulang: service menyimpan percobaan dan memeriksa order yang sama setelah timeout.
+
+Hasil yang diperiksa pada langkah ini baru \texttt{pending}, transaction ID, dan URL QRIS. Status itu belum memberikan izin membuka palang keluar.
+
+\hypertarget{b5-susun-syarat-lunas-sebelum-menulis-pembaruan-database}{%
+\subsection{B5. Susun syarat lunas sebelum menulis pembaruan database}\label{b5-susun-syarat-lunas-sebelum-menulis-pembaruan-database}}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/parking_qris_laravel/app/Services/PaymentService.php}{Buka berkas lengkap}.
+
+Buka \texttt{PaymentService:\allowbreak{}:\allowbreak{}applyVerified()}. Method ini menerima respons langsung dari Midtrans. Urutan pemeriksaannya adalah identitas order dan transaksi, nominal, IDR, jenis QRIS, merchant jika dikonfigurasi, status transaksi, serta fraud status jika tersedia.
+
+Nominal API Midtrans berupa string desimal, misalnya \texttt{"1000.\allowbreak{}00"}. Firmware mengharapkan integer \texttt{1000} pada API Laravel. Karena itu, kode memeriksa bentuk nominal dahulu dan membandingkan bagian rupiahnya dengan tagihan. Jangan mengandalkan \texttt{(int)} untuk menerima semua bentuk angka: \texttt{"1000.\allowbreak{}99"} akan terpotong menjadi 1000 jika langsung dikonversi.
+
+Setelah seluruh pemeriksaan lolos, bagian berikut menyiapkan perubahan lunas:
+
+\begin{samepage}
+\begin{lstlisting}
+if ($status === 'settlement') {
+    $changes += [
+        'status' => 'paid',
+        'amount' => $locked->expected_amount,
+        'paid_at' => now(),
+    ];
+}
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/latihan/10-php.txt}{Kode online}
+
+\end{samepage}
+
+Blok ini berada \textbf{di dalam transaksi database setelah penguncian baris}, bukan route yang menerima status dari browser. Baca \texttt{DB:\allowbreak{}:\allowbreak{}transaction()} dan \texttt{lockForUpdate()} di sekelilingnya. Penguncian membuat pembaruan pada sesi yang sama diproses berurutan. Jika sesi sudah \texttt{paid} atau \texttt{closed}, method mengembalikannya tanpa menurunkan status.
+
+Sebelum mencoba ESP32, jalankan tes otomatis dengan database tes terpisah. Periksa tes yang mengirim nominal 999, transaction ID berbeda, mata uang USD, dan payload webhook settlement ketika respons provider masih pending. Semua harus mempertahankan \texttt{amount} 0. Jalankan transaksi Sandbox seperti langkah 18 setelah tes lulus.
+
+\hypertarget{b6-gabungkan-pemeriksaan-pembayaran-pada-firmware}{%
+\subsection{B6. Gabungkan pemeriksaan pembayaran pada firmware}\label{b6-gabungkan-pemeriksaan-pembayaran-pada-firmware}}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/smart_parking_qris/versi/05_lengkap.cpp}{Buka berkas lengkap}.
+
+Fungsi \texttt{createSession()} sudah menghasilkan \texttt{sessionId}. Wi-Fi, alamat API, serta tarif juga sudah disiapkan dalam \texttt{config.\allowbreak{}h}. Buka \texttt{versi/\allowbreak{}05\_\allowbreak{}lengkap.\allowbreak{}cpp}, lalu baca \texttt{checkPayment()} dalam dua bagian.
+
+Bagian pertama mengambil dan membaca respons:
+
+\begin{samepage}
+\begin{lstlisting}
+String reply;
+int code = api("/api/sessions/" + sessionId, "", reply);
+JsonDocument json;
+if (code != 200 || deserializeJson(json, reply)) {
+  return false;
+}
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/latihan/11-cpp.txt}{Kode online}
+
+\end{samepage}
+
+Permintaan gagal atau JSON rusak menghasilkan \texttt{false}. Respons tersebut tidak boleh dianggap lunas. Pada implementasi lengkap, pesan Serial juga mencatat kegagalan agar penyebabnya dapat dilihat.
+
+Bagian kedua mencocokkan seluruh field, lalu mengembalikan hasil pemeriksaannya:
+
+\begin{samepage}
+\begin{lstlisting}
+bool valid = json["id"].is<int>() &&
+    String(json["id"].as<int>()) == sessionId &&
+    json["device_id"] == DEVICE_ID && json["boot_id"] == bootId &&
+    json["status"] == "paid" && json["amount"].is<int>() &&
+    json["amount"].as<int>() == PRICE && json["currency"] == "IDR";
+return valid;
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/latihan/12-cpp.txt}{Kode online}
+
+\end{samepage}
+
+Periksa semua operator \texttt{\&\&}: setiap syarat harus benar. \texttt{json["amount"].\allowbreak{}is<int>()} mencegah string \texttt{"1000"} diterima sebagai tipe yang sama dengan integer 1000 pada kontrak firmware. Perbandingan perangkat dan boot menolak pembayaran sesi lain walaupun nominalnya sama.
+
+Terakhir, telusuri hasil \texttt{checkPayment()} ke \texttt{parking\_\allowbreak{}logic.\allowbreak{}h}. Saat keadaan \texttt{WAIT\_\allowbreak{}PAYMENT}, hasil lunas yang cocok mengizinkan transisi ke \texttt{EXITING}. Fungsi \texttt{paint()} baru menggerakkan servo berdasarkan keadaan tersebut. Inilah hubungan bertahap dari data provider, database, JSON, pemeriksaan firmware, lalu palang.
+
+Jalankan urutan masuk, tunggu, bayar Sandbox, dan keluar pada langkah 20. Catat ID sesi serta order yang sama di semua bukti.
+
+\FloatBarrier
+
+\hypertarget{lampiran-c-pengujian-tambahan-dan-webhook}{%
+\section{Lampiran C. Pengujian tambahan dan webhook}\label{lampiran-c-pengujian-tambahan-dan-webhook}}
+
+\hypertarget{c1-uji-kondisi-gagal}{%
+\subsection{C1. Uji kondisi gagal}\label{c1-uji-kondisi-gagal}}
+
+Untuk mengulang uji API demo, jalankan \texttt{python\allowbreak\ -\allowbreak{}m\allowbreak\ unittest\allowbreak\ discover\allowbreak\ -\allowbreak{}s\allowbreak\ tests\allowbreak\ -\allowbreak{}p\allowbreak\ test\_\allowbreak{}server.\allowbreak{}py\allowbreak\ -\allowbreak{}v} dari Terminal B pada folder \texttt{esp32-\allowbreak{}demo}. Tes itu membuat database sementara. Uji kelas \texttt{Parking} dan \texttt{Button} tersedia di \texttt{praktik/\allowbreak{}esp32-\allowbreak{}demo/\allowbreak{}tests/\allowbreak{}README.\allowbreak{}md}.
+
+Gunakan langkah berikut untuk backend Laravel.
+
+Lakukan pengujian berikut pada sesi praktikum Laravel baru. Jangan mengedit baris aplikasi menjadi \texttt{paid} sebagai pengganti pembayaran provider.
+
+\begin{center}
+\small\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.34}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.66}}@{}}
+\toprule
+Kondisi & Hasil yang diharapkan \\
+\midrule
+QRIS masih \texttt{pending} & Palang keluar tetap tertutup \\
+Key kosong atau izin Core API kurang & Pesan konfigurasi/koneksi; tidak ada \texttt{paid} \\
+Signature webhook palsu & HTTP 403, tanpa permintaan status ke provider \\
+Nominal, mata uang, atau transaksi tidak cocok & Pembaruan lunas ditolak \\
+Notifikasi diulang & Satu perubahan logis, tanpa jejak \texttt{settlement} ganda \\
+Notifikasi terlambat setelah \texttt{closed} & Sesi tetap \texttt{closed} \\
+Laravel berhenti saat menunggu bayar & ESP32 gagal membaca status; palang keluar tetap tertutup \\
+Server berhenti saat close & Firmware menyimpan permintaan close yang tertunda dan mengulang setelah server kembali \\
+Tagihan kedaluwarsa & Backend memberi \texttt{expired}; firmware tidak menganggapnya lunas \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Firmware ini merupakan prototipe satu area parkir. Firmware belum memulihkan sesi aktif setelah ESP32 dinyalakan ulang, belum menyediakan proses membuat ulang tagihan kedaluwarsa pada sesi yang sama, dan belum menangani refund setelah palang terbuka. Untuk mengulang latihan kedaluwarsa, akhiri simulasi latihan itu dan mulai sesi baru pada area kosong. Jangan memakai prosedur restart tersebut sebagai alur operasional parkir sungguhan.
+
+Tes otomatis berada pada \texttt{tests/\allowbreak{}Feature/\allowbreak{}ParkingPaymentTest.\allowbreak{}php}. Tes memakai MySQL khusus \texttt{smart\_\allowbreak{}parking\_\allowbreak{}qris\_\allowbreak{}test} dengan pengguna \texttt{parking\_\allowbreak{}test}; pengaman menolak menjalankan reset migrasi pada database aplikasi. Buat database serta pengguna tes melalui phpMyAdmin seperti pada langkah 13, lalu salin \texttt{.\allowbreak{}env.\allowbreak{}example} menjadi \texttt{.\allowbreak{}env.\allowbreak{}testing}. Isi password lokal pengguna tes, ubah \texttt{APP\_\allowbreak{}ENV=\allowbreak{}testing}, \texttt{DB\_\allowbreak{}DATABASE=\allowbreak{}smart\_\allowbreak{}parking\_\allowbreak{}qris\_\allowbreak{}test}, dan \texttt{DB\_\allowbreak{}USERNAME=\allowbreak{}parking\_\allowbreak{}test}. Sesuaikan port.
+
+Jalankan pada Terminal C:
+
+\begin{samepage}
+\begin{lstlisting}
+php artisan key:generate --env=testing
+php artisan test --compact
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/23-powershell.txt}{Kode online}
+
+\end{samepage}
+
+Tes ini memakai respons contoh dari \texttt{Http:\allowbreak{}:\allowbreak{}fake()} supaya hasilnya bisa diulang. Uji pembayaran lewat simulator resmi dan uji gerakan palang ada di langkah 18 dan 20.
+
+\hypertarget{c2-kenali-webhook-midtrans}{%
+\subsection{C2. Kenali webhook Midtrans}\label{c2-kenali-webhook-midtrans}}
+
+\textbf{Webhook} adalah notifikasi HTTP yang dikirim Midtrans ke backend. Midtrans tidak dapat mengirim ke \texttt{localhost} pada laptop. Rute yang disiapkan paket adalah:
+
+\begin{samepage}
+\begin{lstlisting}
+POST /api/midtrans/notification
+\end{lstlisting}
+
+\href{https://github.com/akhiyarwaladi/mk38-iot-lab/blob/8e3c582bfe81d05e0b42f9c8bebdd78209976297/smart-parking/cuplikan/qris/22-text.txt}{Kode online}
+
+\end{samepage}
+
+Untuk memakainya, sediakan alamat HTTPS publik yang meneruskan \textbf{rute webhook tersebut saja} ke Laravel. Jangan memublikasikan seluruh server praktikum atau phpMyAdmin melalui tunnel. API perangkat dan halaman lokal contoh ini belum memakai login untuk pengguna internet. Penyiapan hosting atau proxy publik merupakan tahap deployment terpisah; pengujian lokal memakai \texttt{parking:\allowbreak{}sync} atau \texttt{parking:\allowbreak{}watch}.
+
+Pada konfigurasi Sandbox Midtrans, masukkan alamat HTTPS publik webhook ke pengaturan Payment Notification URL. Endpoint webhook tidak memakai Bearer token ESP32 atau login browser. Laravel memeriksa pengirim melalui signature dan konfirmasi status server.
+
+Di \texttt{ParkingController:\allowbreak{}:\allowbreak{}notification()}, baca urutan berikut:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  Ambil payload JSON, lalu panggil \texttt{verifyNotification()}.
+\item
+  Gabungkan \texttt{order\_\allowbreak{}id}, \texttt{status\_\allowbreak{}code}, \texttt{gross\_\allowbreak{}amount}, dan Signature Secret Key dengan urutan tersebut. Hitung SHA512 dari hasil gabungan, lalu cocokkan dengan \texttt{signature\_\allowbreak{}key} melalui \texttt{hash\_\allowbreak{}equals()}.
+\item
+  Cari sesi berdasarkan \texttt{order\_\allowbreak{}id} yang tersimpan.
+\item
+  Panggil \texttt{sync()} untuk memeriksa langsung ke Midtrans. Field \texttt{transaction\_\allowbreak{}status} dalam payload tidak dipakai sendirian untuk memberi status lunas.
+\item
+  Balas HTTP 200 setelah status yang sesuai berhasil diproses. Kegagalan provider menghasilkan respons gagal agar dapat diperiksa atau dicoba ulang.
+\end{enumerate}
+
+Notifikasi bisa datang berulang atau terlambat. Penanganan idempotensi pada database mencegah sesi selesai terbuka kembali. Ikuti \href{https://docs.midtrans.com/docs/https-notification-webhooks}{pedoman webhook resmi} untuk pengaturan produksi dan perilaku retry.
+
+Untuk membuktikan webhook, catat notifikasi yang benar-benar mencapai URL publik, validasi signature, dan hasil pemeriksaan status. Tes HTTP dengan payload tiruan memeriksa logika penerima, tetapi belum membuktikan keterjangkauan webhook dari Midtrans.
+
+\hypertarget{c3-hasil-pengujian-penyusun}{%
+\subsection{C3. Hasil pengujian penyusun}\label{c3-hasil-pengujian-penyusun}}
+
+Pada 28 November 2026, ESP32 di Wokwi membuat sesi 3. Simulator resmi Midtrans menampilkan \textbf{PAID} untuk tagihan Rp1.000. Setelah \texttt{php\allowbreak\ artisan\allowbreak\ parking:\allowbreak{}sync\allowbreak\ 3}, Laravel memperoleh \texttt{settlement}. ESP32 mencetak \texttt{status=\allowbreak{}paid\allowbreak\ cocok=\allowbreak{}YA}, berpindah ke \texttt{KELUAR}, dan membuka servo ke 0°. Saat sensor kembali ke 100 cm, servo menutup ke 180° dan XAMPP mencatat \texttt{closed}.
+
+Sakelar sementara pada GPIO 5 digunakan untuk dua masukan awal. Firmware membuka palang keluar otomatis setelah status berubah. Pengujian memakai pemeriksaan langsung ke Midtrans dari Laravel. Webhook publik belum diuji.
+
+\begin{center}
+\small\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.34}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.66}}@{}}
+\toprule
+Pemeriksaan & Hasil \\
+\midrule
+Laravel dan XAMPP & PHP 8.2.12, Laravel 12.74.0, dan MariaDB 10.4.32 pada port 3306. Migrasi, API, halaman tagihan, dan penyimpanan sesi berhasil diperiksa. \\
+Tes respons tiruan & 24 tes dan 162 asersi lulus pada MariaDB XAMPP 3306 dan MySQL Community 8.4.13 pada 3307. Tes mencakup penolakan pembayaran yang datanya berbeda serta sesi dan notifikasi berulang. \\
+ESP32 & Tahap 4 dan 5 berhasil dikompilasi. Tahap 4 berulang kali menerima \texttt{HEALTH\allowbreak\ http=\allowbreak{}200\allowbreak\ valid=\allowbreak{}YA} dari Laravel lokal. \\
+Paket hasil ekstraksi & Build PlatformIO, \texttt{composer\allowbreak\ install} dari \texttt{composer.\allowbreak{}lock}, dan \texttt{route:\allowbreak{}list} berhasil pada jalur folder yang mengandung spasi. \\
+Halaman Laravel & Daftar sesi dan pesan galat diperiksa pada lebar 320 dan 390 piksel. Tautan dapat difokuskan dengan Tab dan dibuka dengan Enter. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Pada pengujian Sandbox, Laravel mencatat \texttt{pending}, \texttt{settlement}, dan \texttt{closed} untuk sesi yang sama. Bandingkan status pada Serial Monitor, phpMyAdmin, dan halaman sesi di langkah 20.
+
+Pengujian demo mencatat dua siklus parkir sampai \texttt{closed}, termasuk pemulihan saat server kembali aktif. Pada kedua percobaan, perangkat menerima masukan masuk dan tutup melalui sakelar GPIO 5 saat pengujian penyusun. Diagram praktikum memakai tombol tekan.
+
+\FloatBarrier
+
+\hypertarget{lampiran-d-hubungan-dengan-bab-7-dan-rujukan}{%
+\section{Lampiran D. Hubungan dengan Bab 7 dan rujukan}\label{lampiran-d-hubungan-dengan-bab-7-dan-rujukan}}
+
+\begin{center}
+\small\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.34}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.66}}@{}}
+\toprule
+Kode Bab 7 & Adaptasi \\
+\midrule
+\texttt{Reading\_\allowbreak{}distance} & Tahap 1; menambah timeout dan pemisahan nilai tidak valid \\
+\texttt{Reading\_\allowbreak{}Pushbutton\_\allowbreak{}controlling\_\allowbreak{}servo} & Tahap 2; posisi awal dan satu kejadian tombol, PWM bawaan Arduino ESP32 \\
+\texttt{QRCode\_\allowbreak{}OLED} & Tahap 3; QR dengan margin dan polaritas hitam di atas putih \\
+\texttt{Reading\_\allowbreak{}webhook\_\allowbreak{}paypal} & Tahap 4 mengenalkan HTTP; tahap 5 membaca sesi lokal yang spesifik \\
+\texttt{Rent\_\allowbreak{}out\_\allowbreak{}Parking\_\allowbreak{}Complete} & Tahap 5; alur keadaan tanpa while menunggu tombol/mobil/pembayaran \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Saat memindahkan kode dari Arduino IDE, sertakan \texttt{Arduino.\allowbreak{}h} dan deklarasikan fungsi sebelum memanggilnya. \href{https://docs.platformio.org/en/latest/faq/ino-to-cpp.html}{Konversi \texttt{.\allowbreak{}ino} ke \texttt{.\allowbreak{}cpp}}.
+
+Bab 7 ada pada halaman cetak 175--202. Lisensi kode ada di \texttt{LICENSE-\allowbreak{}Packt.\allowbreak{}txt}. \href{https://github.com/PacktPublishing/Programming-ESP32-with-Arduino-IDE/tree/1925d9d2f2a28ef83f6106a406a0cd0949ed7e1b/chapter\%207}{Kode asli Bab 7}.
+\end{document}

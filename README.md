@@ -14,6 +14,8 @@ Kode untuk pertemuan 9 sampai 15, Program Studi Informatika Universitas Jambi.
 
 Mulai API dan dashboard dari [panduan Laravel](pertemuan09/05_api_laravel/README.md). Instal dependency menurut lockfile dan isi konfigurasi lokal dari contoh.
 
+Untuk proyek yang menggabungkan ESP32, API Laravel, dan QRIS Sandbox, ikuti [praktikum Smart Parking](smart-parking).
+
 Berkas dalam folder proyek adalah program atau konfigurasi yang dipakai tutorial. Folder `cuplikan` menyimpan kotak perintah, contoh respons, atau potongan penjelasan; cuplikan tidak selalu merupakan program utuh. Gunakan konteks folder dan langkah pada modul sebelum menjalankannya.
 
 ## Di mana menaruh C++?
