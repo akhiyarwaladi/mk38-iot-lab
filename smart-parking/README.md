@@ -1,5 +1,7 @@
 # Praktikum Smart Parking
 
+[**Unduh ZIP Smart Parking**](https://github.com/akhiyarwaladi/mk38-iot-lab/releases/download/smart-parking-2026-11-29/praktikum-smart-parking.zip)
+
 Ekstrak seluruh isi ZIP. Di Windows, gunakan folder dengan jalur pendek, misalnya `C:\IoT`, agar PlatformIO dapat membaca berkas pustaka saat build. Dari folder `smart-parking` hasil ekstraksi, buka [modul praktikum](docs/modul-smart-parking.pdf) dan mulai dari langkah 1.
 
 | Folder | Isi |

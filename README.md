@@ -2,6 +2,8 @@
 
 Panduan dan proyek praktikum pertemuan 9 sampai 15, Program Studi Informatika Universitas Jambi. Pertemuan 16 dijadwalkan untuk UAS.
 
+[**Unduh ZIP Smart Parking**](https://github.com/akhiyarwaladi/mk38-iot-lab/releases/download/smart-parking-2026-11-29/praktikum-smart-parking.zip) · [Panduan praktikum Smart Parking](smart-parking)
+
 | Pertemuan | Hasil yang dapat diperiksa |
 |---|---|
 | [9](pertemuan09) | ESP32 mengirim data melalui REST. Laravel menyimpan data di MySQL dan menampilkannya pada dashboard. |
@@ -13,8 +15,6 @@ Panduan dan proyek praktikum pertemuan 9 sampai 15, Program Studi Informatika Un
 | [15](pertemuan15) | Prototipe, laporan pengujian, serta berkas presentasi siap dikumpulkan. |
 
 Mulai API dan dashboard dari [panduan Laravel](pertemuan09/05_api_laravel/README.md). Instal dependency menurut lockfile dan isi konfigurasi lokal dari contoh.
-
-Untuk proyek yang menggabungkan ESP32, API Laravel, dan QRIS Sandbox, ikuti [praktikum Smart Parking](smart-parking).
 
 Buka README pertemuan, lalu ikuti **TAHAPAN.md** untuk urutan praktik. Folder `cuplikan` menyimpan perintah, potongan kode, dan contoh respons yang ditautkan dari modul. Program lengkap ada di folder proyek.
 
