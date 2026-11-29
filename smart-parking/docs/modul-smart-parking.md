@@ -2,15 +2,15 @@
 
 Mulai dari satu petak parkir di Wokwi. Uji sensor, tombol, servo, dan OLED satu per satu sebelum menjalankan satu siklus parkir. Setelah itu, hubungkan ESP32 ke Laravel. Pada versi QRIS, dua sensor menghitung petak kosong dan satu sensor mengawasi palang bersama.
 
-Ekstrak ZIP praktikum atau gunakan salinan repo yang sudah diunduh. Struktur yang dipakai modul dimulai dari folder `smart-parking`. Di dalamnya ada `docs` untuk PDF dan `praktik` untuk ketiga proyek. Rangkaian ESP32 diadaptasi dari Bab 7 buku *Hands-on ESP32 with Arduino IDE* karya Asim Zulfiqar.
+Ekstrak ZIP praktikum ke folder dengan jalur pendek, misalnya `C:\IoT` di Windows. Jalur yang terlalu panjang dapat menggagalkan build PlatformIO. Buka folder `smart-parking` hasil ekstraksi. Di dalamnya ada `docs` untuk PDF dan `praktik` untuk ketiga proyek. Rangkaian ESP32 diadaptasi dari Bab 7 buku *Hands-on ESP32 with Arduino IDE* karya Asim Zulfiqar.
 
 | Bagian | Yang harus berhasil sebelum lanjut |
 |---|---|
-| [A. Prototipe di Wokwi](#a-prototipe-parkir-di-wokwi) | Sesi demo tersimpan sebagai `closed` di SQLite. |
+| [A. Prototipe di Wokwi](#a-prototipe-parkir-di-wokwi) | Setelah kendaraan keluar, server Python menutup sesi demo (`closed`). |
 | [B. API Laravel](#b-pindahkan-api-ke-laravel) | Laravel menyimpan dan membaca sesi `pending` dari MySQL atau MariaDB. |
 | [C. Palang dengan QRIS Sandbox](#c-hubungkan-pembayaran-ke-palang) | ESP32 membuka palang setelah Laravel memverifikasi pembayaran, lalu sesi tersimpan sebagai `closed`. |
 
-Bagian A memakai VS Code, PlatformIO IDE, Wokwi Simulator, dan Python. Bagian B menambahkan PHP, Composer, serta XAMPP dengan phpMyAdmin. Akun Midtrans Sandbox baru diperlukan di bagian C. Tarif latihan Rp1.000 dibayar di simulator resmi Midtrans.
+Bagian A memakai VS Code, PlatformIO IDE, Wokwi Simulator, dan Python. Python menyimpan sesi demo ke berkas SQLite lokal sehingga tahap ini bisa dimulai sebelum MySQL tersedia. Siapkan PHP, Composer, serta MySQL atau MariaDB melalui XAMPP pada bagian B. Akun Midtrans Sandbox baru diperlukan pada bagian C. Tarif latihan Rp1.000 dibayar di simulator resmi Midtrans.
 
 Klik **Kode online** untuk membuka cuplikan di GitHub, lalu pilih **Copy raw file** jika ingin menyalinnya. Kotak berlabel PowerShell dijalankan di terminal, SQL di tab SQL phpMyAdmin, dan contoh `.env` diedit di VS Code. Cuplikan C++, PHP, dan JSON dipakai untuk membaca kode. Berkas program lengkap sudah tersedia di folder `praktik`.
 
@@ -68,7 +68,7 @@ Buka `diagram.json` untuk melihat rangkaian yang sudah disiapkan. Cocokkan pin p
 | Servo PWM/V+/GND | GPIO 14 / VIN 5 V / GND |
 | OLED SDA/SCL/VCC/GND | GPIO 21 / 22 / 3V3 / GND; alamat I2C 0x3C |
 
-Tombol memiliki dua pasang kaki yang tersambung internal. Hubungkan satu kaki dari kontak 1 dan satu kaki dari kontak 2. Pada demo bagian A, servo menerima perintah 180° untuk menutup dan 0° untuk membuka.
+Tombol memiliki dua pasang kaki yang tersambung internal. Hubungkan satu kaki dari kontak 1 dan satu kaki dari kontak 2. Pada demo bagian A, servo menerima perintah 90° untuk menutup (lengan mendatar) dan 180° untuk membuka (lengan terangkat).
 
 Pada rangkaian demo, HC-SR04 dan servo berada di kiri ESP32. OLED, LED RGB, dan tombol biru berada di kanan. Ikuti kabel hingga ke pin yang tercantum di tabel. Satu `diagram.json` ini dipakai pada tahap 1 sampai 5. Saat berganti tahap, cukup ganti program dan lakukan build ulang.
 
@@ -127,9 +127,11 @@ Pada uji pemulihan, masukan 100 cm terbaca sekitar 101 cm dan kembali berstatus 
 
 Buka `versi/02_tombol_servo.cpp` di folder `praktik/esp32-demo`.
 
-Hentikan Wokwi. Di Terminal B pada `praktik/esp32-demo`, jalankan `python pilih_tahap.py 2`. Pilih **PlatformIO: Build**, lalu **Wokwi: Start Simulator**. Buka `src/main.cpp`. `ledcSetup(0, 50, 12)` menyiapkan PWM 50 Hz dengan resolusi 12 bit pada kanal 0. GPIO 14 terhubung ke kanal itu. Posisi awal servo 180°.
+Hentikan Wokwi. Di Terminal B pada `praktik/esp32-demo`, jalankan `python pilih_tahap.py 2`. Pilih **PlatformIO: Build**, lalu **Wokwi: Start Simulator**. Di `src/main.cpp`, `setup()` memanggil `beginServo()` dari `include/servo_pwm.h`. Fungsi ini menyiapkan PWM 50 Hz dengan resolusi 12 bit di GPIO 14 dan mengatur posisi awal servo ke 90°.
 
-Fungsi `tulisServo()` mengubah perintah sudut 0 sampai 180° menjadi lebar pulsa 600 sampai 2.400 mikrodetik. Pada frekuensi 50 Hz, satu periode berlangsung 20.000 mikrodetik. Untuk menghitung duty PWM, kode membagi lebar pulsa dengan 20.000, mengalikannya dengan 4.096 langkah PWM 12 bit, lalu membulatkan hasilnya. Pulsa 2.400 mikrodetik menghasilkan duty 492.
+Fungsi `servoAngle()` mengubah perintah 0 sampai 180° menjadi pulsa 544 sampai 2.400 mikrodetik. Pada frekuensi 50 Hz, satu periode berlangsung 20.000 mikrodetik. Kode membagi lebar pulsa dengan panjang periode, mengalikan hasilnya dengan 4.096 langkah PWM, lalu membulatkannya. Pada posisi tertutup (90°), pulsa 1.472 mikrodetik menghasilkan nilai PWM 301. Pada posisi terbuka (180°), pulsa 2.400 mikrodetik menghasilkan nilai PWM 492.
+
+Serial Monitor menampilkan sudut yang diperintahkan program. Posisi lengan bergantung pada lebar pulsa dan orientasi servo. Amati lengan mendatar pada 90° dan terangkat pada 180°. Tahap 2 dan tahap 5 memakai kalibrasi yang sama. Untuk perangkat fisik, kalibrasikan lebar pulsa menurut spesifikasi servo. [Referensi pustaka Arduino Servo](https://github.com/arduino-libraries/Servo/blob/master/docs/api.md).
 
 Buka kelas `Button` di `include/parking_logic.h`. `raw` menyimpan nilai pin terakhir dan `changed` mencatat kapan nilainya berubah. Kode menunggu 40 ms sebelum menganggap nilai baru stabil. Jeda ini disebut *debounce*. `pressed()` mengembalikan `true` sekali saat tombol berubah dari lepas menjadi ditekan.
 
@@ -139,17 +141,17 @@ Di `loop()`, simpan posisi palang pada `palangTerbuka`. Kata `static` membuat ni
 static bool palangTerbuka = false;
 if (button.pressed(millis(), digitalRead(BUTTON_PIN) == LOW)) {
   palangTerbuka = !palangTerbuka;
-  tulisServo(palangTerbuka ? OPEN_ANGLE : CLOSED_ANGLE);
+  servoAngle(palangTerbuka ? OPEN_ANGLE : CLOSED_ANGLE);
 }
 ```
 
 [Kode dalam paket](../cuplikan/dasar/03-cpp.txt)
 
-Tahan tombol biru **MASUK/TUTUP** sekitar setengah detik, lalu lepas. Serial Monitor menampilkan `SERVO angle=0`. Ulangi untuk melihat `angle=180`. Untuk menahan tombol tanpa terus menekan mouse, tahan Ctrl saat mengeklik (Cmd di Mac), tunggu satu detik, lalu klik biasa untuk melepasnya. Periksa bahwa servo hanya bergerak sekali selama tombol ditahan. Cocokkan dua hasilnya dengan cuplikan Serial Monitor di bawah.
+Tahan tombol biru **MASUK/TUTUP** sekitar setengah detik, lalu lepas. Serial Monitor menampilkan `SERVO angle=180`. Ulangi untuk melihat `angle=90`. Untuk menahan tombol tanpa terus menekan mouse, tahan Ctrl saat mengeklik (Cmd di Mac), tunggu satu detik, lalu klik biasa untuk melepasnya. Periksa bahwa servo hanya bergerak sekali selama tombol ditahan. Cocokkan dua hasilnya dengan cuplikan Serial Monitor di bawah.
 
-![Serial Monitor mencatat perintah servo 0° setelah masukan pertama.](screenshots/04-servo-terbuka.png)
+![Pada penekanan pertama, lengan terangkat. Serial menampilkan sudut 180° dan pulsa 2.400 mikrodetik.](screenshots/04-servo-terbuka.png)
 
-![Setelah masukan dilepas dan diberikan lagi, Serial Monitor mencatat sudut 180°. Dua penekanan menghasilkan dua perubahan.](screenshots/05-servo-tertutup.png)
+![Pada penekanan kedua, lengan kembali mendatar. Serial menampilkan sudut 90° dan pulsa 1.472 mikrodetik.](screenshots/05-servo-tertutup.png)
 
 ### 6. Tahap 3 · Tampilkan QR pada OLED
 
@@ -227,10 +229,10 @@ Setelah tahap 4 menampilkan HTTP 200, hentikan Wokwi. Pilih program lengkap deng
 
 | Keadaan | Palang | Kejadian berikutnya |
 |---|---|---|
-| KOSONG | 180°, tertutup | Tekan tombol; sesi API harus berhasil dibuat |
-| MASUK | 0°, terbuka | Jarak valid ≤15 cm, lalu tekan tombol untuk menutup |
-| TUNGGU_BAYAR | 180°, tertutup | API menyatakan sesi aktif paid dengan data yang cocok |
-| KELUAR | 0°, terbuka | Jarak ≥20 cm terus-menerus selama dua detik |
+| KOSONG | 90°, tertutup | Tekan tombol; sesi API harus berhasil dibuat |
+| MASUK | 180°, terbuka | Jarak valid ≤15 cm, lalu tekan tombol untuk menutup |
+| TUNGGU_BAYAR | 90°, tertutup | API menyatakan sesi aktif paid dengan data yang cocok |
+| KELUAR | 180°, terbuka | Jarak ≥20 cm terus-menerus selama dua detik |
 
 Ambang 15 cm dan 20 cm berbeda agar batas masuk/keluar tidak mudah bolak-balik. Timeout sensor tidak dihitung sebagai kendaraan sudah keluar. Pemeriksaan ini masih satu slot, bukan sensor keselamatan jalur palang. Pemanggilan HTTP tetap dapat menunggu hingga timeout; sistem ini bukan pengendali dengan jaminan waktu nyata.
 
@@ -238,11 +240,11 @@ Kedua ambang berasal dari `OCCUPIED_CM` dan `CLEAR_CM` pada `include/config.h`. 
 
 ### 9. Jalankan satu siklus parkir
 
-1. Pastikan Terminal A masih menjalankan server. Pada Terminal B pilih tahap 5, Build, dan Start Simulator. OLED menampilkan KOSONG; servo berada di 180°.
+1. Pastikan Terminal A masih menjalankan server. Pada Terminal B pilih tahap 5, Build, dan Start Simulator. OLED menampilkan KOSONG dan lengan servo mendatar pada 90°. Tunggu ikon Wi-Fi aktif sebelum menekan tombol.
 2. Tekan tombol sekitar setengah detik, lalu lepas dengan cara yang dipelajari pada tahap 2. Firmware membuat sesi API lalu membuka palang. Catat `SESI id=... URL=http://localhost:8765/p/...` pada Serial.
 3. Ubah Distance HC-SR04 menjadi **10 cm** untuk mewakili mobil yang sudah di slot. Tekan dan lepas tombol lagi. Palang menutup; OLED menampilkan QR dan status menunggu pembayaran.
 4. Buka URL sesi yang dicetak Serial pada browser **komputer yang menjalankan server**. Klik **Tandai lunas (simulasi)** dan pastikan halaman menunjukkan `paid`.
-5. Tunggu polling sekitar dua detik ditambah waktu jaringan simulator. Serial harus menunjukkan kecocokan pembayaran dan transisi TUNGGU_BAYAR ke KELUAR. Servo membuka ke 0°.
+5. Tunggu polling sekitar dua detik ditambah waktu jaringan simulator. Serial harus menunjukkan kecocokan pembayaran dan transisi TUNGGU_BAYAR ke KELUAR. Lengan terangkat ke 180°.
 6. Ubah Distance menjadi **100 cm**. Setelah pembacaan kosong stabil selama dua detik, palang menutup dan keadaan kembali KOSONG. Halaman sesi menjadi closed setelah penutupan diterima server; muat ulang halaman.
 7. Ulangi siklus. ID sesi kedua harus berbeda. Status paid sesi lama tidak boleh membayar sesi baru.
 
@@ -250,11 +252,11 @@ Gunakan tombol biru **MASUK/TUTUP** pada diagram demo. Jika klik singkat tidak t
 
 ![Pada keadaan MASUK, Serial Monitor mencetak ID sesi dan URL lokal pada port 8765. Simpan ID ini untuk memeriksa penyimpanan SQLite.](screenshots/08-demo-kendaraan-masuk.png)
 
-![Sesi pertama menunggu pembayaran: jarak 10 cm, palang 180 derajat, dan API masih pending.](screenshots/09-demo-menunggu-bayar.png)
+![Saat jarak terbaca 7 cm, LED menyala merah, OLED menampilkan QR, dan palang mendatar pada 90°. Status sesi masih pending.](screenshots/09-demo-menunggu-bayar.png)
 
-![Pembayaran demo terverifikasi untuk sesi aktif: cocok=YA, keadaan KELUAR, dan servo 0 derajat.](screenshots/10-demo-palang-keluar.png)
+![Serial menampilkan cocok=YA dan status KELUAR setelah pembayaran demo terverifikasi. Lengan terangkat pada 180°.](screenshots/10-demo-palang-keluar.png)
 
-![Setelah area kosong, Serial Monitor mencatat servo kembali ke 180° dan server mengonfirmasi sesi ditutup.](screenshots/11-demo-sesi-ditutup.png)
+![Setelah area kosong, LED menyala hijau, palang kembali mendatar pada 90°, dan server menutup sesi.](screenshots/11-demo-sesi-ditutup.png)
 
 QR di OLED berisi tautan sesi pada `localhost:8765`. Jika dipindai dengan kamera HP, `localhost` menunjuk ke HP itu sendiri. Untuk demo ini, buka tautan yang dicetak Serial Monitor di browser laptop.
 
@@ -528,7 +530,7 @@ Hasilnya harus HTTP 409 dengan pesan sesi belum lunas. `boot_id` adalah ID yang 
 
 Cocokkan ID yang tampil di API, halaman sesi, dan tabel database. Di bagian C, Laravel mengubah status menjadi `paid` setelah memeriksa transaksi ke Midtrans.
 
-![Daftar sesi Laravel dari pengujian lokal. Sesi masih menunggu pembayaran.](screenshots/13-laravel-daftar-sesi.png)
+![Contoh daftar sesi Laravel dengan ID, status sesi, nominal, dan status Midtrans.](screenshots/13-laravel-daftar-sesi.png)
 
 ![Buka tabel parking_sessions melalui phpMyAdmin. Baris hasil POST masih berstatus pending dengan jumlah yang dibayar masih Rp0.](screenshots/14-phpmyadmin-sesi-pending.png)
 
@@ -607,7 +609,7 @@ Jika server kehilangan koneksi saat membuat tagihan, hasilnya bisa belum pasti. 
 
 Di dashboard Sandbox, cocokkan nomor order dengan database. Tagihan Rp1.000 harus masih `pending`. Jika halaman menampilkan HTTP 503, baca pesannya untuk menentukan apakah Server Key kosong, izin Core API kurang, atau koneksi HTTPS gagal.
 
-![QRIS dari Midtrans Sandbox tampil pada tagihan sesi 3. Penagihan Rp1.000 sudah dibuat dan status masih pending. Kode pembayaran pada contoh ini disamarkan.](screenshots/15-laravel-tagihan-sandbox.png)
+![Contoh tagihan Rp1.000 yang sudah dibuat. Status Midtrans masih pending. URL disamarkan pada gambar.](screenshots/15-laravel-tagihan-sandbox.png)
 
 ### 18. Selesaikan pembayaran pada simulator resmi
 
@@ -615,8 +617,8 @@ Pakai sesi uji dari Terminal C yang sudah dibuatkan tagihan di langkah 17. Biark
 
 Di browser, ikuti urutan ini.
 
-1. Di browser laptop, buka halaman sesi Laravel. Cocokkan nomor sesi dan tarif Rp1.000. Gulir ke kolom **URL gambar QRIS** di bawah gambar, lalu salin alamat HTTPS lengkap yang diawali `https://api.sandbox.midtrans.com/`.
-2. Buka [simulator QRIS Midtrans Sandbox](https://simulator.sandbox.midtrans.com/v2/qris/index). Tempel URL tadi ke **QR Code Image Url**, lalu klik **Scan QR**.
+1. Di browser laptop, buka halaman sesi Laravel. Cocokkan nomor sesi dan tarif Rp1.000. Klik **Salin URL** di bagian **Tagihan QRIS**. Jika tombol tidak tersedia, pilih dan salin isi kolom **URL gambar QRIS**. Alamat HTTPS yang benar diawali `https://api.sandbox.midtrans.com/`.
+2. Klik **Buka simulator QRIS**. Tempel URL tadi ke **QR Code Image Url**, lalu klik **Scan QR**. [Simulator QRIS Midtrans Sandbox](https://simulator.sandbox.midtrans.com/v2/qris/index).
 3. Pada halaman berikutnya, pilih **GoPay** di **Issuer** dan klik **Pay**. Tunggu sampai status **PAID** tampil.
 4. Kembali ke halaman sesi Laravel dan tunggu status **Lunas**. Selama halaman terbuka, Laravel memeriksa status Midtrans setiap 10 detik.
 
@@ -1154,12 +1156,12 @@ Beberapa uji memakai sakelar sementara pada GPIO 5 untuk menahan sinyal tombol. 
 | Laravel dan XAMPP | PHP 8.2.12, Laravel 12.74.0, dan MariaDB 10.4.32 pada port 3306. Migrasi, API, halaman tagihan, dan penyimpanan sesi berhasil diperiksa. |
 | Tes respons tiruan | 25 tes dan 179 asersi lulus pada MariaDB XAMPP. Tes mencakup pemeriksaan status dari halaman tagihan, pembayaran dengan data berbeda, serta sesi dan notifikasi berulang. |
 | ESP32 | Tahap 4 dan 5 berhasil dikompilasi. Tahap 4 berulang kali menerima `HEALTH http=200 valid=YA` dari Laravel lokal. |
-| Paket hasil ekstraksi | Build PlatformIO, `composer install` dari `composer.lock`, dan `route:list` berhasil pada jalur folder yang mengandung spasi. |
-| Halaman Laravel | Daftar sesi dan pesan galat diperiksa pada lebar 320 dan 390 piksel. Tautan dapat difokuskan dengan Tab dan dibuka dengan Enter. |
+| Paket hasil ekstraksi | Build PlatformIO, `composer install` dari `composer.lock`, dan `route:list` berhasil pada jalur folder pendek yang mengandung spasi. |
+| Halaman Laravel | Daftar, tiket, galat, dan status selesai diperiksa pada lebar 320 sampai 1.366 piksel. Uji browser juga memeriksa tombol Salin URL, rincian transaksi dengan keyboard, serta pembaruan status. |
 
 Pada pengujian Sandbox, Laravel mencatat `pending`, `settlement`, dan `closed` untuk sesi yang sama. Bandingkan status pada Serial Monitor, phpMyAdmin, dan halaman sesi di langkah 20.
 
-Pada uji ulang dengan rangkaian demo ini, LED berubah mengikuti sensor. Servo tahap 2 bergerak 180° → 0° → 180°, tahap 3 menampilkan QR, dan tahap 4 mendapat HTTP 200. Tahap 5 menyelesaikan satu sesi dari masuk hingga server SQLite mencatat `closed`.
+Pada uji ulang dengan rangkaian demo ini, LED berubah mengikuti sensor. Servo tahap 2 bergerak dari 90° ke 180° dan kembali ke 90°, tahap 3 menampilkan QR, dan tahap 4 mendapat HTTP 200. Tahap 5 menyelesaikan satu sesi dari masuk hingga server SQLite mencatat `closed`.
 
 ## Lampiran D. Hubungan dengan Bab 7 dan rujukan
 

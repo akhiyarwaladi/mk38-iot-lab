@@ -14,7 +14,7 @@ void loop() {
   if (isnan(data.temperature) || isnan(data.humidity)) {
     Serial.println("Sensor gagal dibaca. Periksa GPIO 15.");
   } else {
-    Serial.printf("Suhu: %.1f C | Kelembapan: %.1f %%\n",
+    Serial.printf("Suhu: %.1f C | Kelembapan: %.1f %%\r\n",
                   data.temperature, data.humidity);
   }
   delay(2000);

@@ -24,7 +24,7 @@ Sunting kode di VS Code. PlatformIO mengompilasi kode menjadi firmware, lalu Wok
 
 Setiap berkas di `versi/` berisi satu program utuh. Untuk mengganti tahap, hentikan Wokwi, salin isi versi yang dipilih ke `src/main.cpp`, lalu simpan. Jalankan **PlatformIO: Build** melalui F1. Setelah build berhasil, pilih **Wokwi: Start Simulator**. Simpan hanya satu program yang memiliki `setup()` dan `loop()` di `src/`.
 
-Pertahankan nama folder saat mengekstrak paket. Pada praktikum Laravel pertemuan 9, buka `05_api_laravel/esp32` untuk PlatformIO. Jalankan PHP dan Composer dari `05_api_laravel/backend`. Jalankan skrip uji dalam `client_python` dari `05_api_laravel` memakai Python 3.10 atau lebih baru. Ikuti nama alat dan folder yang ditulis di atas kotak perintah pada panduan.
+Ekstrak paket ke jalur pendek, misalnya `C:\IoT` di Windows. Pertahankan nama folder di dalam paket. Pada praktikum Laravel pertemuan 9, buka `05_api_laravel/esp32` untuk PlatformIO. Jalankan PHP dan Composer dari `05_api_laravel/backend`. Jalankan skrip uji dalam `client_python` dari `05_api_laravel` memakai Python 3.10 atau lebih baru. Ikuti nama alat dan folder yang ditulis di atas kotak perintah pada panduan.
 
 Gunakan jendela terpisah ketika server laptop dan simulator berjalan bersama. Untuk Laravel, jendela VS Code pertama membuka `05_api_laravel` dengan terminal server/uji; gunakan File > New Window untuk membuka `05_api_laravel/esp32` pada jendela kedua. Jangan mengganti folder pada jendela yang sedang menjalankan server. Node-RED, broker, dan gateway juga perlu terminal yang tetap berjalan.
 

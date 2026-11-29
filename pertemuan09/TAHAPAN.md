@@ -12,7 +12,7 @@ Buka proyek dalam urutan **Wi-Fi → DHT22 → API Laravel**. Kerjakan pengayaan
 
 1. Hentikan simulator pertama. Buka `02_sensor`, lalu baca deklarasi GPIO 15 dan pemanggilan `dht.setup()` pada `src/main.cpp`. Program ini memusatkan pengujian pada sensor.
 2. Baca `loop()` dari atas ke bawah. Program meminta suhu dan kelembapan, memeriksa hasil baca, mencetak angka, lalu menunggu sekitar dua detik.
-3. Kompilasi dan jalankan. Klik komponen **DHT22** pada diagram Wokwi untuk membuka penggeser. Atur suhu ke **32 °C** dan kelembapan ke **70%**, lalu tunggu satu siklus. Ubah keduanya sekali lagi dan cocokkan baris `Suhu:` dan `Kelembapan:` di Serial Monitor.
+3. Kompilasi dan jalankan. Klik komponen **DHT22** pada diagram Wokwi untuk membuka penggeser. Atur suhu mendekati **32 °C** dan kelembapan mendekati **70%**. Tunggu sekitar dua detik, lalu cocokkan angka pada penggeser dengan baris `Suhu:` dan `Kelembapan:` di Wokwi Terminal. Ubah keduanya sekali lagi dan periksa baris baru.
 
 ![Penggeser Temperature dan Humidity setelah DHT22 dipilih pada simulasi](bukti/wokwi-penggeser-dht22.jpg)
 

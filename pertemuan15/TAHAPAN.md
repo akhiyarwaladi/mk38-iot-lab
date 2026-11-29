@@ -4,7 +4,7 @@ Buka folder `pertemuan15` yang berisi `cek_pengumpulan.py` di Visual Studio Code
 
 ## 1. Periksa struktur paling awal
 
-Pilih nama folder kerja yang belum dipakai, lalu salin template. Pindahkan salinan firmware yang akan didemokan ke `firmware/` dan diagram proyek ke `desain/`. Folder ZIP pada langkah terakhir berasal dari folder kerja ini.
+Pilih nama folder kerja yang belum dipakai. Jalankan perintah berikut untuk menyalin template, membuat tiga folder, dan memeriksa nama berkas.
 
 ```powershell
 Copy-Item template_pengumpulan kelompok-01 -Recurse
@@ -12,7 +12,9 @@ New-Item -ItemType Directory kelompok-01/firmware, kelompok-01/desain, kelompok-
 python tahapan/01_struktur.py kelompok-01
 ```
 
-Keluaran pertama biasanya menyebut `laporan.pdf` dan `presentasi.pdf` karena kedua PDF masih disiapkan. Setelah berkas tersedia dan pemeriksaan diulang, keluaran yang diharapkan adalah `Struktur tersedia; isi belum diperiksa.` Buka `tahapan/01_struktur.py` untuk melihat daftar nama yang diperiksa. Gunakan `firmware/` untuk menyimpan proyek yang dapat dibuka dan dibangun, termasuk `platformio.ini` dan berkas Wokwi jika dipakai.
+Keluaran pertama menyebut `laporan.pdf` dan `presentasi.pdf` jika kedua PDF masih disiapkan. Setelah berkas tersedia dan pemeriksaan diulang, keluaran yang diharapkan adalah `Struktur tersedia; isi belum diperiksa.` Buka `tahapan/01_struktur.py` untuk melihat daftar nama yang diperiksa.
+
+Masukkan salinan proyek yang akan didemokan ke `kelompok-01/firmware/`. Untuk PlatformIO dan Wokwi, ikutkan `platformio.ini`, `wokwi.toml`, `diagram.json`, dan sumber program. Simpan skematik atau rancangan proyek di `kelompok-01/desain/`. Folder `bukti/` akan terisi saat pengujian pada langkah 2.
 
 ## 2. Jalankan satu skenario dan periksa catatannya
 
@@ -39,9 +41,7 @@ Program menyebut baris yang masih berstatus `BELUM_DIUJI` atau memiliki rujukan 
 
 Isi `kelompok-01/project.json` dengan kode kelompok, judul, versi yang didemokan, lingkungan pengujian, serta nama dan NIM kelima anggota. Cantumkan ID fitur menurut level dalam brief proyek dan tulis keterbatasannya. Lengkapi `kelompok-01/README.md` dengan perangkat lunak yang perlu dipasang, urutan menjalankan layanan, konfigurasi contoh, dan cara menjalankan skenario demo.
 
-![Contoh metadata kelompok di editor Visual Studio Code](screenshots/metadata-kelompok.jpg)
-
-Contoh `project.json` yang terisi. Ganti seluruh nilai contoh dengan data kelompok sendiri.
+![Contoh project.json yang sudah terisi di Visual Studio Code. Gunakan data kelompok sendiri saat mengisinya.](screenshots/metadata-kelompok.jpg)
 
 Simpan laporan dan presentasi sebagai `laporan.pdf` dan `presentasi.pdf`. Periksa kembali folder pengumpulan dan simpan hanya contoh konfigurasi yang diperlukan untuk menjalankan proyek. Gunakan `.env.example` jika proyek memerlukan `.env` lokal.
 
@@ -49,7 +49,7 @@ Simpan laporan dan presentasi sebagai `laporan.pdf` dan `presentasi.pdf`. Periks
 python cek_pengumpulan.py kelompok-01
 ```
 
-Pemeriksa membaca struktur, metadata, hasil uji, dan jalur bukti. Selesaikan tiap pesan kesalahan sebelum membuat ZIP. Buka sendiri setiap PDF serta beberapa bukti dan cocokkan dengan hasil aktual pada CSV. Pemeriksaan otomatis ini memeriksa berkas dan isinya sesuai aturan skrip. Kelompok tetap menjalankan dan menilai hasil pengujiannya.
+Pemeriksa membaca struktur, metadata, hasil uji, dan jalur bukti. Pastikan `firmware/`, `desain/`, dan `bukti/` masing-masing berisi berkas yang dapat disertakan dalam ZIP. Selesaikan tiap pesan kesalahan sebelum membuat ZIP. Buka setiap PDF dan cocokkan beberapa bukti dengan hasil aktual pada CSV.
 
 ## 4. Kemas ZIP dan coba jalankan dari hasil ekstraksi
 

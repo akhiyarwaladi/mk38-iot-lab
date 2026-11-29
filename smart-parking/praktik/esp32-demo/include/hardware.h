@@ -5,6 +5,7 @@
 #include <Adafruit_SSD1306.h>
 #include <qrcode.h>
 #include "config.h"
+#include "servo_pwm.h"
 
 inline int distanceCm() {
   digitalWrite(TRIG_PIN, LOW); delayMicroseconds(2);
@@ -19,18 +20,11 @@ inline void rgb(bool red, bool green, bool blue) {
   digitalWrite(BLUE_PIN, blue);
 }
 
-inline void servoAngle(int angle) {
-  unsigned long us = map(angle, 0, 180, 600, 2400);
-  ledcWrite(0, (us * 4096UL + 10000UL) / 20000UL);
-  Serial.printf("SERVO angle=%d pulse_us=%lu\r\n", angle, us);
-}
-
 inline void beginPins() {
   pinMode(TRIG_PIN, OUTPUT); pinMode(ECHO_PIN, INPUT);
   pinMode(RED_PIN, OUTPUT); pinMode(GREEN_PIN, OUTPUT);
   pinMode(BLUE_PIN, OUTPUT); pinMode(BUTTON_PIN, INPUT_PULLUP);
-  ledcSetup(0, 50, 12); ledcAttachPin(SERVO_PIN, 0);
-  servoAngle(CLOSED_ANGLE);
+  beginServo();
 }
 
 inline bool showQr(Adafruit_SSD1306& display, const String& text) {

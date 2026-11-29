@@ -61,7 +61,7 @@
 
 Mulai dari satu petak parkir di Wokwi. Uji sensor, tombol, servo, dan OLED satu per satu sebelum menjalankan satu siklus parkir. Setelah itu, hubungkan ESP32 ke Laravel. Pada versi QRIS, dua sensor menghitung petak kosong dan satu sensor mengawasi palang bersama.
 
-Ekstrak ZIP praktikum atau gunakan salinan repo yang sudah diunduh. Struktur yang dipakai modul dimulai dari folder \texttt{smart-\allowbreak{}parking}. Di dalamnya ada \texttt{docs} untuk PDF dan \texttt{praktik} untuk ketiga proyek. Rangkaian ESP32 diadaptasi dari Bab 7 buku \emph{Hands-on ESP32 with Arduino IDE} karya Asim Zulfiqar.
+Ekstrak ZIP praktikum ke folder dengan jalur pendek, misalnya \texttt{C:\textbackslash{}IoT} di Windows. Jalur yang terlalu panjang dapat menggagalkan build PlatformIO. Buka folder \texttt{smart-\allowbreak{}parking} hasil ekstraksi. Di dalamnya ada \texttt{docs} untuk PDF dan \texttt{praktik} untuk ketiga proyek. Rangkaian ESP32 diadaptasi dari Bab 7 buku \emph{Hands-on ESP32 with Arduino IDE} karya Asim Zulfiqar.
 
 \begin{center}
 \small\begin{tabular}{@{}
@@ -70,14 +70,14 @@ Ekstrak ZIP praktikum atau gunakan salinan repo yang sudah diunduh. Struktur yan
 \toprule
 Bagian & Yang harus berhasil sebelum lanjut \\
 \midrule
-\protect\hyperlink{a-prototipe-parkir-di-wokwi}{A. Prototipe di Wokwi} & Sesi demo tersimpan sebagai \texttt{closed} di SQLite. \\
+\protect\hyperlink{a-prototipe-parkir-di-wokwi}{A. Prototipe di Wokwi} & Setelah kendaraan keluar, server Python menutup sesi demo (\texttt{closed}). \\
 \protect\hyperlink{b-pindahkan-api-ke-laravel}{B. API Laravel} & Laravel menyimpan dan membaca sesi \texttt{pending} dari MySQL atau MariaDB. \\
 \protect\hyperlink{c-hubungkan-pembayaran-ke-palang}{C. Palang dengan QRIS Sandbox} & ESP32 membuka palang setelah Laravel memverifikasi pembayaran, lalu sesi tersimpan sebagai \texttt{closed}. \\
 \bottomrule
 \end{tabular}
 \end{center}
 
-Bagian A memakai VS Code, PlatformIO IDE, Wokwi Simulator, dan Python. Bagian B menambahkan PHP, Composer, serta XAMPP dengan phpMyAdmin. Akun Midtrans Sandbox baru diperlukan di bagian C. Tarif latihan Rp1.000 dibayar di simulator resmi Midtrans.
+Bagian A memakai VS Code, PlatformIO IDE, Wokwi Simulator, dan Python. Python menyimpan sesi demo ke berkas SQLite lokal sehingga tahap ini bisa dimulai sebelum MySQL tersedia. Siapkan PHP, Composer, serta MySQL atau MariaDB melalui XAMPP pada bagian B. Akun Midtrans Sandbox baru diperlukan pada bagian C. Tarif latihan Rp1.000 dibayar di simulator resmi Midtrans.
 
 Klik \textbf{Kode online} untuk membuka cuplikan di GitHub, lalu pilih \textbf{Copy raw file} jika ingin menyalinnya. Kotak berlabel PowerShell dijalankan di terminal, SQL di tab SQL phpMyAdmin, dan contoh \texttt{.\allowbreak{}env} diedit di VS Code. Cuplikan C++, PHP, dan JSON dipakai untuk membaca kode. Berkas program lengkap sudah tersedia di folder \texttt{praktik}.
 
@@ -171,7 +171,7 @@ OLED SDA/SCL/VCC/GND & GPIO 21 / 22 / 3V3 / GND; alamat I2C 0x3C \\
 \end{tabular}
 \end{center}
 
-Tombol memiliki dua pasang kaki yang tersambung internal. Hubungkan satu kaki dari kontak 1 dan satu kaki dari kontak 2. Pada demo bagian A, servo menerima perintah 180° untuk menutup dan 0° untuk membuka.
+Tombol memiliki dua pasang kaki yang tersambung internal. Hubungkan satu kaki dari kontak 1 dan satu kaki dari kontak 2. Pada demo bagian A, servo menerima perintah 90° untuk menutup (lengan mendatar) dan 180° untuk membuka (lengan terangkat).
 
 Pada rangkaian demo, HC-SR04 dan servo berada di kiri ESP32. OLED, LED RGB, dan tombol biru berada di kanan. Ikuti kabel hingga ke pin yang tercantum di tabel. Satu \texttt{diagram.\allowbreak{}json} ini dipakai pada tahap 1 sampai 5. Saat berganti tahap, cukup ganti program dan lakukan build ulang.
 
@@ -268,9 +268,11 @@ Pada uji pemulihan, masukan 100 cm terbaca sekitar 101 cm dan kembali berstatus 
 
 Buka \texttt{versi/\allowbreak{}02\_\allowbreak{}tombol\_\allowbreak{}servo.\allowbreak{}cpp} di folder \texttt{praktik/\allowbreak{}esp32-\allowbreak{}demo}.
 
-Hentikan Wokwi. Di Terminal B pada \texttt{praktik/\allowbreak{}esp32-\allowbreak{}demo}, jalankan \texttt{python\allowbreak\ pilih\_\allowbreak{}tahap.\allowbreak{}py\allowbreak\ 2}. Pilih \textbf{PlatformIO: Build}, lalu \textbf{Wokwi: Start Simulator}. Buka \texttt{src/\allowbreak{}main.\allowbreak{}cpp}. \texttt{ledcSetup(0,\allowbreak\ 50,\allowbreak\ 12)} menyiapkan PWM 50 Hz dengan resolusi 12 bit pada kanal 0. GPIO 14 terhubung ke kanal itu. Posisi awal servo 180°.
+Hentikan Wokwi. Di Terminal B pada \texttt{praktik/\allowbreak{}esp32-\allowbreak{}demo}, jalankan \texttt{python\allowbreak\ pilih\_\allowbreak{}tahap.\allowbreak{}py\allowbreak\ 2}. Pilih \textbf{PlatformIO: Build}, lalu \textbf{Wokwi: Start Simulator}. Di \texttt{src/\allowbreak{}main.\allowbreak{}cpp}, \texttt{setup()} memanggil \texttt{beginServo()} dari \texttt{include/\allowbreak{}servo\_\allowbreak{}pwm.\allowbreak{}h}. Fungsi ini menyiapkan PWM 50 Hz dengan resolusi 12 bit di GPIO 14 dan mengatur posisi awal servo ke 90°.
 
-Fungsi \texttt{tulisServo()} mengubah perintah sudut 0 sampai 180° menjadi lebar pulsa 600 sampai 2.400 mikrodetik. Pada frekuensi 50 Hz, satu periode berlangsung 20.000 mikrodetik. Untuk menghitung duty PWM, kode membagi lebar pulsa dengan 20.000, mengalikannya dengan 4.096 langkah PWM 12 bit, lalu membulatkan hasilnya. Pulsa 2.400 mikrodetik menghasilkan duty 492.
+Fungsi \texttt{servoAngle()} mengubah perintah 0 sampai 180° menjadi pulsa 544 sampai 2.400 mikrodetik. Pada frekuensi 50 Hz, satu periode berlangsung 20.000 mikrodetik. Kode membagi lebar pulsa dengan panjang periode, mengalikan hasilnya dengan 4.096 langkah PWM, lalu membulatkannya. Pada posisi tertutup (90°), pulsa 1.472 mikrodetik menghasilkan nilai PWM 301. Pada posisi terbuka (180°), pulsa 2.400 mikrodetik menghasilkan nilai PWM 492.
+
+Serial Monitor menampilkan sudut yang diperintahkan program. Posisi lengan bergantung pada lebar pulsa dan orientasi servo. Amati lengan mendatar pada 90° dan terangkat pada 180°. Tahap 2 dan tahap 5 memakai kalibrasi yang sama. Untuk perangkat fisik, kalibrasikan lebar pulsa menurut spesifikasi servo. \href{https://github.com/arduino-libraries/Servo/blob/master/docs/api.md}{Referensi pustaka Arduino Servo}.
 
 Buka kelas \texttt{Button} di \texttt{include/\allowbreak{}parking\_\allowbreak{}logic.\allowbreak{}h}. \texttt{raw} menyimpan nilai pin terakhir dan \texttt{changed} mencatat kapan nilainya berubah. Kode menunggu 40 ms sebelum menganggap nilai baru stabil. Jeda ini disebut \emph{debounce}. \texttt{pressed()} mengembalikan \texttt{true} sekali saat tombol berubah dari lepas menjadi ditekan.
 
@@ -281,7 +283,7 @@ Di \texttt{loop()}, simpan posisi palang pada \texttt{palangTerbuka}. Kata \text
 static bool palangTerbuka = false;
 if (button.pressed(millis(), digitalRead(BUTTON_PIN) == LOW)) {
   palangTerbuka = !palangTerbuka;
-  tulisServo(palangTerbuka ? OPEN_ANGLE : CLOSED_ANGLE);
+  servoAngle(palangTerbuka ? OPEN_ANGLE : CLOSED_ANGLE);
 }
 \end{lstlisting}
 
@@ -289,19 +291,19 @@ if (button.pressed(millis(), digitalRead(BUTTON_PIN) == LOW)) {
 
 \end{samepage}
 
-Tahan tombol biru \textbf{MASUK/TUTUP} sekitar setengah detik, lalu lepas. Serial Monitor menampilkan \texttt{SERVO\allowbreak\ angle=\allowbreak{}0}. Ulangi untuk melihat \texttt{angle=\allowbreak{}180}. Untuk menahan tombol tanpa terus menekan mouse, tahan Ctrl saat mengeklik (Cmd di Mac), tunggu satu detik, lalu klik biasa untuk melepasnya. Periksa bahwa servo hanya bergerak sekali selama tombol ditahan. Cocokkan dua hasilnya dengan cuplikan Serial Monitor di bawah.
+Tahan tombol biru \textbf{MASUK/TUTUP} sekitar setengah detik, lalu lepas. Serial Monitor menampilkan \texttt{SERVO\allowbreak\ angle=\allowbreak{}180}. Ulangi untuk melihat \texttt{angle=\allowbreak{}90}. Untuk menahan tombol tanpa terus menekan mouse, tahan Ctrl saat mengeklik (Cmd di Mac), tunggu satu detik, lalu klik biasa untuk melepasnya. Periksa bahwa servo hanya bergerak sekali selama tombol ditahan. Cocokkan dua hasilnya dengan cuplikan Serial Monitor di bawah.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/04-servo-terbuka.png}
-\caption{Serial Monitor mencatat perintah servo 0° setelah masukan pertama.}
+\caption{Pada penekanan pertama, lengan terangkat. Serial menampilkan sudut 180° dan pulsa 2.400 mikrodetik.}
 \label{fig:04-servo-terbuka}
 \end{figure}
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/05-servo-tertutup.png}
-\caption{Setelah masukan dilepas dan diberikan lagi, Serial Monitor mencatat sudut 180°. Dua penekanan menghasilkan dua perubahan.}
+\caption{Pada penekanan kedua, lengan kembali mendatar. Serial menampilkan sudut 90° dan pulsa 1.472 mikrodetik.}
 \label{fig:05-servo-tertutup}
 \end{figure}
 
@@ -426,10 +428,10 @@ Setelah tahap 4 menampilkan HTTP 200, hentikan Wokwi. Pilih program lengkap deng
 \toprule
 Keadaan & Palang & Kejadian berikutnya \\
 \midrule
-KOSONG & 180°, tertutup & Tekan tombol; sesi API harus berhasil dibuat \\
-MASUK & 0°, terbuka & Jarak valid ≤15 cm, lalu tekan tombol untuk menutup \\
-TUNGGU\_BAYAR & 180°, tertutup & API menyatakan sesi aktif paid dengan data yang cocok \\
-KELUAR & 0°, terbuka & Jarak ≥20 cm terus-menerus selama dua detik \\
+KOSONG & 90°, tertutup & Tekan tombol; sesi API harus berhasil dibuat \\
+MASUK & 180°, terbuka & Jarak valid ≤15 cm, lalu tekan tombol untuk menutup \\
+TUNGGU\_BAYAR & 90°, tertutup & API menyatakan sesi aktif paid dengan data yang cocok \\
+KELUAR & 180°, terbuka & Jarak ≥20 cm terus-menerus selama dua detik \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -447,7 +449,7 @@ Kedua ambang berasal dari \texttt{OCCUPIED\_\allowbreak{}CM} dan \texttt{CLEAR\_
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  Pastikan Terminal A masih menjalankan server. Pada Terminal B pilih tahap 5, Build, dan Start Simulator. OLED menampilkan KOSONG; servo berada di 180°.
+  Pastikan Terminal A masih menjalankan server. Pada Terminal B pilih tahap 5, Build, dan Start Simulator. OLED menampilkan KOSONG dan lengan servo mendatar pada 90°. Tunggu ikon Wi-Fi aktif sebelum menekan tombol.
 \item
   Tekan tombol sekitar setengah detik, lalu lepas dengan cara yang dipelajari pada tahap 2. Firmware membuat sesi API lalu membuka palang. Catat \texttt{SESI\allowbreak\ id=\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}\allowbreak\ URL=\allowbreak{}http:\allowbreak{}/\allowbreak{}/\allowbreak{}localhost:\allowbreak{}8765/\allowbreak{}p/\allowbreak{}.\allowbreak{}.\allowbreak{}.\allowbreak{}} pada Serial.
 \item
@@ -455,7 +457,7 @@ Kedua ambang berasal dari \texttt{OCCUPIED\_\allowbreak{}CM} dan \texttt{CLEAR\_
 \item
   Buka URL sesi yang dicetak Serial pada browser \textbf{komputer yang menjalankan server}. Klik \textbf{Tandai lunas (simulasi)} dan pastikan halaman menunjukkan \texttt{paid}.
 \item
-  Tunggu polling sekitar dua detik ditambah waktu jaringan simulator. Serial harus menunjukkan kecocokan pembayaran dan transisi TUNGGU\_BAYAR ke KELUAR. Servo membuka ke 0°.
+  Tunggu polling sekitar dua detik ditambah waktu jaringan simulator. Serial harus menunjukkan kecocokan pembayaran dan transisi TUNGGU\_BAYAR ke KELUAR. Lengan terangkat ke 180°.
 \item
   Ubah Distance menjadi \textbf{100 cm}. Setelah pembacaan kosong stabil selama dua detik, palang menutup dan keadaan kembali KOSONG. Halaman sesi menjadi closed setelah penutupan diterima server; muat ulang halaman.
 \item
@@ -474,21 +476,21 @@ Gunakan tombol biru \textbf{MASUK/TUTUP} pada diagram demo. Jika klik singkat ti
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/09-demo-menunggu-bayar.png}
-\caption{Sesi pertama menunggu pembayaran: jarak 10 cm, palang 180 derajat, dan API masih pending.}
+\caption{Saat jarak terbaca 7 cm, LED menyala merah, OLED menampilkan QR, dan palang mendatar pada 90°. Status sesi masih pending.}
 \label{fig:09-demo-menunggu-bayar}
 \end{figure}
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/10-demo-palang-keluar.png}
-\caption{Pembayaran demo terverifikasi untuk sesi aktif: cocok=YA, keadaan KELUAR, dan servo 0 derajat.}
+\caption{Serial menampilkan cocok=YA dan status KELUAR setelah pembayaran demo terverifikasi. Lengan terangkat pada 180°.}
 \label{fig:10-demo-palang-keluar}
 \end{figure}
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/11-demo-sesi-ditutup.png}
-\caption{Setelah area kosong, Serial Monitor mencatat servo kembali ke 180° dan server mengonfirmasi sesi ditutup.}
+\caption{Setelah area kosong, LED menyala hijau, palang kembali mendatar pada 90°, dan server menutup sesi.}
 \label{fig:11-demo-sesi-ditutup}
 \end{figure}
 
@@ -884,8 +886,8 @@ Cocokkan ID yang tampil di API, halaman sesi, dan tabel database. Di bagian C, L
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[viewport=285.75bp 66.00bp 883.50bp 467.25bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/13-laravel-daftar-sesi.png}
-\caption{Daftar sesi Laravel dari pengujian lokal. Sesi masih menunggu pembayaran.}
+\includegraphics[width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/13-laravel-daftar-sesi.png}
+\caption{Contoh daftar sesi Laravel dengan ID, status sesi, nominal, dan status Midtrans.}
 \label{fig:13-laravel-daftar-sesi}
 \end{figure}
 
@@ -1007,8 +1009,8 @@ Di dashboard Sandbox, cocokkan nomor order dengan database. Tagihan Rp1.000 haru
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[viewport=65.25bp 34.50bp 648.75bp 411.75bp,clip,width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/15-laravel-tagihan-sandbox.png}
-\caption{QRIS dari Midtrans Sandbox tampil pada tagihan sesi 3. Penagihan Rp1.000 sudah dibuat dan status masih pending. Kode pembayaran pada contoh ini disamarkan.}
+\includegraphics[width=\linewidth,height=.275\textheight,keepaspectratio]{screenshots/15-laravel-tagihan-sandbox.png}
+\caption{Contoh tagihan Rp1.000 yang sudah dibuat. Status Midtrans masih pending. URL disamarkan pada gambar.}
 \label{fig:15-laravel-tagihan-sandbox}
 \end{figure}
 
@@ -1025,9 +1027,9 @@ Di browser, ikuti urutan ini.
 \def\labelenumi{\arabic{enumi}.}
 \tightlist
 \item
-  Di browser laptop, buka halaman sesi Laravel. Cocokkan nomor sesi dan tarif Rp1.000. Gulir ke kolom \textbf{URL gambar QRIS} di bawah gambar, lalu salin alamat HTTPS lengkap yang diawali \texttt{https:\allowbreak{}/\allowbreak{}/\allowbreak{}api.\allowbreak{}sandbox.\allowbreak{}midtrans.\allowbreak{}com/\allowbreak{}}.
+  Di browser laptop, buka halaman sesi Laravel. Cocokkan nomor sesi dan tarif Rp1.000. Klik \textbf{Salin URL} di bagian \textbf{Tagihan QRIS}. Jika tombol tidak tersedia, pilih dan salin isi kolom \textbf{URL gambar QRIS}. Alamat HTTPS yang benar diawali \texttt{https:\allowbreak{}/\allowbreak{}/\allowbreak{}api.\allowbreak{}sandbox.\allowbreak{}midtrans.\allowbreak{}com/\allowbreak{}}.
 \item
-  Buka \href{https://simulator.sandbox.midtrans.com/v2/qris/index}{simulator QRIS Midtrans Sandbox}. Tempel URL tadi ke \textbf{QR Code Image Url}, lalu klik \textbf{Scan QR}.
+  Klik \textbf{Buka simulator QRIS}. Tempel URL tadi ke \textbf{QR Code Image Url}, lalu klik \textbf{Scan QR}. \href{https://simulator.sandbox.midtrans.com/v2/qris/index}{Simulator QRIS Midtrans Sandbox}.
 \item
   Pada halaman berikutnya, pilih \textbf{GoPay} di \textbf{Issuer} dan klik \textbf{Pay}. Tunggu sampai status \textbf{PAID} tampil.
 \item
@@ -1802,15 +1804,15 @@ Pemeriksaan & Hasil \\
 Laravel dan XAMPP & PHP 8.2.12, Laravel 12.74.0, dan MariaDB 10.4.32 pada port 3306. Migrasi, API, halaman tagihan, dan penyimpanan sesi berhasil diperiksa. \\
 Tes respons tiruan & 25 tes dan 179 asersi lulus pada MariaDB XAMPP. Tes mencakup pemeriksaan status dari halaman tagihan, pembayaran dengan data berbeda, serta sesi dan notifikasi berulang. \\
 ESP32 & Tahap 4 dan 5 berhasil dikompilasi. Tahap 4 berulang kali menerima \texttt{HEALTH\allowbreak\ http=\allowbreak{}200\allowbreak\ valid=\allowbreak{}YA} dari Laravel lokal. \\
-Paket hasil ekstraksi & Build PlatformIO, \texttt{composer\allowbreak\ install} dari \texttt{composer.\allowbreak{}lock}, dan \texttt{route:\allowbreak{}list} berhasil pada jalur folder yang mengandung spasi. \\
-Halaman Laravel & Daftar sesi dan pesan galat diperiksa pada lebar 320 dan 390 piksel. Tautan dapat difokuskan dengan Tab dan dibuka dengan Enter. \\
+Paket hasil ekstraksi & Build PlatformIO, \texttt{composer\allowbreak\ install} dari \texttt{composer.\allowbreak{}lock}, dan \texttt{route:\allowbreak{}list} berhasil pada jalur folder pendek yang mengandung spasi. \\
+Halaman Laravel & Daftar, tiket, galat, dan status selesai diperiksa pada lebar 320 sampai 1.366 piksel. Uji browser juga memeriksa tombol Salin URL, rincian transaksi dengan keyboard, serta pembaruan status. \\
 \bottomrule
 \end{tabular}
 \end{center}
 
 Pada pengujian Sandbox, Laravel mencatat \texttt{pending}, \texttt{settlement}, dan \texttt{closed} untuk sesi yang sama. Bandingkan status pada Serial Monitor, phpMyAdmin, dan halaman sesi di langkah 20.
 
-Pada uji ulang dengan rangkaian demo ini, LED berubah mengikuti sensor. Servo tahap 2 bergerak 180° → 0° → 180°, tahap 3 menampilkan QR, dan tahap 4 mendapat HTTP 200. Tahap 5 menyelesaikan satu sesi dari masuk hingga server SQLite mencatat \texttt{closed}.
+Pada uji ulang dengan rangkaian demo ini, LED berubah mengikuti sensor. Servo tahap 2 bergerak dari 90° ke 180° dan kembali ke 90°, tahap 3 menampilkan QR, dan tahap 4 mendapat HTTP 200. Tahap 5 menyelesaikan satu sesi dari masuk hingga server SQLite mencatat \texttt{closed}.
 
 \FloatBarrier
 

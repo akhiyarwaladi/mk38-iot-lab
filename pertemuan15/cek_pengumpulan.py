@@ -10,13 +10,14 @@ import zipfile
 REQUIRED = ("README.md", "laporan.pdf", "presentasi.pdf", "project.json", "hasil_uji.csv")
 EXCLUDE = {".git", ".pio", "node_modules", ".venv", "__pycache__"}
 PRIVATE_NAMES = {"secrets.h", ".env", "server.key", "passwords", "config.json"}
+REQUIRED_FOLDERS = ("firmware", "desain", "bukti")
 
 
 def inspect(folder):
     errors, files = [], []
     for name in REQUIRED:
         if not (folder / name).is_file(): errors.append("Berkas wajib belum ada: " + name)
-    for dirname in ("firmware", "desain", "bukti"):
+    for dirname in REQUIRED_FOLDERS:
         if not (folder / dirname).is_dir(): errors.append("Folder wajib belum ada: " + dirname)
     for path in sorted(folder.rglob("*")):
         rel = path.relative_to(folder)
@@ -31,6 +32,10 @@ def inspect(folder):
             if re.search(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----", content):
                 errors.append("Private key terdeteksi: " + rel.as_posix())
         files.append(path)
+    included_folders = {path.relative_to(folder).parts[0] for path in files}
+    for dirname in REQUIRED_FOLDERS:
+        if (folder / dirname).is_dir() and dirname not in included_folders:
+            errors.append("Folder belum berisi berkas yang dapat dikemas: " + dirname)
     if (folder / "project.json").exists():
         try:
             data = json.loads((folder / "project.json").read_text(encoding="utf-8"))

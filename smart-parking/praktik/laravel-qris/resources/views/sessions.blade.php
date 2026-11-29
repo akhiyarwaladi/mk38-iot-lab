@@ -1,25 +1,56 @@
 @extends('layout')
 @section('title', 'Sesi parkir | Sandbox')
 @section('content')
-<h1>Sesi parkir</h1>
-<p>ESP32 membuat sesi saat tombol masuk ditekan. Pilih sesi yang sama dengan ID pada Serial Monitor.</p>
-@if ($sessions->isEmpty())
-    <section class="empty"><h2>Belum ada sesi</h2><p>Jalankan uji API pada tahap 5 tutorial, atau nyalakan simulator ESP32 lalu tekan tombol masuk.</p></section>
-@else
-    <table>
-        <caption>30 sesi terbaru atau seluruh sesi jika jumlahnya lebih sedikit</caption>
-        <thead><tr><th>Sesi dan perangkat</th><th>Status sesi</th><th>Tagihan</th><th>Pembayaran</th></tr></thead>
-        <tbody>
-        @foreach ($sessions as $session)
-            <tr>
-                <td data-label="Sesi"><div><a href="/p/{{ $session->id }}">Sesi #{{ $session->id }}</a><br><small>{{ $session->device_id }}</small></div></td>
-                <td data-label="Status sesi"><span>{{ ['pending'=>'Menunggu pembayaran', 'paid'=>'Lunas', 'closed'=>'Selesai', 'expired'=>'Tagihan berakhir'][$session->status] ?? $session->status }}</span></td>
-                <td data-label="Tagihan"><span>Rp{{ number_format($session->expected_amount, 0, ',', '.') }}</span></td>
-                <td data-label="Midtrans"><span>{{ ['not_created'=>'Belum dibuat', 'pending'=>'Menunggu pembayaran', 'settlement'=>'Lunas', 'expire'=>'Kedaluwarsa', 'cancel'=>'Dibatalkan', 'deny'=>'Ditolak', 'failure'=>'Gagal'][$session->payment_status] ?? $session->payment_status }}</span></td>
-            </tr>
-        @endforeach
-        </tbody>
-    </table>
-@endif
-<p><a href="/">Muat ulang daftar sesi</a></p>
+    <div class="page-heading page-heading--list">
+        <div>
+            <h1>Sesi parkir</h1>
+            <p>Pilih sesi dengan ID yang sama seperti di Serial Monitor.</p>
+        </div>
+        <a class="button button--secondary" href="/">Muat ulang daftar</a>
+    </div>
+
+    @if ($sessions->isEmpty())
+        <section class="empty-state panel">
+            <h2>Belum ada sesi</h2>
+            <p>Nyalakan simulator ESP32, lalu tekan tombol <strong>MASUK</strong>.</p>
+        </section>
+    @else
+        <section class="session-list panel" aria-label="Daftar sesi parkir">
+            <table role="table">
+                <caption class="sr-only">Hingga 30 sesi parkir terbaru</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Sesi dan perangkat</th>
+                        <th scope="col">Status sesi</th>
+                        <th scope="col" class="amount">Tagihan</th>
+                        <th scope="col">Status Midtrans</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach ($sessions as $session)
+                    <tr>
+                        <th scope="row">
+                            <a class="session-link" href="/p/{{ $session->id }}">Sesi #{{ $session->id }}</a>
+                            <span class="device-name">{{ $session->device_id }}</span>
+                        </th>
+                        <td data-label="Status sesi"><x-parking-status :status="$session->status" /></td>
+                        <td data-label="Tagihan" class="amount"><span>Rp{{ number_format($session->expected_amount, 0, ',', '.') }}</span></td>
+                        <td data-label="Status Midtrans">
+                            <span>{{ match ($session->payment_status) {
+                                'not_created' => 'Belum dibuat',
+                                'pending' => 'Menunggu pembayaran',
+                                'settlement' => 'Lunas',
+                                'expire' => 'Kedaluwarsa',
+                                'cancel' => 'Dibatalkan',
+                                'deny' => 'Ditolak',
+                                'failure' => 'Gagal',
+                                default => $session->payment_status,
+                            } }}</span>
+                        </td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+        </section>
+    @endif
 @endsection

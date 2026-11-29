@@ -4,7 +4,7 @@ Latihan LED sebagai indikator, memakai DHT22 GPIO 15 dan LED aktif HIGH GPIO 23.
 
 1. Baca tabel transisi pada pertemuan 12 dan `include/aturan.h`.
 2. Periksa pesan `UJI ATURAN 10/10 LULUS; GPIO=LOW` saat boot. Pemeriksaan menguji batas, keadaan sebelumnya, NaN, rentang sensor, serta baca GPIO.
-3. Ubah suhu DHT22 secara berurutan menjadi 27, 30, 29, dan 28 °C. Harapan: mati, nyala, tetap nyala, lalu mati.
+3. Klik DHT22 dan atur suhu ke 27 °C. Pastikan LED mati. Atur ke 30 °C dan periksa bahwa LED menyala. Turunkan ke 29 °C dan pastikan LED tetap menyala. Turunkan lagi ke 28 °C dan periksa bahwa LED padam. Untuk mencapai angka tepat, pilih penggeser suhu lalu gunakan tombol panah kiri atau kanan. Tunggu baris suhu baru sebelum beralih.
 4. Cocokkan nilai Serial dan LED. Simpan tangkapan layar serta versi firmware.
 5. Baru setelah hasilnya cocok, rancang penggabungan dengan komunikasi. Pembacaan/keputusan lokal tidak boleh terlewati hanya karena loop jaringan keluar saat Wi-Fi putus. Tentukan prioritas manual/otomatis sebelum menggabungkan tombol.
 
